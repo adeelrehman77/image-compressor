@@ -37,15 +37,35 @@
         document.getElementById('pdf2md-ocr-lang')?.classList.toggle('is-hidden', !show);
     }
 
+    /** Primary button: "Convert" before a result, "Download .md" after. Copy appears only after convert. */
+    function setResultState(done) {
+        const btn = document.getElementById('pdf2md-convert-btn');
+        const copyBtn = document.getElementById('pdf2md-copy-btn');
+        if (btn) {
+            const key = done ? 'pdf2mdDownload' : 'pdf2mdConvert';
+            btn.dataset.state = done ? 'download' : 'convert';
+            btn.setAttribute('data-i18n', key);
+            btn.textContent = tf(key, null, done ? 'Download .md' : 'Convert');
+        }
+        copyBtn?.classList.toggle('is-hidden', !done);
+    }
+
+    function clearResult() {
+        lastMarkdown = '';
+        const preview = document.getElementById('pdf2md-preview');
+        if (preview) {
+            preview.value = '';
+            preview.classList.add('is-hidden');
+        }
+        document.getElementById('pdf2md-stats')?.classList.add('is-hidden');
+        document.getElementById('pdf2md-scan-warn')?.classList.add('is-hidden');
+        setResultState(false);
+    }
+
     function setPdfFile(file) {
         pdfFile = file || null;
-        lastMarkdown = '';
         const info = document.getElementById('pdf2md-info');
         const btn = document.getElementById('pdf2md-convert-btn');
-        const preview = document.getElementById('pdf2md-preview');
-        const copyBtn = document.getElementById('pdf2md-copy-btn');
-        const dlBtn = document.getElementById('pdf2md-download-btn');
-        const stats = document.getElementById('pdf2md-stats');
         if (pdfFile) {
             if (info) info.textContent = `${pdfFile.name} · ${formatBytes(pdfFile.size)}`;
             if (btn) btn.disabled = false;
@@ -53,14 +73,7 @@
             if (info) info.textContent = '';
             if (btn) btn.disabled = true;
         }
-        if (preview) {
-            preview.value = '';
-            preview.classList.add('is-hidden');
-        }
-        copyBtn?.classList.add('is-hidden');
-        dlBtn?.classList.add('is-hidden');
-        stats?.classList.add('is-hidden');
-        document.getElementById('pdf2md-scan-warn')?.classList.add('is-hidden');
+        clearResult();
     }
 
     function setProgress(pct, label) {
@@ -348,8 +361,6 @@
 
         const btn = document.getElementById('pdf2md-convert-btn');
         const preview = document.getElementById('pdf2md-preview');
-        const copyBtn = document.getElementById('pdf2md-copy-btn');
-        const dlBtn = document.getElementById('pdf2md-download-btn');
         const statsEl = document.getElementById('pdf2md-stats');
         const includePageHeadings = document.getElementById('pdf2md-page-headings')?.checked !== false;
         const pageSeparators = document.getElementById('pdf2md-page-separators')?.checked !== false;
@@ -478,8 +489,7 @@
                 preview.value = lastMarkdown;
                 preview.classList.toggle('is-hidden', !lastMarkdown);
             }
-            copyBtn?.classList.toggle('is-hidden', !lastMarkdown);
-            dlBtn?.classList.toggle('is-hidden', !lastMarkdown);
+            setResultState(!!lastMarkdown);
 
             setProgress(100, tf('pdf2mdDone', null, 'Done'));
             setTimeout(() => setProgress(-1), 800);
@@ -550,8 +560,24 @@
         document.getElementById('pdf2md-ocr-mode')?.addEventListener('change', syncOcrLangUi);
         syncOcrLangUi();
 
-        document.getElementById('pdf2md-convert-btn')?.addEventListener('click', convertPdf);
+        // Primary button doubles as Convert → Download .md; Copy text is the only secondary action.
+        document.getElementById('pdf2md-convert-btn')?.addEventListener('click', () => {
+            if (lastMarkdown) downloadMarkdown();
+            else convertPdf();
+        });
         document.getElementById('pdf2md-copy-btn')?.addEventListener('click', copyMarkdown);
-        document.getElementById('pdf2md-download-btn')?.addEventListener('click', downloadMarkdown);
+
+        // Changing any option invalidates the previous result, so offer Convert again.
+        document.getElementById('pdf-sidebar-to-md')?.addEventListener('change', () => {
+            if (lastMarkdown) clearResult();
+        });
+
+        const moreBtn = document.getElementById('pdf2md-more-toggle');
+        const morePanel = document.getElementById('pdf2md-more-options');
+        moreBtn?.addEventListener('click', () => {
+            const open = moreBtn.getAttribute('aria-expanded') !== 'true';
+            moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            morePanel?.classList.toggle('is-hidden', !open);
+        });
     });
 })();

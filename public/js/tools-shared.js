@@ -19,6 +19,45 @@ window.NexusTools = (function () {
         return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
     }
 
+    /**
+     * Render an i18n template into `el` without assigning translated HTML.
+     * Placeholders `{name}` become text nodes. Pass `ltr: { name: true }` (or
+     * `vars.name = { ltr: true, value }`) to wrap that value in <bdi dir="ltr">.
+     */
+    function renderText(el, key, vars, fallback) {
+        if (!el) return;
+        while (el.firstChild) el.removeChild(el.firstChild);
+        let template = '';
+        if (window.__NEXUS_TF) template = window.__NEXUS_TF(key) || '';
+        if (!template) template = fallback || key || '';
+        template = String(template);
+        const ltrMap = (vars && vars.__ltr) || (vars && vars.ltr) || {};
+        const parts = template.split(/(\{[\w]+\})/g);
+        parts.forEach((part) => {
+            const m = part.match(/^\{([\w]+)\}$/);
+            if (!m) {
+                if (part) el.appendChild(document.createTextNode(part));
+                return;
+            }
+            const name = m[1];
+            let value = vars && vars[name];
+            let forceLtr = !!ltrMap[name];
+            if (value && typeof value === 'object' && 'value' in value) {
+                forceLtr = forceLtr || !!value.ltr;
+                value = value.value;
+            }
+            const text = value == null ? '' : String(value);
+            if (forceLtr) {
+                const bdi = document.createElement('bdi');
+                bdi.setAttribute('dir', 'ltr');
+                bdi.textContent = text;
+                el.appendChild(bdi);
+            } else {
+                el.appendChild(document.createTextNode(text));
+            }
+        });
+    }
+
     function appVersion() {
         return (
             document.documentElement.dataset.appVersion ||
@@ -629,6 +668,7 @@ window.NexusTools = (function () {
     return {
         toast,
         formatBytes,
+        renderText,
         track,
         trackDownload,
         downloadBlob,

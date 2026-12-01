@@ -353,7 +353,7 @@ async function main() {
         // ── PDF Merge & Split ──
         console.log('\nPDF Merge & Split');
         await clickTab(page, 'pdf-suite');
-        await page.click('.pdf-tab[data-pdf-tab="merge"]');
+        await page.click('[data-pdf-tab="merge"]');
 
         const mergeInput = await page.$('#pdf-merge-input');
         await mergeInput.uploadFile(TEST_PDF1);
@@ -368,7 +368,7 @@ async function main() {
         }, { timeout: 20000 });
         pass('PDF merge completes');
 
-        await page.click('.pdf-tab[data-pdf-tab="split"]');
+        await page.click('[data-pdf-tab="split"]');
         const splitInput = await page.$('#pdf-split-input');
         await splitInput.uploadFile(TEST_PDF1);
         await page.waitForFunction(() => {
@@ -539,16 +539,29 @@ async function main() {
             }
         }
 
-        // ── Phase 6a tool page template ──
-        console.log('\nPhase 6a tool page template');
-        const PHASE6A = [
-            { tool: 'compress', path: '/', arPath: '/ar/' },
-            { tool: 'photo-checker', path: '/tools/photo-checker/', arPath: '/ar/tools/photo-checker/' },
-            { tool: 'passport-studio', path: '/tools/passport-photo/', arPath: '/ar/tools/passport-photo/' },
-            { tool: 'images-to-pdf', path: '/tools/images-to-pdf/', arPath: '/ar/tools/images-to-pdf/' },
-            { tool: 'heic-converter', path: '/tools/heic-converter/', arPath: '/ar/tools/heic-converter/' },
-            { tool: 'format-converter', path: '/tools/format-converter/', arPath: '/ar/tools/format-converter/' },
-        ];
+        // ── Phase 6 tool page template (all 13 tools) ──
+        console.log('\nPhase 6 tool page template');
+        const { pathFor: toolPathFor } = require('./tool-routes');
+        const PHASE6 = [
+            'compress',
+            'photo-checker',
+            'passport-studio',
+            'images-to-pdf',
+            'heic-converter',
+            'format-converter',
+            'pdf-suite',
+            'svg',
+            'redactor',
+            'ai-upscaler',
+            'image-cropper',
+            'collage-maker',
+            'remove-bg',
+        ].map((tool) => ({
+            tool,
+            path: toolPathFor(tool, 'en'),
+            arPath: toolPathFor(tool, 'ar'),
+        }));
+        const PHASE6A = PHASE6; // alias for check labels below
         const dropHeights = { 1440: [], 390: [] };
         for (const locale of ['en', 'ar']) {
             for (const vp of [
@@ -723,16 +736,107 @@ async function main() {
                 }
             }
         }
-        // Desktop only — mobile drop zones are height:auto by design. All six pages = 400px (±2).
+        // Desktop only — mobile drop zones are height:auto by design. All tools = 400px (±2).
         {
             const rows = dropHeights['1440'].filter((r) => r.h > 0);
             if (rows.length >= 2) {
                 const heights = rows.map((r) => r.h);
                 const min = Math.min(...heights);
                 const max = Math.max(...heights);
-                if (max - min <= 2) pass(`Phase 6a drop min-height ±2px @ 1440`);
-                else fail(`Phase 6a drop heights diverge @ 1440`, rows.map((r) => `${r.tool}:${r.h.toFixed(1)}`).join(', '));
+                if (max - min <= 2) pass(`Phase 6 drop min-height ±2px @ 1440`);
+                else fail(`Phase 6 drop heights diverge @ 1440`, rows.map((r) => `${r.tool}:${r.h.toFixed(1)}`).join(', '));
             }
+        }
+
+        // AR checker fixable results must not leak English (allow-list only).
+        {
+            console.log('\nPhase 6 AR checker copy');
+            await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+            await page.goto(`http://localhost:${PORT}/ar/tools/photo-checker/`, {
+                waitUntil: 'domcontentloaded',
+                timeout: 30000,
+            });
+            await page.waitForSelector('[data-tool-panel="photo-checker"]:not(.is-hidden)', { timeout: 10000 });
+            await page.evaluate(() => {
+                const tf = (key, vars, fallback) => {
+                    if (window.__NEXUS_TF) {
+                        const v = window.__NEXUS_TF(key, vars);
+                        if (v) return v;
+                    }
+                    return fallback || key;
+                };
+                document.querySelector('.photo-checker-layout')?.classList.add('has-photo');
+                document.getElementById('pc-drop-zone')?.classList.add('is-hidden');
+                document.getElementById('pc-preview-wrap')?.classList.remove('is-hidden');
+                document.getElementById('pc-results-panel')?.classList.remove('is-hidden');
+                document.getElementById('pc-verdict')?.classList.remove('is-hidden');
+                const heading = document.getElementById('pc-verdict-heading');
+                const sub = document.getElementById('pc-verdict-sub');
+                const issues = document.getElementById('pc-issues-list');
+                const btn = document.getElementById('pc-cta-btn');
+                if (heading) {
+                    heading.textContent =
+                        tf('pcThingsToFixTwo', { count: 2 }, null) ||
+                        tf('pcThingsToFixOther', { count: 2 }, '2 things to fix');
+                }
+                if (sub) {
+                    window.NexusTools.renderText(
+                        sub,
+                        'pcVerdictFixSub',
+                        null,
+                        'As it is, ICA will likely reject this photo.'
+                    );
+                    sub.classList.remove('is-hidden');
+                }
+                if (issues) {
+                    issues.innerHTML = '';
+                    issues.classList.remove('is-hidden');
+                    const add = (key, vars, fallback) => {
+                        const li = document.createElement('li');
+                        li.className = 'pc-issue';
+                        const body = document.createElement('span');
+                        body.className = 'pc-issue__text';
+                        window.NexusTools.renderText(body, key, vars, fallback);
+                        li.appendChild(body);
+                        issues.appendChild(li);
+                    };
+                    add('pcIssueBg', null, 'The background may not be plain white.');
+                    add(
+                        'pcIssueFileSize',
+                        { size: 582, limit: 200, portal: 'ICA', ltr: { size: true, limit: true } },
+                        'The file is 582 KB — ICA accepts up to 200 KB.'
+                    );
+                }
+                if (btn) btn.textContent = tf('pcFixStudio', null, 'Fix in ID photo maker');
+                document.getElementById('pc-cta-wrap')?.classList.remove('is-hidden');
+            });
+            const leak = await page.evaluate(() => {
+                const allow = new Set([
+                    'NexusCompress',
+                    'JPEG',
+                    'PNG',
+                    'WebP',
+                    'AVIF',
+                    'HEIC',
+                    'PDF',
+                    'SVG',
+                    'KB',
+                    'MB',
+                    'px',
+                    'mm',
+                    'ICA',
+                    'MOHRE',
+                    'RTA',
+                    'OCI',
+                    'VFS',
+                ]);
+                const root = document.getElementById('pc-results-panel');
+                const text = (root && root.innerText) || '';
+                const words = text.match(/[A-Za-z]{2,}/g) || [];
+                return [...new Set(words.filter((w) => !allow.has(w)))];
+            });
+            if (!leak.length) pass('Phase 6 AR checker fixable has no English leak');
+            else fail('Phase 6 AR checker English leak', leak.join(', '));
         }
 
         // ── Console errors ──

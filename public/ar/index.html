@@ -685,20 +685,13 @@
     </div>
 
     <div id="tool-panel-pdf-suite" class="tool-panel is-hidden" data-tool-panel="pdf-suite" role="tabpanel" aria-labelledby="tab-pdf-suite" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPdfTitle">دمج وتقسيم PDF</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroPdfSub">دمج ملفات PDF أو استخراج الصفحات — خاص بالكامل في متصفحك.</p>
-            </div>
-            <div class="tool-layout tool-layout-wide">
-                <div class="main-col compress-main-col">
-                    <div class="pdf-suite-tabs" role="tablist" data-i18n="pdfToolsAria" data-i18n-attr="aria-label" aria-label="أدوات PDF">
-                        <button type="button" class="pdf-tab active" data-pdf-tab="merge" role="tab" aria-selected="true" data-i18n="pdfTabMerge">دمج</button>
-                        <button type="button" class="pdf-tab" data-pdf-tab="split" role="tab" aria-selected="false" data-i18n="pdfTabSplit">تقسيم</button>
-                        <button type="button" class="pdf-tab" data-pdf-tab="to-images" role="tab" aria-selected="false" data-i18n="pdfTabToImages">PDF إلى صور</button>
-                        <button type="button" class="pdf-tab" data-pdf-tab="to-md" role="tab" aria-selected="false" data-i18n="pdfTabToMd">PDF إلى Markdown</button>
-                    </div>
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroPdfTitle">دمج ملفات PDF أو تقسيمها</h2>
+                <p class="tool-page__subtitle" data-i18n="heroPdfSub">ادمج ملفات PDF أو قسّمها أو استخرج الصور والنص — على هذا الجهاز.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <div id="pdf-panel-merge" class="pdf-tab-panel">
                         <section class="drop-zone" id="pdf-merge-drop" tabindex="0" data-i18n="pdfMergeDropAria" data-i18n-attr="aria-label" aria-label="اسحب ملفات PDF للدمج">
                             <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
@@ -706,9 +699,13 @@
                             <p class="drop-zone-subtitle" data-i18n="pdfMergeSub">اختر ملفين PDF أو أكثر بالترتيب المطلوب</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
                             <label class="btn-primary is-clickable"><span data-i18n="pdfChoosePdfs">اختيار PDF</span><input type="file" id="pdf-merge-input" class="is-hidden" multiple accept="application/pdf"></label>
+                            <p class="drop-zone-privacy" role="status">
+                                <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                                <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                            </p>
                         </section>
                         <ul id="pdf-merge-list" class="tool-file-list"></ul>
-                        <p class="tool-empty-state" id="pdf-merge-empty" data-i18n="pdfMergeEmpty">أضف ملفين PDF على الأقل أعلاه، رتّب بـ ↑ ↓، ثم ادمج من الشريط الجانبي.</p>
+                        <p class="tool-empty-state" id="pdf-merge-empty" data-i18n="pdfMergeEmpty">أضف ملفين PDF على الأقل أعلاه، رتّب بـ ↑ ↓، ثم حمّل الملف المدمج.</p>
                     </div>
                     <div id="pdf-panel-split" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf-split-drop" tabindex="0" data-i18n="pdfSplitDropAria" data-i18n-attr="aria-label" aria-label="اسحب PDF للتقسيم">
@@ -717,8 +714,12 @@
                             <p class="drop-zone-subtitle" data-i18n="pdfSplitSub">استخراج كل صفحة كملف منفصل (ZIP إن كان أكثر من صفحة)</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
                             <label class="btn-primary is-clickable"><span data-i18n="pdfChoosePdf">اختيار PDF</span><input type="file" id="pdf-split-input" class="is-hidden" accept="application/pdf"></label>
+                            <p class="drop-zone-privacy" role="status">
+                                <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                                <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                            </p>
                         </section>
-                        <p id="pdf-split-info" class="tool-status"></p>
+                        <p id="pdf-split-info" class="tool-status" aria-live="polite"></p>
                     </div>
                     <div id="pdf-panel-to-images" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf2img-drop" tabindex="0" data-i18n="pdf2imgDropAria" data-i18n-attr="aria-label" aria-label="أسقط PDF لاستخراج الصفحات كصور">
@@ -727,8 +728,12 @@
                             <p class="drop-zone-subtitle" data-i18n="pdf2imgSub">استخراج كل صفحة كـ JPEG أو PNG — في متصفحك</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
                             <label class="btn-primary is-clickable"><span data-i18n="pdfChoosePdf">اختيار PDF</span><input type="file" id="pdf2img-input" class="is-hidden" accept="application/pdf"></label>
+                            <p class="drop-zone-privacy" role="status">
+                                <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                                <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                            </p>
                         </section>
-                        <p id="pdf2img-info" class="tool-status"></p>
+                        <p id="pdf2img-info" class="tool-status" aria-live="polite"></p>
                         <div id="pdf2img-progress-wrap" class="zip-progress-wrap is-hidden" role="status" aria-live="polite">
                             <div class="zip-progress-header">
                                 <span id="pdf2img-progress-label" data-i18n="pdf2imgExtracting">جاري الاستخراج…</span>
@@ -743,12 +748,16 @@
                     <div id="pdf-panel-to-md" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf2md-drop" tabindex="0" data-i18n="pdf2mdDropAria" data-i18n-attr="aria-label" aria-label="أسقط PDF للتحويل إلى Markdown">
                             <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
-                            <p class="drop-zone-title" data-i18n="pdf2mdTitle">PDF إلى Markdown</p>
+                            <p class="drop-zone-title" data-i18n="pdf2mdTitle">PDF إلى نص</p>
                             <p class="drop-zone-subtitle" data-i18n="pdf2mdSub">استخراج النص من صفحات PDF كـ Markdown — في متصفحك</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
                             <label class="btn-primary is-clickable"><span data-i18n="pdfChoosePdf">اختيار PDF</span><input type="file" id="pdf2md-input" class="is-hidden" accept="application/pdf"></label>
+                            <p class="drop-zone-privacy" role="status">
+                                <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                                <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                            </p>
                         </section>
-                        <p id="pdf2md-info" class="tool-status"></p>
+                        <p id="pdf2md-info" class="tool-status" aria-live="polite"></p>
                         <p id="pdf2md-stats" class="pdf2md-stats is-hidden" role="status"></p>
                         <p id="pdf2md-scan-warn" class="chip chip-warn is-hidden" role="status" data-i18n="pdf2mdScannedHint">لا نص قابل للتحديد — جرّب تفعيل OCR للـ PDF الممسوحة.</p>
                         <div id="pdf2md-progress-wrap" class="zip-progress-wrap is-hidden" role="status" aria-live="polite">
@@ -763,159 +772,191 @@
                         <textarea id="pdf2md-preview" class="pdf-md-preview is-hidden" readonly spellcheck="false" data-i18n="pdf2mdPreviewAria" data-i18n-attr="aria-label" aria-label="معاينة Markdown"></textarea>
                     </div>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div id="pdf-sidebar-merge" class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                                <span data-i18n="pdfMergeSettings">إعدادات الدمج</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-hint" data-i18n="pdfMergeReorderHint">اسحب الملفات في القائمة لإعادة الترتيب قبل الدمج (أزرار ↑ ↓).</p>
-                            <button type="button" id="pdf-merge-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="pdfDownloadMerged">تحميل PDF المدمج</button>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <div class="seg-control seg-control--4 pdf-mode-seg" role="group" data-i18n="pdfToolsAria" data-i18n-attr="aria-label" aria-label="أدوات PDF">
+                            <button type="button" class="seg-control__btn is-active" data-pdf-tab="merge" aria-pressed="true" data-i18n="pdfTabMerge">دمج</button>
+                            <button type="button" class="seg-control__btn" data-pdf-tab="split" aria-pressed="false" data-i18n="pdfTabSplit">تقسيم</button>
+                            <button type="button" class="seg-control__btn" data-pdf-tab="to-images" aria-pressed="false" data-i18n="pdfTabToImages">إلى صور</button>
+                            <button type="button" class="seg-control__btn" data-pdf-tab="to-md" aria-pressed="false" data-i18n="pdfTabToMd">إلى نص</button>
                         </div>
                     </div>
-                    <div id="pdf-sidebar-split" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#scissors"></use></svg>
-                                <span data-i18n="pdfSplitSettings">إعدادات التقسيم</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-hint" data-i18n="pdfSplitHint">كل صفحة تُصدّر كـ PDF منفصل. صفحات متعددة تُحمّل كـ ZIP.</p>
-                            <button type="button" id="pdf-split-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="pdfDownloadPages">تحميل الصفحات</button>
-                        </div>
+                    <div id="pdf-sidebar-merge" class="tool-page__panel-stack">
+                        <p class="field-hint" data-i18n="pdfMergeReorderHint">أعد ترتيب الملفات بأزرار ↑ ↓ قبل الدمج.</p>
+                        <button type="button" id="pdf-merge-btn" class="btn-primary btn-block" disabled data-i18n="pdfDownloadMerged">تحميل PDF المدمج</button>
                     </div>
-                    <div id="pdf-sidebar-to-images" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#image"></use></svg>
-                                <span data-i18n="pdf2imgSettings">إعدادات الاستخراج</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="pdf2img-format" data-i18n="pdf2imgFormatLabel">صيغة الإخراج</label>
-                            <select id="pdf2img-format" class="field-input settings-select">
-                                <option value="image/jpeg" data-i18n="pdf2imgFmtJpeg">JPEG (جودة 90%)</option>
+                    <div id="pdf-sidebar-split" class="tool-page__panel-stack is-hidden">
+                        <p class="field-hint" data-i18n="pdfSplitHint">كل صفحة تُصدّر كـ PDF منفصل. صفحات متعددة تُحمّل كـ ZIP.</p>
+                        <button type="button" id="pdf-split-btn" class="btn-primary btn-block" disabled data-i18n="pdfDownloadPages">تحميل الصفحات</button>
+                    </div>
+                    <div id="pdf-sidebar-to-images" class="tool-page__panel-stack is-hidden">
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pdf2img-format-heading" data-i18n="pdf2imgFormatLabel">صيغة الإخراج</p>
+                            <div class="seg-control" data-seg-for="pdf2img-format" role="group" aria-labelledby="pdf2img-format-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="image/jpeg" aria-pressed="true">JPEG</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            </div>
+                            <select id="pdf2img-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="image/jpeg" selected data-i18n="pdf2imgFmtJpeg">JPEG (جودة 90%)</option>
                                 <option value="image/png" data-i18n="pdf2imgFmtPng">PNG</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm" for="pdf2img-range-mode" data-i18n="pdf2imgRangeLabel">نطاق الصفحات</label>
-                            <select id="pdf2img-range-mode" class="field-input settings-select">
-                                <option value="all" data-i18n="pdf2imgRangeAll">كل الصفحات</option>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pdf2img-range-heading" data-i18n="pdf2imgRangeLabel">نطاق الصفحات</p>
+                            <div class="seg-control" data-seg-for="pdf2img-range-mode" role="group" aria-labelledby="pdf2img-range-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="all" aria-pressed="true" data-i18n="pdf2imgRangeAll">كل الصفحات</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="custom" aria-pressed="false" data-i18n="pdf2imgRangeCustom">نطاق مخصص</button>
+                            </div>
+                            <select id="pdf2img-range-mode" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="all" selected data-i18n="pdf2imgRangeAll">كل الصفحات</option>
                                 <option value="custom" data-i18n="pdf2imgRangeCustom">نطاق مخصص</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm is-hidden" id="pdf2img-range-wrap" for="pdf2img-range">
+                            <label class="field-label is-hidden" id="pdf2img-range-wrap" for="pdf2img-range">
                                 <span data-i18n="pdf2imgRangeHint">مثال: 1-3, 5, 7-9</span>
                                 <input type="text" id="pdf2img-range" class="field-input settings-input" placeholder="1-3, 5, 7-9" autocomplete="off">
                             </label>
-                            <button type="button" id="pdf2img-extract-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="pdf2imgDownload">تحميل الصور</button>
-                            <button type="button" id="pdf2img-compress-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="pdf2imgSendCompress">إرسال الكل إلى الضاغط</button>
                         </div>
+                        <button type="button" id="pdf2img-extract-btn" class="btn-primary btn-block" disabled data-i18n="pdf2imgDownload">تحميل الصور</button>
+                        <button type="button" id="pdf2img-compress-btn" class="btn-secondary btn-block is-hidden" data-i18n="pdf2imgSendCompress">إرسال الكل إلى الضاغط</button>
                     </div>
-                    <div id="pdf-sidebar-to-md" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#file"></use></svg>
-                                <span data-i18n="pdf2mdSettings">إعدادات التحويل</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="pdf2md-mode" data-i18n="pdf2mdModeLabel">وضع التحويل</label>
-                            <select id="pdf2md-mode" class="field-input settings-select">
-                                <option value="smart" data-i18n="pdf2mdModeSmart">ذكي (عناوين، جداول، غامق)</option>
+                    <div id="pdf-sidebar-to-md" class="tool-page__panel-stack is-hidden">
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pdf2md-mode-heading" data-i18n="pdf2mdModeLabel">وضع التحويل</p>
+                            <div class="seg-control" data-seg-for="pdf2md-mode" role="group" aria-labelledby="pdf2md-mode-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="smart" aria-pressed="true" data-i18n="pdf2mdModeSmartShort">ذكي</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="simple" aria-pressed="false" data-i18n="pdf2mdModeSimpleShort">بسيط</button>
+                            </div>
+                            <select id="pdf2md-mode" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="smart" selected data-i18n="pdf2mdModeSmart">ذكي (عناوين، جداول، غامق)</option>
                                 <option value="simple" data-i18n="pdf2mdModeSimple">بسيط (أسطر نصية)</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm" for="pdf2md-ocr-mode" data-i18n="pdf2mdOcrLabel">OCR للصفحات الممسوحة</label>
-                            <select id="pdf2md-ocr-mode" class="field-input settings-select">
-                                <option value="off" data-i18n="pdf2mdOcrOff">إيقاف (طبقة النص فقط)</option>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pdf2md-ocr-heading" data-i18n="pdf2mdOcrLabel">OCR للصفحات الممسوحة</p>
+                            <div class="seg-control seg-control--3" data-seg-for="pdf2md-ocr-mode" role="group" aria-labelledby="pdf2md-ocr-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="off" aria-pressed="true" data-i18n="pdf2mdOcrOffShort">إيقاف</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="auto" aria-pressed="false" data-i18n="pdf2mdOcrAutoShort">تلقائي</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="always" aria-pressed="false" data-i18n="pdf2mdOcrAlwaysShort">دائماً</button>
+                            </div>
+                            <select id="pdf2md-ocr-mode" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="off" selected data-i18n="pdf2mdOcrOff">إيقاف (طبقة النص فقط)</option>
                                 <option value="auto" data-i18n="pdf2mdOcrAuto">تلقائي عند غياب النص</option>
                                 <option value="always" data-i18n="pdf2mdOcrAlways">دائماً (OCR لكل صفحة)</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm is-hidden" id="pdf2md-ocr-lang-wrap" for="pdf2md-ocr-lang" data-i18n="pdf2mdOcrLangLabel">لغة OCR</label>
-                            <select id="pdf2md-ocr-lang" class="field-input settings-select is-hidden">
-                                <option value="eng" data-i18n="pdf2mdOcrLangEng">إنجليزي (~10 ميغابايت)</option>
-                                <option value="ara" data-i18n="pdf2mdOcrLangAra">عربي (~5 ميغابايت)</option>
-                                <option value="eng+ara" data-i18n="pdf2mdOcrLangBoth">إنجليزي + عربي (~15 ميغابايت)</option>
-                            </select>
-                            <label class="field-label field-label-spaced-sm" for="pdf2md-range-mode" data-i18n="pdf2mdRangeLabel">نطاق الصفحات</label>
-                            <select id="pdf2md-range-mode" class="field-input settings-select">
-                                <option value="all" data-i18n="pdf2mdRangeAll">كل الصفحات</option>
-                                <option value="custom" data-i18n="pdf2mdRangeCustom">نطاق مخصص</option>
-                            </select>
-                            <label class="field-label field-label-spaced-sm is-hidden" id="pdf2md-range-wrap" for="pdf2md-range">
-                                <span data-i18n="pdf2mdRangeHint">مثال: 1-3, 5, 7-9</span>
-                                <input type="text" id="pdf2md-range" class="field-input settings-input" placeholder="1-3, 5, 7-9" autocomplete="off">
-                            </label>
-                            <label class="field-label field-label-spaced-sm pdf2md-check-row">
-                                <input type="checkbox" id="pdf2md-page-headings" checked>
-                                <span data-i18n="pdf2mdPageHeadings">إضافة عنوان ## لكل صفحة</span>
-                            </label>
-                            <label class="field-label field-label-spaced-sm pdf2md-check-row">
-                                <input type="checkbox" id="pdf2md-page-separators" checked>
-                                <span data-i18n="pdf2mdPageSeparators">فصل الصفحات بـ ---</span>
-                            </label>
-                            <p class="field-hint" data-i18n="pdf2mdHint">الوضع الذكي يكتشف العناوين والجداول والغامق/المائل. OCR يعمل محلياً — اختر إنجليزي أو عربي أو كليهما.</p>
-                            <button type="button" id="pdf2md-convert-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="pdf2mdConvert">تحويل إلى Markdown</button>
-                            <button type="button" id="pdf2md-copy-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="pdf2mdCopy">نسخ Markdown</button>
-                            <button type="button" id="pdf2md-download-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="pdf2mdDownload">تحميل .md</button>
                         </div>
+                        <p class="field-hint" data-i18n="pdf2mdHint">الوضع الذكي يكتشف العناوين والجداول والغامق/المائل. OCR يعمل محلياً — اختر إنجليزي أو عربي أو كليهما.</p>
+                        <div class="tool-page__panel-block">
+                            <button type="button" id="pdf2md-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="pdf2md-more-options">
+                                <span class="tool-more-toggle__label" data-i18n="compressMoreOptions">المزيد من الخيارات</span>
+                                <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                            </button>
+                            <div id="pdf2md-more-options" class="tool-more-options is-hidden">
+                                <label class="field-label is-hidden" id="pdf2md-ocr-lang-wrap" for="pdf2md-ocr-lang" data-i18n="pdf2mdOcrLangLabel">لغة OCR</label>
+                                <select id="pdf2md-ocr-lang" class="field-input settings-select is-hidden">
+                                    <option value="eng" data-i18n="pdf2mdOcrLangEng">إنجليزي (~10 ميغابايت)</option>
+                                    <option value="ara" data-i18n="pdf2mdOcrLangAra">عربي (~5 ميغابايت)</option>
+                                    <option value="eng+ara" data-i18n="pdf2mdOcrLangBoth">إنجليزي + عربي (~15 ميغابايت)</option>
+                                </select>
+                                <label class="field-label" for="pdf2md-range-mode" data-i18n="pdf2mdRangeLabel">نطاق الصفحات</label>
+                                <select id="pdf2md-range-mode" class="field-input settings-select">
+                                    <option value="all" data-i18n="pdf2mdRangeAll">كل الصفحات</option>
+                                    <option value="custom" data-i18n="pdf2mdRangeCustom">نطاق مخصص</option>
+                                </select>
+                                <label class="field-label is-hidden" id="pdf2md-range-wrap" for="pdf2md-range">
+                                    <span data-i18n="pdf2mdRangeHint">مثال: 1-3, 5, 7-9</span>
+                                    <input type="text" id="pdf2md-range" class="field-input settings-input" placeholder="1-3, 5, 7-9" autocomplete="off">
+                                </label>
+                                <label class="field-label pdf2md-check-row">
+                                    <input type="checkbox" id="pdf2md-page-headings" checked>
+                                    <span data-i18n="pdf2mdPageHeadings">إضافة عنوان ## لكل صفحة</span>
+                                </label>
+                                <label class="field-label pdf2md-check-row">
+                                    <input type="checkbox" id="pdf2md-page-separators" checked>
+                                    <span data-i18n="pdf2mdPageSeparators">فصل الصفحات بـ ---</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="button" id="pdf2md-convert-btn" class="btn-primary btn-block" disabled data-i18n="pdf2mdConvert">تحويل</button>
+                        <button type="button" id="pdf2md-copy-btn" class="btn-secondary btn-block is-hidden" data-i18n="pdf2mdCopy">نسخ النص</button>
                     </div>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="pdf-about-heading">
+                    <h2 id="pdf-about-heading" class="tool-page__about-title" data-i18n="howItWorks">كيف يعمل</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="pdfHow1">اختر دمج أو تقسيم أو إلى صور أو إلى نص.</li>
+                        <li data-i18n="pdfHow2">أضف ملفات PDF وعدّل الخيارات.</li>
+                        <li data-i18n="pdfHow3">حمّل النتيجة — كل شيء يعمل على هذا الجهاز.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="pdf-related-heading">
+                    <h2 id="pdf-related-heading" class="tool-page__related-title" data-i18n="relatedTools">أدوات ذات صلة</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/images-to-pdf/" data-tool="images-to-pdf" data-i18n="tabImagesToPdf">صور إلى PDF</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">ضاغط الصور</a></li>
+                        <li><a href="/tools/format-converter/" data-tool="format-converter" data-i18n="tabFormat">محوّل الصيغ</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
 
     <div id="tool-panel-svg" class="tool-panel is-hidden" data-tool-panel="svg" role="tabpanel" aria-labelledby="tab-svg" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroSvgTitle">تحسين SVG</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroSvgSub">إزالة البيانات الوصفية والزوائد من ملفات SVG قبل النشر.</p>
-            </div>
-            <div class="tool-layout tool-layout-single">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroSvgTitle">تحسين ملفات SVG</h2>
+                <p class="tool-page__subtitle" data-i18n="heroSvgSub">أزل البيانات الوصفية والزوائد من ملفات SVG — على هذا الجهاز.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section class="drop-zone" id="svg-drop" tabindex="0" data-i18n="svgDropAria" data-i18n-attr="aria-label" aria-label="اسحب ملف SVG هنا أو اختر واحداً">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="svgDropTitle">اسحب ملف SVG</p>
                         <p class="drop-zone-subtitle" data-i18n="svgDropSub">قارن الحجم قبل/بعد فوراً</p>
                         <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">SVG</span></div>
                         <label class="btn-primary is-clickable"><span data-i18n="svgChooseSvg">اختيار SVG</span><input type="file" id="svg-input" class="is-hidden" accept="image/svg+xml,.svg"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                        </p>
                     </section>
                     <div class="svg-editor grid-2 is-hidden">
                         <div>
                             <label class="field-label" for="svg-before" data-i18n="svgOriginalLabel">الأصل</label>
                             <textarea id="svg-before" class="svg-textarea" readonly data-i18n="svgBeforePlaceholder" data-i18n-attr="placeholder" placeholder="ارفع SVG…"></textarea>
-                            <p id="svg-before-size" class="tool-status"></p>
+                            <p id="svg-before-size" class="tool-status" aria-live="polite"></p>
                         </div>
                         <div>
                             <label class="field-label" for="svg-after" data-i18n="svgOptimizedLabel">المُحسّن</label>
                             <textarea id="svg-after" class="svg-textarea" readonly data-i18n="svgAfterPlaceholder" data-i18n-attr="placeholder" placeholder="المخرجات المحسّنة…"></textarea>
-                            <p id="svg-after-size" class="tool-status"></p>
+                            <p id="svg-after-size" class="tool-status" aria-live="polite"></p>
                         </div>
                     </div>
                     <p class="tool-empty-state" id="svg-empty" data-i18n="svgEmpty">اسحب SVG أعلاه لمقارنة الحجم الأصلي مقابل المحسّن.</p>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                                <span data-i18n="svgOptimizer">المُحسّن</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-hint" data-i18n="svgOptimizerHint">يزيل البيانات الوصفية والتعليقات والسمات غير الضرورية مع الحفاظ على المظهر.</p>
-                            <button type="button" id="svg-download" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="svgDownload">تحميل SVG المحسّن</button>
-                        </div>
-                    </div>
+                <aside class="tool-page__panel">
+                    <p class="field-hint" data-i18n="svgOptimizerHint">يزيل البيانات الوصفية والتعليقات والسمات غير الضرورية مع الحفاظ على المظهر.</p>
+                    <button type="button" id="svg-download" class="btn-primary btn-block" disabled data-i18n="svgDownload">تحميل SVG المحسّن</button>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="svg-about-heading">
+                    <h2 id="svg-about-heading" class="tool-page__about-title" data-i18n="howItWorks">كيف يعمل</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="svgHow1">اسحب ملف SVG أو اخترْه من جهازك.</li>
+                        <li data-i18n="svgHow2">قارن الحجم الأصلي والمحسّن جنباً إلى جنب.</li>
+                        <li data-i18n="svgHow3">حمّل SVG المحسّن — تتم المعالجة على هذا الجهاز.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="svg-related-heading">
+                    <h2 id="svg-related-heading" class="tool-page__related-title" data-i18n="relatedTools">أدوات ذات صلة</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">ضاغط الصور</a></li>
+                        <li><a href="/tools/format-converter/" data-tool="format-converter" data-i18n="tabFormat">محوّل الصيغ</a></li>
+                        <li><a href="/tools/image-cropper/" data-tool="image-cropper" data-i18n="tabCropper">مقص الصور</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
@@ -1189,10 +1230,10 @@
                         <div class="tool-page__panel-block">
                             <p class="tool-page__panel-heading" id="pc-portal-heading" data-i18n="pcPortalLabel">الفحص وفق</p>
                             <div id="pc-portal-list" class="radio-row-list" role="radiogroup" aria-labelledby="pc-portal-heading">
-                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">الهوية الإماراتية / ICA</span><span class="radio-row__spec" data-i18n-html="pcPortalEmiratesSpec"><bdi dir="ltr">JPEG · أقل من 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">تأشيرة ICA</span><span class="radio-row__spec" data-i18n-html="pcPortalUaeVisaSpec"><bdi dir="ltr">JPEG · أقل من 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">صورة عامل MOHRE</span><span class="radio-row__spec" data-i18n-html="pcPortalMohreWorkerSpec"><bdi dir="ltr">JPEG · أقل من 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">مستند MOHRE</span><span class="radio-row__spec" data-i18n-html="pcPortalMohreDocSpec"><bdi dir="ltr">JPEG · أقل من 500 KB</bdi></span></span></label>
+                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">الهوية الإماراتية / ICA</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalEmiratesSpec">JPEG · أقل من 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">تأشيرة ICA</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalUaeVisaSpec">JPEG · أقل من 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">صورة عامل MOHRE</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalMohreWorkerSpec">JPEG · أقل من 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">مستند MOHRE</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalMohreDocSpec">JPEG · أقل من 500 KB</bdi></span></span></label>
                             </div>
                             <select id="pc-portal-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                                 <option value="emirates-ica" selected data-i18n="pcPortalEmirates">الهوية الإماراتية / ICA (200 KB)</option>
@@ -1245,22 +1286,16 @@
     </div>
 
     <div id="tool-panel-redactor" class="tool-panel is-hidden" data-tool-panel="redactor" role="tabpanel" aria-labelledby="tab-redactor" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace redactor-workspace max-width-wrap">
-            <div class="redactor-privacy-banner chip chip-success" role="status">
-                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="rdPrivacyBanner">مستندك لا يغادر جهازك أبداً — كل التعتيم يتم في متصفحك</span>
-            </div>
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroRedactorTitle">تعتيم المستندات الآمن</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroRedactorSub">اعتِم أرقام الجواز والهوية وخطوط MRZ وبيانات البنك قبل المشاركة مع جهات العمل أو الوسطاء.</p>
-            </div>
+        <div class="tool-page tool-workspace redactor-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroRedactorTitle">اعتِم مستنداً</h2>
+                <p class="tool-page__subtitle" data-i18n="heroRedactorSub">اعتِم الهويات وأرقام الجواز والبيانات البنكية قبل المشاركة.</p>
+            </header>
             <div id="rd-unsupported" class="rd-unsupported is-hidden" role="alert">
                 <p data-i18n="rdUnsupported">متصفحك لا يدعم هذه الأداة (يلزم Canvas API). يرجى التحديث.</p>
             </div>
-            <div class="tool-layout tool-layout-wide redactor-grid">
-                <div class="main-col compress-main-col">
-
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section id="rd-drop-zone" class="drop-zone" tabindex="0" data-i18n="rdDropAria" data-i18n-attr="aria-label" aria-label="أسقط مستنداً للتعتيم">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="rdDropTitle">أسقط مسح المستند هنا</p>
@@ -1271,14 +1306,23 @@
                             <span class="drop-zone-format-tag">PDF</span>
                         </div>
                         <label class="btn-primary is-clickable"><span data-i18n="rdChooseDoc">اختر مستنداً</span><input type="file" id="rd-file-input" class="is-hidden" accept="image/jpeg,image/png,application/pdf"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                        </p>
                     </section>
                     <div id="rd-editor" class="rd-editor is-hidden">
-                        <div class="rd-toolbar">
-                            <button type="button" id="rd-undo-btn" class="btn-secondary btn-sm" disabled data-i18n="rdUndo">تراجع</button>
-                            <button type="button" id="rd-redo-btn" class="btn-secondary btn-sm" disabled data-i18n="rdRedo">إعادة</button>
-                            <button type="button" id="rd-clear-btn" class="btn-danger btn-sm" data-i18n="rdClearAll">مسح الكل</button>
-                            <button type="button" id="rd-mode-toggle" class="btn-secondary btn-sm rd-mode-toggle" data-i18n="rdModeDraw">وضع الرسم</button>
-                            <button type="button" id="rd-new-doc-btn" class="btn-secondary btn-sm" data-i18n="rdNewDoc">مستند جديد</button>
+                        <div class="rd-quick">
+                            <p class="tool-page__panel-heading" id="rd-quick-heading" data-i18n="rdQuickRedact">تعتيم سريع</p>
+                            <div id="rd-preset-buttons" class="rd-preset-buttons" role="group" aria-labelledby="rd-quick-heading"></div>
+                            <p class="field-hint" data-i18n="rdPresetHint">انقر على حقل لإضافة مربع تعتيم — عدّل برسم مربعاتك.</p>
+                        </div>
+                        <div class="tool-toolbar rd-toolbar" role="toolbar" data-i18n="rdToolbarAria" data-i18n-attr="aria-label" aria-label="أدوات التعتيم">
+                            <button type="button" id="rd-mode-toggle" class="tool-toolbar__btn rd-mode-toggle"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#pencil"></use></svg><span class="rd-mode-toggle__label" data-i18n="rdModeDraw">رسم</span></button>
+                            <button type="button" id="rd-undo-btn" class="tool-toolbar__btn" disabled><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#undo-2"></use></svg><span data-i18n="rdUndo">تراجع</span></button>
+                            <button type="button" id="rd-redo-btn" class="tool-toolbar__btn" disabled><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#redo-2"></use></svg><span data-i18n="rdRedo">إعادة</span></button>
+                            <button type="button" id="rd-clear-btn" class="tool-toolbar__btn tool-toolbar__btn--danger"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#trash-2"></use></svg><span data-i18n="rdClearAll">مسح</span></button>
+                            <button type="button" id="rd-new-doc-btn" class="btn-link tool-toolbar__link" data-i18n="rdNewDoc">مستند جديد</button>
                         </div>
                         <p class="rd-mobile-hint is-hidden-desktop" data-i18n="rdMobileHint">المس واسحب لرسم مربع تعتيم</p>
                         <div id="rd-stage-wrap" class="rd-stage-wrap rd-stage-wrap--draw">
@@ -1299,75 +1343,98 @@
                         <button type="button" data-rd-box-action="delete" class="rd-sheet-btn" data-i18n="rdDeleteBox">حذف هذا المربع</button>
                     </div>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#zap"></use></svg>
-                                <span data-i18n="rdQuickPresets">إعدادات التعتيم السريع</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="rd-doc-type" data-i18n="rdDocType">نوع المستند</label>
-                            <select id="rd-doc-type" class="field-select settings-select">
-                                <option value="emirates-id-front" data-i18n="rdDocEmiratesFront">الهوية الإماراتية (الوجه)</option>
-                                <option value="emirates-id-back" data-i18n="rdDocEmiratesBack">الهوية الإماراتية (الخلف)</option>
-                                <option value="uae-passport" data-i18n="rdDocPassport">جواز الإمارات (صفحة البيانات)</option>
-                                <option value="uae-residence-visa" data-i18n="rdDocVisa">تأشيرة الإقامة</option>
-                                <option value="tenancy-contract" data-i18n="rdDocTenancy">عقد الإيجار</option>
-                                <option value="bank-statement" data-i18n="rdDocBank">كشف حساب بنكي</option>
-                                <option value="salary-certificate" data-i18n="rdDocSalary">شهادة راتب</option>
-                            </select>
-                            <p class="field-hint" data-i18n="rdPresetHint">انقر على حقل لإضافة مربع تعتيم — عدّل برسم مربعاتك.</p>
-                            <div id="rd-preset-buttons" class="rd-preset-buttons"></div>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="rd-doc-type-heading" data-i18n="rdDocType">نوع المستند</p>
+                        <div id="rd-doc-type-list" class="radio-row-list rd-doc-type-list" role="radiogroup" aria-labelledby="rd-doc-type-heading">
+                            <label class="radio-row is-selected"><input type="radio" name="rd-doc-type-radio" value="emirates-id-front" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocEmiratesFront">الهوية الإماراتية (الوجه)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="emirates-id-back"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocEmiratesBack">الهوية الإماراتية (الخلف)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="uae-passport"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocPassport">جواز الإمارات (صفحة البيانات)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="uae-residence-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocVisa">تأشيرة الإقامة</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="tenancy-contract"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocTenancy">عقد الإيجار</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="bank-statement"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocBank">كشف حساب بنكي</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="salary-certificate"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocSalary">شهادة راتب</span></span></label>
                         </div>
+                        <select id="rd-doc-type" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="emirates-id-front" selected data-i18n="rdDocEmiratesFront">الهوية الإماراتية (الوجه)</option>
+                            <option value="emirates-id-back" data-i18n="rdDocEmiratesBack">الهوية الإماراتية (الخلف)</option>
+                            <option value="uae-passport" data-i18n="rdDocPassport">جواز الإمارات (صفحة البيانات)</option>
+                            <option value="uae-residence-visa" data-i18n="rdDocVisa">تأشيرة الإقامة</option>
+                            <option value="tenancy-contract" data-i18n="rdDocTenancy">عقد الإيجار</option>
+                            <option value="bank-statement" data-i18n="rdDocBank">كشف حساب بنكي</option>
+                            <option value="salary-certificate" data-i18n="rdDocSalary">شهادة راتب</option>
+                        </select>
                     </div>
-                    <div id="rd-export-card" class="settings-card is-hidden" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
-                                <span data-i18n="rdExportTitle">تصدير</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <button type="button" id="rd-preview-btn" class="btn-secondary btn-block" data-i18n="rdPreview">معاينة المستند المعتَّم</button>
-                            <label class="field-label field-label-spaced-sm" for="rd-output-format" data-i18n="rdOutputFormat">صيغة الإخراج</label>
-                            <select id="rd-output-format" class="field-select settings-select">
-                                <option value="image/jpeg" data-i18n="rdFmtJpeg">JPEG (جودة 90%) — رفع البوابات</option>
+                    <div id="rd-export-card" class="rd-export tool-page__panel-stack is-hidden">
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="rd-format-heading" data-i18n="rdOutputFormat">صيغة الإخراج</p>
+                            <div class="seg-control" data-seg-for="rd-output-format" role="group" aria-labelledby="rd-format-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="image/jpeg" aria-pressed="true">JPEG</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            </div>
+                            <select id="rd-output-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="image/jpeg" selected data-i18n="rdFmtJpeg">JPEG (جودة 90%) — رفع البوابات</option>
                                 <option value="image/png" data-i18n="rdFmtPng">PNG — أرشفة دون فقد</option>
                             </select>
-                            <label class="rd-compress-row field-label-spaced-sm">
-                                <input type="checkbox" id="rd-compress-toggle">
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <label class="switch-row" for="rd-compress-toggle">
                                 <span data-i18n="rdCompressToggle">ضغط أيضاً قبل التحميل</span>
+                                <input type="checkbox" id="rd-compress-toggle" role="switch">
                             </label>
-                            <select id="rd-compress-portal" class="field-select settings-select field-label-spaced-sm">
-                                <option value="ica" data-i18n="rdCompressIca">أقل من 200 KB (ICA / الهوية)</option>
+                        </div>
+                        <div id="rd-compress-portal-wrap" class="tool-page__panel-block is-hidden">
+                            <div id="rd-compress-portal-list" class="radio-row-list" role="radiogroup" data-i18n="rdCompressPortalAria" data-i18n-attr="aria-label" aria-label="هدف الضغط">
+                                <label class="radio-row is-selected"><input type="radio" name="rd-compress-portal-radio" value="ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdCompressIca">أقل من 200 KB (ICA / الهوية)</span></span></label>
+                                <label class="radio-row"><input type="radio" name="rd-compress-portal-radio" value="mohre"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdCompressMohre">أقل من 500 KB (MOHRE)</span></span></label>
+                            </div>
+                            <select id="rd-compress-portal" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="ica" selected data-i18n="rdCompressIca">أقل من 200 KB (ICA / الهوية)</option>
                                 <option value="mohre" data-i18n="rdCompressMohre">أقل من 500 KB (MOHRE)</option>
                             </select>
-                            <button type="button" id="rd-download-btn" class="btn-primary btn-block field-label-spaced-sm rd-download-btn" data-i18n="rdDownload">تحميل المستند المعتَّم</button>
-                            <p id="rd-file-size" class="rd-file-size is-hidden" aria-live="polite"></p>
-                            <p class="field-hint rd-permanent-note" data-i18n="rdPermanent">التعتيم دائم — لا يمكن استرجاع البيانات المخفية من الملف المحمّل</p>
-                            <p class="field-hint rd-blur-tip" data-i18n="rdBlurTip">التعتيم الأسود أكثر أماناً من التمويه — قد يُسترجَع التمويه أحياناً بأدوات متخصصة</p>
                         </div>
+                        <button type="button" id="rd-download-btn" class="btn-primary btn-block rd-download-btn" data-i18n="rdDownload">تحميل المستند المعتَّم</button>
+                        <button type="button" id="rd-preview-btn" class="btn-secondary btn-block" data-i18n="rdPreview">معاينة المستند المعتَّم</button>
+                        <p id="rd-file-size" class="rd-file-size is-hidden num" aria-live="polite"></p>
+                        <p class="field-hint rd-permanent-note" data-i18n="rdPermanent">التعتيم دائم — لا يمكن استرجاع البيانات المخفية من الملف المحمّل</p>
+                        <p class="field-hint rd-blur-tip" data-i18n="rdBlurTip">التعتيم الأسود أكثر أماناً من التمويه — قد يُسترجَع التمويه أحياناً بأدوات متخصصة</p>
                     </div>
                 </aside>
             </div>
-            <details class="seo-block seo-tool-panel-block">
-            <summary data-i18n="seoBlockToggle">حول هذه الأداة</summary>
-            <section aria-labelledby="rd-seo-h2">
-                <h2 id="rd-seo-h2">Secure Document Redactor — Hide sensitive information before sharing</h2>
-                <p>UAE residents regularly need to share passport copies, Emirates ID scans, and visa documents with employers, landlords, property agents, and government services. This free browser-based redactor lets you black out passport numbers, ID numbers, dates of birth, and MRZ lines before sharing — so you share only what is necessary.</p>
-                <h3>What information should I redact on my Emirates ID?</h3>
-                <p>When sharing an Emirates ID copy with a landlord or employer, consider redacting your ID number, date of birth, and the MRZ lines on the back. Keep your name and photo visible for identity verification purposes.</p>
-                <h3>Is blur redaction secure?</h3>
-                <p>Black fill is more secure than blur. Blurred text can sometimes be partially recovered using image processing techniques. For maximum security, always use black fill over passport numbers, ID numbers, and MRZ lines.</p>
-                <h3>Does this tool upload my documents?</h3>
-                <p>No. All redaction is performed entirely inside your browser using the HTML5 Canvas API. Your documents are never sent to any server, stored anywhere, or seen by anyone. The tool works even without an internet connection once the page has loaded.</p>
-                <p class="guide-related"><a href="/guides/redact-emirates-id-documents-ar" data-locale-href-en="/guides/redact-emirates-id-documents" data-locale-href-ar="/guides/redact-emirates-id-documents-ar" data-i18n="rdSeoGuideLink">كيفية تعتيم مستندات الهوية</a></p>
-            </section>
-            </details>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="rd-about-heading">
+                    <h2 id="rd-about-heading" class="tool-page__about-title" data-i18n="howItWorks">كيف يعمل</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="rdHow1">أضف مسحاً بصيغة JPEG أو PNG أو PDF — تُحمَّل الصفحة الأولى من ملفات PDF.</li>
+                        <li data-i18n="rdHow2">اختر نوع المستند، ثم اضغط على حقل في التعتيم السريع أو ارسم مربعاتك.</li>
+                        <li data-i18n="rdHow3">نزّل النتيجة — التعتيم نهائي ويتم على هذا الجهاز.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__faq" aria-labelledby="rd-faq-heading">
+                    <h2 id="rd-faq-heading" class="tool-page__faq-title" data-i18n="pcFaqTitle">الأسئلة الشائعة</h2>
+                    <details class="faq-item">
+                        <summary data-i18n="rdFaq1Q">ما الذي يجب تعتيمه في هويتي الإماراتية؟</summary>
+                        <div class="faq-answer"><p data-i18n="rdFaq1A">عند مشاركة نسخة مع المالك أو جهة العمل، فكّر في تغطية رقم الهوية وتاريخ الميلاد وخطوط MRZ على الخلف. أبقِ اسمك وصورتك ظاهرين ليتمكنوا من التحقق من هويتك.</p></div>
+                    </details>
+                    <details class="faq-item">
+                        <summary data-i18n="rdFaq2Q">هل التعتيم بالضبابية آمن؟</summary>
+                        <div class="faq-answer"><p data-i18n="rdFaq2A">التعبئة السوداء أكثر أماناً من الضبابية. قد يمكن استعادة جزء من النص الضبابي بتقنيات معالجة الصور، لذا استخدم التعبئة السوداء فوق أرقام الجواز والهوية وخطوط MRZ.</p></div>
+                    </details>
+                    <details class="faq-item">
+                        <summary data-i18n="rdFaq3Q">هل ترفع هذه الأداة مستنداتي؟</summary>
+                        <div class="faq-answer"><p data-i18n="rdFaq3A">لا. يتم التعتيم داخل متصفحك باستخدام Canvas API. لا يُرسل مستندك إلى أي خادم، وتواصل الأداة العمل دون اتصال بعد تحميل الصفحة.</p></div>
+                    </details>
+                    <p class="guide-related"><a href="/guides/redact-emirates-id-documents-ar" data-locale-href-en="/guides/redact-emirates-id-documents" data-locale-href-ar="/guides/redact-emirates-id-documents-ar" data-i18n="rdSeoGuideLink">كيفية تعتيم مستندات الهوية</a></p>
+                </section>
+                <section class="tool-page__related" aria-labelledby="rd-related-heading">
+                    <h2 id="rd-related-heading" class="tool-page__related-title" data-i18n="relatedTools">أدوات ذات صلة</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">ضاغط الصور</a></li>
+                        <li><a href="/tools/images-to-pdf/" data-tool="images-to-pdf" data-i18n="tabImagesToPdf">صور إلى PDF</a></li>
+                        <li><a href="/tools/pdf-merge/" data-tool="pdf-suite" data-i18n="tabPdfSuite">دمج PDF</a></li>
+                    </ul>
+                </section>
+            </div>
         </div>
     </div>
 
@@ -1385,57 +1452,61 @@
     </div>
 
     <div id="tool-panel-ai-upscaler" class="tool-panel is-hidden" data-tool-panel="ai-upscaler" role="tabpanel" aria-labelledby="tab-ai-upscaler" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace up-workspace max-width-wrap">
-            <div class="up-privacy-banner chip chip-success" role="status">
-                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="upPrivacyBanner">صورتك لا تغادر هذا الجهاز — التكبير بالذكاء الاصطناعي يعمل بالكامل في متصفحك</span>
-            </div>
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroUpscalerTitle">تكبير الصور بالذكاء الاصطناعي</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroUpscalerSub">كبّر الصور ٢× أو ٤× باستخدام Real-ESRGAN — تفاصيل أوضح، بدون رفع، يعمل على جهازك.</p>
-            </div>
-            <div id="up-model-progress" class="up-model-progress is-hidden" role="status" aria-live="polite">
-                <div class="ai-loading-state">
-                    <div class="ai-loading-spinner"></div>
-                    <div class="ai-loading-steps">
-                        <p class="ai-loading-step is-active" id="up-step-1" data-i18n="aiStep1">جارٍ تحميل نموذج الذكاء الاصطناعي…</p>
-                        <p class="ai-loading-step" id="up-step-2" data-i18n="aiStep2">جارٍ تحميل الشبكة العصبية…</p>
-                        <p class="ai-loading-step" id="up-step-3" data-i18n="aiStep3">جاهز</p>
+        <div class="tool-page tool-workspace up-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroUpscalerTitle">كبّر صورة</h2>
+                <p class="tool-page__subtitle" data-i18n="heroUpscalerSub">كبّر صورتك ٢× أو ٤× بالذكاء الاصطناعي على هذا الجهاز.</p>
+            </header>
+            <div class="tool-page__workspace" id="ai-upscaler-layout">
+                <div class="tool-page__work">
+                    <div id="up-model-progress" class="up-model-progress is-hidden" role="status" aria-live="polite">
+                        <div class="ai-loading-state">
+                            <div class="ai-loading-spinner"></div>
+                            <div class="ai-loading-steps">
+                                <p class="ai-loading-step is-active" id="up-step-1" data-i18n="aiStep1">جارٍ تحميل نموذج الذكاء الاصطناعي…</p>
+                                <p class="ai-loading-step" id="up-step-2" data-i18n="aiStep2">جارٍ تحميل الشبكة العصبية…</p>
+                                <p class="ai-loading-step" id="up-step-3" data-i18n="aiStep3">جاهز</p>
+                            </div>
+                            <p class="ai-loading-note" id="up-model-label" data-i18n="aiLoadingFirstTime">المرة الأولى فقط — يُخزَّن النموذج بعد ذلك (~2 ميغا)</p>
+                        </div>
+                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-model-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
                     </div>
-                    <p class="ai-loading-note" id="up-model-label" data-i18n="aiLoadingFirstTime">المرة الأولى فقط — يُخزَّن النموذج بعد ذلك (~2 ميغا)</p>
-                </div>
-                <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-model-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
-            </div>
-            <p id="up-model-badge" class="up-model-badge chip chip-success is-hidden" aria-live="polite">Model ready</p>
-            <div id="up-model-error" class="up-model-error is-hidden" role="alert">
-                <p data-i18n="upModelError">تعذّر تحميل نموذج الذكاء الاصطناعي. تحقق من اتصالك وحاول مرة أخرى.</p>
-                <button type="button" id="up-model-retry" class="btn-secondary btn-sm is-hidden" data-i18n="upModelRetry">إعادة المحاولة</button>
-            </div>
-            <div class="tool-layout" id="ai-upscaler-layout">
-                <div class="up-main-col compress-main-col">
+                    <p id="up-model-badge" class="up-model-badge chip chip-success is-hidden" aria-live="polite">Model ready</p>
+                    <div id="up-model-error" class="up-model-error is-hidden" role="alert">
+                        <p id="up-model-error-text" data-i18n="upModelError">تعذّر تحميل نموذج الذكاء الاصطناعي. تحقق من اتصالك وحاول مرة أخرى.</p>
+                        <button type="button" id="up-model-retry" class="btn-secondary btn-sm is-hidden" data-i18n="upModelRetry">إعادة المحاولة</button>
+                    </div>
 
                     <section id="up-drop-zone" class="drop-zone" tabindex="0" data-i18n="upDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة للتكبير">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="upDropTitle">أسقط صورتك هنا</p>
-                        <p class="drop-zone-subtitle" data-i18n="upDropSub">JPEG أو PNG أو WebP — تكبير محلي بـ Real-ESRGAN</p>
+                        <p class="drop-zone-subtitle" data-i18n="upDropSub">JPEG أو PNG أو WebP</p>
                         <div class="drop-zone-formats" aria-hidden="true">
                             <span class="drop-zone-format-tag">JPEG</span>
                             <span class="drop-zone-format-tag">PNG</span>
-                            <span class="drop-zone-format-tag">WEBP</span>
+                            <span class="drop-zone-format-tag">WebP</span>
                         </div>
                         <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">أو الصق من الحافظة (Ctrl+V / ⌘V)</p>
                         <label class="btn-primary is-clickable"><span data-i18n="upChooseImage">اختر صورة</span><input type="file" id="up-file-input" class="is-hidden" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                        </p>
                     </section>
                     <div id="up-upload-preview" class="up-upload-preview is-hidden">
                         <img id="up-preview-img" class="up-preview-img" alt="" width="320" height="240">
-                        <p id="up-original-meta" class="up-original-meta field-hint"></p>
+                        <p id="up-original-meta" class="up-original-meta field-hint num"></p>
+                        <p class="tool-secondary-actions">
+                            <button type="button" id="up-change-btn" class="btn-link" data-i18n="toolChangePhoto">اختيار صورة أخرى</button>
+                        </p>
                     </div>
                     <div id="up-processing" class="up-processing is-hidden" role="status" aria-live="polite">
                         <p id="up-status" class="tool-status"></p>
-                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-progress-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
-                        <p id="up-eta" class="up-eta field-hint"></p>
-                        <button type="button" id="up-cancel-btn" class="btn-secondary btn-block" data-i18n="upCancel">إلغاء</button>
+                        <div class="up-processing__row">
+                            <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-progress-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
+                            <button type="button" id="up-cancel-btn" class="btn-secondary" data-i18n="upCancel">إلغاء</button>
+                        </div>
+                        <p id="up-eta" class="up-eta field-hint num"></p>
                     </div>
                     <p id="up-fallback-banner" class="up-fallback-banner chip chip-warn is-hidden" role="status"></p>
                     <div id="up-results" class="up-results is-hidden">
@@ -1462,68 +1533,91 @@
                                 <div id="up-compare-label-after" class="compare-stage-label compare-stage-label--after"></div>
                             </div>
                         </div>
-                        <p id="up-result-size" class="field-hint up-result-size"></p>
-                        <button type="button" id="up-download-btn" class="btn-primary btn-block" data-i18n="upDownload">تحميل الصورة المكبَّرة</button>
-                        <label class="field-check up-compress-check">
-                            <input type="checkbox" id="up-compress-toggle">
-                            <span data-i18n="upCompressToggle">ضغط قبل التحميل</span>
-                        </label>
-                        <button type="button" id="up-reset-btn" class="btn-secondary btn-block" data-i18n="upReset">تكبير صورة أخرى</button>
                     </div>
                 </div>
-                <aside class="up-sidebar-col compress-sidebar sidebar">
-                    <div id="up-settings" class="up-settings is-hidden">
-                        <div class="settings-card" data-settings-card data-default-open>
-                            <div class="settings-card__header" aria-expanded="true">
-                                <span data-i18n="upSettingsTitle">إعدادات التكبير</span>
+                <aside class="tool-page__panel">
+                    <div id="up-settings" class="up-settings tool-page__panel-stack">
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="up-factor-heading" data-i18n="upFactorLabel">معامل التكبير</p>
+                            <div class="seg-control" data-seg-for="up-factor" role="group" aria-labelledby="up-factor-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="2" aria-pressed="true" data-i18n="upFactor2">٢×</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="4" aria-pressed="false" data-i18n="upFactor4">٤×</button>
                             </div>
-                            <div class="settings-card-body">
-                                <fieldset class="up-factor-fieldset settings-field">
-                                    <legend class="settings-field-label" data-i18n="upFactorLabel">معامل التكبير</legend>
-                                    <div class="up-factor-btns" role="group">
-                                        <label class="btn-segment is-active" data-up-factor-btn="2">
-                                            <input type="radio" name="up-factor" value="2" checked>
-                                            <span data-i18n="upFactor2">تكبير ٢×</span>
-                                        </label>
-                                        <label class="btn-segment" data-up-factor-btn="4">
-                                            <input type="radio" name="up-factor" value="4">
-                                            <span data-i18n="upFactor4">تكبير ٤×</span>
-                                        </label>
-                                    </div>
-                                </fieldset>
-                                <div class="settings-field">
-                                    <label class="settings-field-label" for="up-output-format" data-i18n="upOutputFormat">صيغة الإخراج</label>
-                                    <select id="up-output-format" class="field-select settings-select">
-                                        <option value="image/jpeg" data-i18n="upFmtJpeg">JPEG (ملف أصغر)</option>
-                                        <option value="image/png" data-i18n="upFmtPng">PNG (بدون فقد)</option>
-                                    </select>
+                            <select id="up-factor" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="2" selected>2×</option>
+                                <option value="4">4×</option>
+                            </select>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="up-format-heading" data-i18n="upOutputFormat">صيغة الإخراج</p>
+                            <div class="seg-control" data-seg-for="up-output-format" role="group" aria-labelledby="up-format-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="image/jpeg" aria-pressed="true">JPEG</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            </div>
+                            <select id="up-output-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="image/jpeg" selected data-i18n="upFmtJpeg">JPEG (ملف أصغر)</option>
+                                <option value="image/png" data-i18n="upFmtPng">PNG (بدون فقد)</option>
+                            </select>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <label class="switch-row" for="up-compress-toggle">
+                                <span data-i18n="upCompressToggle">ضغط قبل التحميل</span>
+                                <input type="checkbox" id="up-compress-toggle" role="switch">
+                            </label>
+                        </div>
+                        <div id="up-more-wrap" class="tool-page__panel-block">
+                            <button type="button" id="up-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="up-more-options">
+                                <span data-i18n="compressMoreOptions">المزيد من الخيارات</span>
+                                <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                            </button>
+                            <div id="up-more-options" class="tool-more-options is-hidden">
+                                <div id="up-jpeg-quality-wrap" class="up-jpeg-quality-wrap slider-row">
+                                    <label for="up-jpeg-quality"><span data-i18n="upJpegQuality">جودة JPEG</span> <span id="up-jpeg-quality-val" class="num">90%</span></label>
+                                    <input type="range" id="up-jpeg-quality" min="85" max="95" value="90" step="1">
                                 </div>
-                                <div id="up-jpeg-quality-wrap" class="up-jpeg-quality-wrap settings-field">
-                                    <label class="settings-field-label" for="up-jpeg-quality"><span data-i18n="upJpegQuality">جودة JPEG</span> <span id="up-jpeg-quality-val">90%</span></label>
-                                    <input type="range" id="up-jpeg-quality" class="field-range settings-input" min="85" max="95" value="90" step="1">
-                                </div>
-                                <p class="field-hint" data-i18n-html="upPerfNoteHtml">640×480 → ~15–25 ثانية على الحاسوب · 1200×900 → ~60–90 ثانية · الأجهزة المحمولة أبطأ عادة 2–4×.</p>
-                                <p id="up-perf-warn" class="up-perf-warn field-hint is-hidden" role="status"></p>
-                                <button type="button" id="up-run-btn" class="btn-primary btn-block btn-lg up-run-btn" data-i18n="upRunBtn">تكبير الصورة</button>
                             </div>
                         </div>
+                        <p class="field-hint" data-i18n-html="upPerfNoteHtml">640×480 → ~15–25 ثانية على الحاسوب · 1200×900 → ~60–90 ثانية · الأجهزة المحمولة أبطأ عادة 2–4×.</p>
+                        <p id="up-perf-warn" class="up-perf-warn field-hint is-hidden" role="status"></p>
+                        <button type="button" id="up-run-btn" class="btn-primary btn-block up-run-btn" disabled data-i18n="upRunBtn">كبّر الصورة</button>
+                    </div>
+                    <div id="up-result-actions" class="up-result-actions tool-page__panel-stack is-hidden">
+                        <p id="up-result-size" class="field-hint up-result-size num"></p>
+                        <button type="button" id="up-download-btn" class="btn-primary btn-block" data-i18n="upDownload">تحميل الصورة المكبَّرة</button>
+                        <button type="button" id="up-reset-btn" class="btn-secondary btn-block" data-i18n="upReset">تكبير صورة أخرى</button>
                     </div>
                 </aside>
             </div>
-            <details class="seo-block seo-tool-panel-block">
-            <summary data-i18n="seoBlockToggle">حول هذه الأداة</summary>
-            <section aria-labelledby="up-seo-h2">
-                <h2 id="up-seo-h2">AI Image Upscaler — Enlarge photos without losing quality</h2>
-                <p>NexusCompress uses a Real-ESRGAN neural network to upscale images 2× or 4× with AI-reconstructed detail — not just stretched pixels. The entire process runs in your browser. Your photos are never uploaded to any server.</p>
-                <h3>How is AI upscaling different from regular resizing?</h3>
-                <p>Standard resizing (bicubic, Lanczos) simply interpolates between existing pixels, producing a larger but often blurry result. Real-ESRGAN uses a neural network trained on millions of image pairs to hallucinate realistic detail — reconstructing textures, sharpening edges, and reducing compression artifacts in the process.</p>
-                <h3>What is the best use case for AI upscaling?</h3>
-                <p>AI upscaling works best on photos, portraits, and natural images. It is particularly effective for rescuing old low-resolution photos, upscaling AI-generated images for print, enhancing product photos from suppliers, and improving scanned document clarity before portal uploads.</p>
-                <h3>Does the upscaler work offline?</h3>
-                <p>Once the AI model has been downloaded on first use (~5 MB), it is cached in your browser. All subsequent upscaling runs entirely offline — no internet connection is needed.</p>
-                <p class="guide-related"><a href="/guides/ai-image-upscaler-browser-ar" data-locale-href-en="/guides/ai-image-upscaler-browser" data-locale-href-ar="/guides/ai-image-upscaler-browser-ar" data-i18n="upSeoGuideLink">دليل تكبير الصور بالذكاء الاصطناعي</a></p>
-            </section>
-            </details>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="up-about-heading">
+                    <h2 id="up-about-heading" class="tool-page__about-title" data-i18n="howItWorks">كيف يعمل</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="upHow1">أضف صورة JPEG أو PNG أو WebP — الأفضل أن تكون أقل من 1200 بكسل.</li>
+                        <li data-i18n="upHow2">اختر ٢× أو ٤× وصيغة الإخراج.</li>
+                        <li data-i18n="upHow3">كبّر ثم نزّل — يعمل نموذج الذكاء الاصطناعي على هذا الجهاز ويُحفظ مؤقتاً بعد أول استخدام.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__faq" aria-labelledby="up-faq-heading">
+                    <h2 id="up-faq-heading" class="tool-page__faq-title" data-i18n="pcFaqTitle">الأسئلة الشائعة</h2>
+                    <details class="faq-item">
+                        <summary data-i18n="upFaq1Q">ما الفرق بين التكبير بالذكاء الاصطناعي وتغيير الحجم؟</summary>
+                        <div class="faq-answer"><p data-i18n="upFaq1A">تغيير الحجم العادي يمدّ البكسلات الموجودة فيبدو غالباً ضبابياً. أما نموذج Real-ESRGAN فيعيد بناء ملمس وحواف أوضح، فتبدو الصور والبورتريه والمسوح القديمة أنقى عند التكبير.</p></div>
+                    </details>
+                    <details class="faq-item">
+                        <summary data-i18n="upFaq2Q">هل يعمل المكبّر دون اتصال بالإنترنت؟</summary>
+                        <div class="faq-answer"><p data-i18n="upFaq2A">بعد أول استخدام يُحفظ النموذج (نحو 5 ميغابايت) في متصفحك، فيعمل التكبير لاحقاً على جهازك دون اتصال. صورتك لا تُرفع أبداً.</p></div>
+                    </details>
+                    <p class="guide-related"><a href="/guides/ai-image-upscaler-browser-ar" data-locale-href-en="/guides/ai-image-upscaler-browser" data-locale-href-ar="/guides/ai-image-upscaler-browser-ar" data-i18n="upSeoGuideLink">دليل تكبير الصور بالذكاء الاصطناعي</a></p>
+                </section>
+                <section class="tool-page__related" aria-labelledby="up-related-heading">
+                    <h2 id="up-related-heading" class="tool-page__related-title" data-i18n="relatedTools">أدوات ذات صلة</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">ضاغط الصور</a></li>
+                        <li><a href="/tools/image-cropper/" data-tool="image-cropper" data-i18n="tabCropper">مقص الصور</a></li>
+                        <li><a href="/tools/format-converter/" data-tool="format-converter" data-i18n="tabFormat">محوّل الصيغ</a></li>
+                    </ul>
+                </section>
+            </div>
         </div>
     </div>
 
@@ -1675,18 +1769,17 @@
     </div>
 
     <div id="tool-panel-image-cropper" class="tool-panel is-hidden" data-tool-panel="image-cropper" role="tabpanel" aria-labelledby="tab-image-cropper" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroCropperTitle">مقص الصور</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroCropperSub">قص وتدوير وقلب الصور في متصفحك — ثم حمّل أو أرسل إلى الضاغط.</p>
-            </div>
-            <div class="tool-layout tool-layout-wide cropper-app-grid">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroCropperTitle">قصّ صورة</h2>
+                <p class="tool-page__subtitle" data-i18n="heroCropperSub">قصّ الصورة وأدِرها واقلبها على هذا الجهاز.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section id="crop-drop-zone" class="drop-zone" tabindex="0" data-i18n="cropDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة للقص">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="cropDropTitle">أسقط صورة للقص</p>
-                        <p class="drop-zone-subtitle" data-i18n="cropDropSub">JPEG أو PNG أو WebP — أو الصق من الحافظة (Ctrl+V / ⌘V)</p>
+                        <p class="drop-zone-subtitle" data-i18n="cropDropSub">JPEG أو PNG أو WebP أو HEIC</p>
                         <div class="drop-zone-formats" aria-hidden="true">
                             <span class="drop-zone-format-tag">JPEG</span>
                             <span class="drop-zone-format-tag">PNG</span>
@@ -1695,300 +1788,345 @@
                         </div>
                         <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">أو الصق من الحافظة (Ctrl+V / ⌘V)</p>
                         <label class="btn-primary is-clickable"><span data-i18n="chooseFiles">اختيار ملفات</span><input type="file" id="crop-file-input" class="is-hidden" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                        </p>
                     </section>
                     <div id="crop-workspace" class="crop-workspace is-hidden">
-                        <div class="crop-toolbar">
-                            <button type="button" id="crop-rotate-left" class="btn-ghost btn-sm" data-i18n="cropRotateLeft">تدوير لليسار 90°</button>
-                            <button type="button" id="crop-rotate-right" class="btn-ghost btn-sm" data-i18n="cropRotateRight">تدوير لليمين 90°</button>
-                            <button type="button" id="crop-flip-h" class="btn-ghost btn-sm" data-i18n="cropFlipH">قلب أفقي</button>
-                            <button type="button" id="crop-flip-v" class="btn-ghost btn-sm" data-i18n="cropFlipV">قلب عمودي</button>
-                            <button type="button" id="crop-reset" class="btn-secondary btn-sm" data-i18n="cropReset">إعادة تعيين</button>
-                            <span id="crop-dimensions" class="crop-dimensions" aria-live="polite">—</span>
+                        <div class="tool-toolbar crop-toolbar" role="toolbar" data-i18n="cropToolbarAria" data-i18n-attr="aria-label" aria-label="أدوات الصورة">
+                            <button type="button" id="crop-rotate-left" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#rotate-ccw"></use></svg><span data-i18n="cropRotateLeft">تدوير لليسار</span></button>
+                            <button type="button" id="crop-rotate-right" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#rotate-cw"></use></svg><span data-i18n="cropRotateRight">تدوير لليمين</span></button>
+                            <button type="button" id="crop-flip-h" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#flip-horizontal"></use></svg><span data-i18n="cropFlipH">قلب أفقي</span></button>
+                            <button type="button" id="crop-flip-v" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#flip-vertical"></use></svg><span data-i18n="cropFlipV">قلب عمودي</span></button>
+                            <button type="button" id="crop-reset" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#refresh-cw"></use></svg><span data-i18n="cropReset">إعادة تعيين</span></button>
                         </div>
                         <div class="crop-stage-wrap">
                             <img id="crop-image" class="crop-image" alt="Image to crop">
                         </div>
+                        <p class="tool-secondary-actions crop-status-row">
+                            <span id="crop-dimensions" class="crop-dimensions num" role="status" aria-live="polite">—</span>
+                            <button type="button" id="crop-change-btn" class="btn-link" data-i18n="toolChangePhoto">اختيار صورة أخرى</button>
+                        </p>
                     </div>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
-                                <span data-i18n="cropAspectTitle">نسبة القص</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="crop-aspect-heading" data-i18n="cropAspectTitle">نسبة القص</p>
+                        <div id="crop-aspect-list" class="radio-row-list crop-aspect-list" role="radiogroup" aria-labelledby="crop-aspect-heading">
+                            <label class="radio-row is-selected"><input type="radio" name="crop-aspect-radio" value="free" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspectFree">حر</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="1"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect1">مربع (1:1)</span><span class="radio-row__spec" data-i18n="cropSpecSquare">يناسب أيضاً صور الجواز 51×51 مم</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="1.7777777778"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect169">16:9</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="1.3333333333"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect43">4:3</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="1.5"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect32">3:2</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="0.5625"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect916">9:16 (عمودي)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="0.7777777777777778"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspectUae35">35×45 مم (تأشيرة/هوية)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="0.7070707071"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspectA4">A4</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="custom"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspectCustom">مخصص (بكسل)</span></span></label>
+                        </div>
+                        <select id="crop-aspect" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="free" selected data-i18n="cropAspectFree">حر</option>
+                            <option value="1" data-i18n="cropAspect1">مربع (1:1)</option>
+                            <option value="1.7777777778" data-i18n="cropAspect169">16:9</option>
+                            <option value="1.3333333333" data-i18n="cropAspect43">4:3</option>
+                            <option value="1.5" data-i18n="cropAspect32">3:2</option>
+                            <option value="0.5625" data-i18n="cropAspect916">9:16 (عمودي)</option>
+                            <option value="0.7777777777777778" data-i18n="cropAspectUae35">35×45 مم (تأشيرة/هوية)</option>
+                            <option value="0.7070707071" data-i18n="cropAspectA4">A4</option>
+                            <option value="custom" data-i18n="cropAspectCustom">مخصص (بكسل)</option>
+                        </select>
+                        <div id="crop-custom-size" class="crop-custom-size is-hidden">
+                            <label class="field-label" for="crop-custom-w" data-i18n="cropCustomW">العرض (بكسل)</label>
+                            <input type="number" id="crop-custom-w" class="field-input settings-input" min="1" value="800">
+                            <label class="field-label field-label-spaced-sm" for="crop-custom-h" data-i18n="cropCustomH">الارتفاع (بكسل)</label>
+                            <input type="number" id="crop-custom-h" class="field-input settings-input" min="1" value="600">
+                        </div>
+                    </div>
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="crop-format-heading" data-i18n="cropOutputFormat">صيغة الإخراج</p>
+                        <div class="seg-control seg-control--3" data-seg-for="crop-output-format" role="group" aria-labelledby="crop-format-heading">
+                            <button type="button" class="seg-control__btn is-active" data-seg-value="image/jpeg" aria-pressed="true">JPEG</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="image/webp" aria-pressed="false">WebP</button>
+                        </div>
+                        <select id="crop-output-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="image/jpeg" selected>JPEG</option>
+                            <option value="image/png">PNG</option>
+                            <option value="image/webp">WebP</option>
+                        </select>
+                    </div>
+                    <div id="crop-more-wrap" class="tool-page__panel-block">
+                        <button type="button" id="crop-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="crop-more-options">
+                            <span data-i18n="compressMoreOptions">المزيد من الخيارات</span>
+                            <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
                         </button>
-                        <div class="settings-card__body">
-                            <select id="crop-aspect" class="field-select settings-select">
-                                <option value="free" data-i18n="cropAspectFree">حر</option>
-                                <option value="1" data-i18n="cropAspect1">1:1 (مربع)</option>
-                                <option value="1.7777777778" data-i18n="cropAspect169">16:9</option>
-                                <option value="1.3333333333" data-i18n="cropAspect43">4:3</option>
-                                <option value="1.5" data-i18n="cropAspect32">3:2</option>
-                                <option value="0.5625" data-i18n="cropAspect916">9:16 (عمودي)</option>
-                                <option value="0.7777777777777778" data-i18n="cropAspectUae35">35×45 مم (تأشيرة/هوية)</option>
-                                <option value="1" data-i18n="cropAspectPassport">51×51 مم (جواز)</option>
-                                <option value="0.7070707071" data-i18n="cropAspectA4">A4</option>
-                                <option value="custom" data-i18n="cropAspectCustom">مخصص (بكسل)</option>
-                            </select>
-                            <div id="crop-custom-size" class="crop-custom-size is-hidden">
-                                <label class="field-label" for="crop-custom-w" data-i18n="cropCustomW">العرض (بكسل)</label>
-                                <input type="number" id="crop-custom-w" class="field-input settings-input" min="1" value="800">
-                                <label class="field-label field-label-spaced-sm" for="crop-custom-h" data-i18n="cropCustomH">الارتفاع (بكسل)</label>
-                                <input type="number" id="crop-custom-h" class="field-input settings-input" min="1" value="600">
+                        <div id="crop-more-options" class="tool-more-options is-hidden">
+                            <div class="slider-row">
+                                <label for="crop-quality"><span data-i18n="cropQualityLabel">الجودة</span> <span id="crop-quality-val" class="num">90%</span></label>
+                                <input type="range" id="crop-quality" min="60" max="100" value="90">
                             </div>
                         </div>
                     </div>
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                                <span data-i18n="outputSettings">إعدادات الإخراج</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="crop-output-format" data-i18n="cropOutputFormat">صيغة الإخراج</label>
-                            <select id="crop-output-format" class="field-select settings-select">
-                                <option value="image/jpeg">JPEG</option>
-                                <option value="image/png">PNG</option>
-                                <option value="image/webp">WebP</option>
-                            </select>
-                            <label class="field-label field-label-spaced-sm" for="crop-quality" data-i18n="cropQuality">الجودة (JPEG/WebP)</label>
-                            <div class="range-row">
-                                <input type="range" id="crop-quality" class="settings-input" min="60" max="100" value="90">
-                                <span id="crop-quality-val" class="range-val">90%</span>
-                            </div>
-                            <button type="button" id="crop-download-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="cropDownload">قص وتحميل</button>
-                            <button type="button" id="crop-compress-btn" class="btn-secondary btn-block field-label-spaced-sm" disabled data-i18n="cropSendCompress">قص وإرسال إلى الضاغط</button>
-                        </div>
-                    </div>
+                    <button type="button" id="crop-download-btn" class="btn-primary btn-block" disabled data-i18n="cropDownload">قص وتحميل</button>
+                    <button type="button" id="crop-compress-btn" class="btn-secondary btn-block" disabled data-i18n="cropSendCompress">إرسال إلى الضاغط</button>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="crop-about-heading">
+                    <h2 id="crop-about-heading" class="tool-page__about-title" data-i18n="howItWorks">كيف يعمل</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="cropHow1">أضف صورة JPEG أو PNG أو WebP أو HEIC.</li>
+                        <li data-i18n="cropHow2">اختر النسبة واسحب الإطار، وأدِر الصورة أو اقلبها عند الحاجة.</li>
+                        <li data-i18n="cropHow3">قصّ ونزّل الصورة، أو أرسلها مباشرة إلى الضاغط.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="crop-related-heading">
+                    <h2 id="crop-related-heading" class="tool-page__related-title" data-i18n="relatedTools">أدوات ذات صلة</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">ضاغط الصور</a></li>
+                        <li><a href="/tools/passport-photo/" data-tool="passport-studio" data-i18n="tabPhotoStudio">صانع صور الهوية</a></li>
+                        <li><a href="/tools/remove-background/" data-tool="remove-bg" data-i18n="tabRemoveBg">إزالة الخلفية</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
 
     <div id="tool-panel-collage-maker" class="tool-panel is-hidden" data-tool-panel="collage-maker" role="tabpanel" aria-labelledby="tab-collage-maker" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroCollageTitle">صانع كولاج الصور</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroCollageSub">اجمع عدة صور في صورة واحدة — بدون رفع، يعمل في متصفحك.</p>
-            </div>
-
-            <div class="collage-layout-section">
-                <p class="field-label collage-section-label" data-i18n="collageChooseLayout">اختر التخطيط</p>
-                <div class="collage-layout-grid" id="collage-layout-grid" role="listbox" aria-label="Collage layout">
-                    <button type="button" class="collage-layout-btn is-active" data-layout="2h" role="option" aria-selected="true">
-                        <span class="collage-layout-preview collage-lp-2h" aria-hidden="true"><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout2h">جنباً إلى جنب</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="2v" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-2v" aria-hidden="true"><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout2v">أعلى وأسفل</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="3h" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-3h" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout3h">3 أعمدة</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="3v" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-3v" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout3v">3 صفوف</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="4" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-4" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout4">شبكة 2×2</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="left" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-left" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayoutLeft">كبير يسار</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="right" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-right" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayoutRight">كبير يمين</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="top" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-top" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayoutTop">كبير أعلى</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="tool-layout tool-layout-wide collage-app-grid">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroCollageTitle">اصنع كولاج صور</h2>
+                <p class="tool-page__subtitle" data-i18n="heroCollageSub">اجمع عدة صور في صورة واحدة على جهازك.</p>
+            </header>
+            <div class="tool-page__workspace collage-app-grid">
+                <div class="tool-page__work">
                     <div class="collage-canvas-wrap">
                         <div class="collage-canvas-outer" id="collage-canvas-outer">
-                            <div class="collage-canvas-container" id="collage-canvas-container" style="position: relative; display: inline-flex; align-items: center; justify-content: center; max-width: 100%;">
+                            <div class="collage-canvas-container" id="collage-canvas-container">
                                 <canvas id="collage-canvas" width="1200" height="600"></canvas>
                                 <div class="collage-slots-overlay" id="collage-slots-overlay"></div>
                             </div>
                         </div>
-                        <p class="collage-status tool-status" id="collage-status-msg" aria-live="polite" data-i18n="collageStatusHint">انقر أي خانة لإضافة صورة، أو اسحب الصور إليها.</p>
                     </div>
+                    <p class="tool-secondary-actions">
+                        <button type="button" id="collage-clear-btn" class="btn-link btn-link--danger" data-i18n="collageClearAll">مسح كل الصور</button>
+                    </p>
+                    <div id="collage-slot-controls" class="collage-slot-controls is-hidden">
+                        <p class="tool-page__panel-heading" id="collage-slot-settings-title" data-i18n="collageSlotSettingsTitle">الصورة المحددة</p>
+                        <p class="tool-page__panel-heading collage-slot-controls__sub" id="collage-slot-fit-heading" data-i18n="collageSlotFit">ملاءمة الصورة</p>
+                        <div class="seg-control" role="group" aria-labelledby="collage-slot-fit-heading" data-collage-seg="slot-fit">
+                            <button type="button" class="seg-control__btn is-active" data-seg-value="cover" aria-pressed="true" data-i18n="collageSlotFitFill">ملء</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="contain" aria-pressed="false" data-i18n="collageSlotFitFit">ملاءمة</button>
+                        </div>
+                        <div class="slider-row">
+                            <label for="collage-slot-zoom"><span data-i18n="collageSlotZoomLabel">تغيير الحجم</span> <span class="range-val num" id="collage-slot-zoom-val">100%</span></label>
+                            <input type="range" id="collage-slot-zoom" min="50" max="300" value="100">
+                        </div>
+                        <p class="tool-secondary-actions">
+                            <button type="button" id="collage-slot-replace-btn" class="btn-link" data-i18n="collageSlotReplace">استبدال الصورة</button>
+                            <button type="button" id="collage-slot-reset-btn" class="btn-link" data-i18n="collageSlotReset">إعادة ضبط الموضع والحجم</button>
+                        </p>
+                    </div>
+                    <p class="collage-status tool-status" id="collage-status-msg" aria-live="polite" data-i18n="collageStatusHint">انقر أي خانة لإضافة صورة، أو اسحب الصور إليها.</p>
+                    <p class="drop-zone-privacy">
+                        <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                        <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                    </p>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
-                                <span data-i18n="collageCanvasSize">حجم اللوحة</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="collage-canvas-preset" data-i18n="collageCanvasPreset">إعداد مسبق</label>
-                            <select id="collage-canvas-preset" class="field-select settings-select">
-                                <option value="1200x600" data-i18n="collagePresetLandscape">أفقي 1200×600</option>
-                                <option value="1080x1080" data-i18n="collagePresetSquare">مربع 1080×1080 (إنستغرام)</option>
-                                <option value="1200x628" data-i18n="collagePresetFacebook">فيسبوك / OG 1200×628</option>
-                                <option value="1080x1920" data-i18n="collagePresetStory">ستوري 1080×1920</option>
-                                <option value="1920x1080" data-i18n="collagePresetWidescreen">عريض 1920×1080</option>
-                                <option value="custom" data-i18n="collagePresetCustom">مخصص…</option>
-                            </select>
-                            <div id="collage-custom-size-row" class="collage-custom-size is-hidden">
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="collage-layout-heading" data-i18n="collageLayoutHeading">التخطيط</p>
+                        <div class="visual-choice-grid collage-layout-grid" id="collage-layout-grid" role="radiogroup" aria-labelledby="collage-layout-heading">
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="true" data-layout="2h" aria-label="اثنان جنباً إلى جنب" data-i18n="collageLayout2h" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-2h"><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout2h">اثنان جنباً إلى جنب</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="2v" aria-label="اثنان فوق بعض" data-i18n="collageLayout2v" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-2v"><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout2v">اثنان فوق بعض</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="3h" aria-label="3 أعمدة" data-i18n="collageLayout3h" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-3h"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout3h">3 أعمدة</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="3v" aria-label="3 صفوف" data-i18n="collageLayout3v" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-3v"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout3v">3 صفوف</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="4" aria-label="شبكة 2×2" data-i18n="collageLayout4" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-4"><span></span><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout4">شبكة 2×2</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="left" aria-label="كبير يسار" data-i18n="collageLayoutLeft" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-left"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayoutLeft">كبير يسار</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="right" aria-label="كبير يمين" data-i18n="collageLayoutRight" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-right"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayoutRight">كبير يمين</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="top" aria-label="كبير أعلى" data-i18n="collageLayoutTop" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-top"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayoutTop">كبير أعلى</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="collage-size-heading" data-i18n="collageCanvasSize">حجم اللوحة</p>
+                        <div class="radio-row-list" id="collage-canvas-preset" role="radiogroup" aria-labelledby="collage-size-heading">
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1200x600" checked>
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameLandscape">أفقي</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1200 × 600 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1080x1080">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameSquare">مربع (إنستغرام)</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1080 × 1080 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1200x628">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameFacebook">فيسبوك / OG</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1200 × 628 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1080x1920">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameStory">ستوري</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1080 × 1920 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1920x1080">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameWidescreen">عريض</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1920 × 1080 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="custom">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameCustom">حجم مخصص</span>
+                                </span>
+                            </label>
+                        </div>
+                        <div id="collage-custom-size-row" class="collage-custom-size collage-two-col is-hidden">
+                            <div>
                                 <label class="field-label" for="collage-custom-w" data-i18n="cropCustomW">العرض (بكسل)</label>
-                                <input type="number" id="collage-custom-w" class="field-input settings-input" min="200" max="4000" value="1200">
-                                <label class="field-label field-label-spaced-sm" for="collage-custom-h" data-i18n="cropCustomH">الارتفاع (بكسل)</label>
-                                <input type="number" id="collage-custom-h" class="field-input settings-input" min="200" max="4000" value="600">
-                                <button type="button" id="collage-custom-apply" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageApplySize">تطبيق</button>
+                                <input type="number" id="collage-custom-w" class="field-input settings-input" min="200" max="4000" value="1200" inputmode="numeric">
+                            </div>
+                            <div>
+                                <label class="field-label" for="collage-custom-h" data-i18n="cropCustomH">الارتفاع (بكسل)</label>
+                                <input type="number" id="collage-custom-h" class="field-input settings-input" min="200" max="4000" value="600" inputmode="numeric">
                             </div>
                         </div>
                     </div>
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#palette"></use></svg>
-                                <span data-i18n="collageSpacingStyle">المسافات والأسلوب</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="collage-gap-slider">
-                                <span data-i18n="collageGapLabel">الفراغ بين الصور</span>
-                                <span class="range-val" id="collage-gap-val">8px</span>
-                            </label>
-                            <input type="range" id="collage-gap-slider" class="settings-input" min="0" max="40" value="8">
-                            <label class="field-label field-label-spaced-sm" for="collage-radius-slider">
-                                <span data-i18n="collageRadiusLabel">انحناء الزوايا</span>
-                                <span class="range-val" id="collage-radius-val">0px</span>
-                            </label>
-                            <input type="range" id="collage-radius-slider" class="settings-input" min="0" max="60" value="0">
-                            <p class="field-label field-label-spaced-sm" data-i18n="collageBgColor">لون الخلفية</p>
-                            <div class="collage-swatches" id="collage-swatches">
-                                <button type="button" class="collage-swatch is-active" style="background:#ffffff" data-color="#ffffff" aria-label="White"></button>
-                                <button type="button" class="collage-swatch" style="background:#000000" data-color="#000000" aria-label="Black"></button>
-                                <button type="button" class="collage-swatch" style="background:#1e221f" data-color="#1e221f" aria-label="Dark"></button>
-                                <button type="button" class="collage-swatch" style="background:#f5f5f0" data-color="#f5f5f0" aria-label="Off-white"></button>
-                                <button type="button" class="collage-swatch" style="background:var(--accent)" data-color="#9aa8e8" aria-label="Accent"></button>
-                                <button type="button" class="collage-swatch" style="background:#f5a623" data-color="#f5a623" aria-label="Gold"></button>
-                                <label class="collage-swatch collage-swatch-custom" title="Custom colour">
-                                    <input type="color" value="#ffffff" id="collage-custom-color" aria-label="Custom colour">
-                                </label>
-                            </div>
-                            <label class="field-label field-label-spaced-sm" for="collage-fit-select" data-i18n="collagePhotoFit">ملاءمة الصورة</label>
-                            <select id="collage-fit-select" class="field-select settings-select">
-                                <option value="auto" selected data-i18n="collageFitAuto">تلقائي (ملاءمة ذكية)</option>
-                                <option value="cover" data-i18n="collageFitCover">تغطية (ملء وقص)</option>
-                                <option value="contain" data-i18n="collageFitContain">احتواء (ملاءمة داخلية)</option>
-                            </select>
+
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="collage-bg-heading" data-i18n="collageBgColor">لون الخلفية</p>
+                        <div class="visual-choice-grid visual-choice-grid--swatches" id="collage-swatches" role="radiogroup" aria-labelledby="collage-bg-heading">
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="true" data-color="#ffffff" aria-label="أبيض" data-i18n="collageBgWhite" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#000000" aria-label="أسود" data-i18n="collageBgBlack" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#1e221f" aria-label="فحمي" data-i18n="collageBgCharcoal" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#f5f5f0" aria-label="أبيض مكسور" data-i18n="collageBgOffWhite" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#9aa8e8" aria-label="بنفسجي فاتح" data-i18n="collageBgPeriwinkle" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#f5a623" aria-label="ذهبي" data-i18n="collageBgGold" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="custom" aria-label="مخصص" data-i18n="collageBgCustom" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch visual-choice-grid__swatch--custom" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div id="collage-custom-color-row" class="collage-custom-color-row is-hidden">
+                            <label class="field-label" for="collage-custom-color" data-i18n="collageBgCustomLabel">لون مخصص</label>
+                            <input type="color" value="#ffffff" id="collage-custom-color" class="color-input">
                         </div>
                     </div>
 
-                    <div class="settings-card is-hidden" id="collage-slot-settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#image"></use></svg>
-                                <span id="collage-slot-settings-title" data-i18n="collageSlotSettingsTitle">إعدادات الصورة المحددة</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="collage-slot-fit-select" data-i18n="collageSlotFit">ملاءمة الصورة</label>
-                            <select id="collage-slot-fit-select" class="field-select settings-select">
-                                <option value="auto">Auto (smart fit)</option>
-                                <option value="cover">Cover (fill &amp; crop)</option>
-                                <option value="contain">Contain (fit inside)</option>
-                            </select>
-
-                            <div class="field-label-spaced-sm">
-                                <label class="field-label" for="collage-slot-zoom">
-                                    <span data-i18n="collageSlotZoomLabel">تغيير الحجم</span>
-                                    <span class="range-val" id="collage-slot-zoom-val">100%</span>
-                                </label>
-                            </div>
-                            <input type="range" id="collage-slot-zoom" class="settings-input" min="50" max="300" value="100">
-
-                            <button type="button" id="collage-slot-reset-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageSlotReset">إعادة ضبط الموضع والحجم</button>
-                            <button type="button" id="collage-slot-replace-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageSlotReplace">استبدال الصورة</button>
+                    <div class="tool-page__panel-block">
+                        <div class="slider-row">
+                            <label for="collage-gap-slider"><span data-i18n="collageGapLabel">الفراغ بين الصور</span> <span class="range-val num" id="collage-gap-val">8px</span></label>
+                            <input type="range" id="collage-gap-slider" min="0" max="40" value="8">
+                        </div>
+                        <div class="slider-row">
+                            <label for="collage-radius-slider"><span data-i18n="collageRadiusLabel">انحناء الزوايا</span> <span class="range-val num" id="collage-radius-val">0px</span></label>
+                            <input type="range" id="collage-radius-slider" min="0" max="60" value="0">
                         </div>
                     </div>
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
-                                <span data-i18n="collageExportTitle">تصدير</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-label" data-i18n="collageFormat">الصيغة</p>
-                            <div class="collage-fmt-toggle" role="group" aria-label="Output format">
-                                <button type="button" class="collage-fmt-btn is-active" data-fmt="jpeg">JPEG</button>
-                                <button type="button" class="collage-fmt-btn" data-fmt="png">PNG</button>
-                                <button type="button" class="collage-fmt-btn" data-fmt="webp">WebP</button>
-                            </div>
-                            <label class="field-label field-label-spaced-sm" for="collage-quality" id="collage-quality-row">
-                                <span data-i18n="cropQuality">الجودة (JPEG/WebP)</span>
-                                <span class="range-val" id="collage-quality-val">90%</span>
-                            </label>
-                            <input type="range" id="collage-quality" class="settings-input" min="50" max="100" value="90">
-                            <button type="button" id="collage-export-btn" class="btn-primary btn-block field-label-spaced-sm" data-i18n="collageDownload">تحميل الكولاج</button>
-                            <button type="button" id="collage-compress-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageSendToCompress">ضغط الكولاج</button>
-                            <button type="button" id="collage-clear-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageClearAll">مسح كل الصور</button>
+
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="collage-format-heading" data-i18n="collageFormat">الصيغة</p>
+                        <div class="seg-control seg-control--3" role="group" aria-labelledby="collage-format-heading" data-collage-seg="fmt">
+                            <button type="button" class="seg-control__btn is-active" data-seg-value="jpeg" aria-pressed="true">JPEG</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="png" aria-pressed="false">PNG</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="webp" aria-pressed="false">WebP</button>
                         </div>
+                        <button type="button" id="collage-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="collage-more-options">
+                            <span class="tool-more-toggle__label" data-i18n="compressMoreOptions">المزيد من الخيارات</span>
+                            <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                        </button>
+                        <div id="collage-more-options" class="tool-more-options is-hidden">
+                            <div class="slider-row" id="collage-quality-row">
+                                <label for="collage-quality"><span data-i18n="cropQuality">الجودة (JPEG/WebP)</span> <span class="range-val num" id="collage-quality-val">90%</span></label>
+                                <input type="range" id="collage-quality" min="50" max="100" value="90">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tool-page__panel-block">
+                        <button type="button" id="collage-export-btn" class="btn-primary btn-block" data-i18n="collageDownload">تحميل الكولاج</button>
+                        <button type="button" id="collage-compress-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageSendToCompress">ضغط الكولاج</button>
                     </div>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="collage-about-heading">
+                    <h2 id="collage-about-heading" class="tool-page__about-title" data-i18n="howItWorks">كيف يعمل</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="collageHow1">اختر تخطيطاً وحجماً للوحة.</li>
+                        <li data-i18n="collageHow2">انقر خانة أو أسقط الصور عليها، ثم اسحب لتغيير الموضع.</li>
+                        <li data-i18n="collageHow3">حمّل الكولاج أو أرسله إلى الضاغط.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="collage-related-heading">
+                    <h2 id="collage-related-heading" class="tool-page__related-title" data-i18n="relatedTools">أدوات ذات صلة</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/image-cropper/" data-tool="image-cropper" data-i18n="tabCropper">مقص الصور</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">ضاغط الصور</a></li>
+                        <li><a href="/tools/remove-background/" data-tool="remove-bg" data-i18n="tabRemoveBg">إزالة الخلفية</a></li>
+                    </ul>
+                </section>
             </div>
             <input type="file" id="collage-file-picker" class="is-hidden" accept="image/*">
         </div>
     </div>
 
     <div id="tool-panel-remove-bg" class="tool-panel is-hidden" data-tool-panel="remove-bg" role="tabpanel" aria-labelledby="tab-remove-bg" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace rbg-workspace max-width-wrap">
-            <div class="rbg-privacy-banner chip chip-success" role="status">
-                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="rbgPrivacyBanner">صورتك لا تغادر جهازك — الذكاء الاصطناعي يعمل محلياً في متصفحك</span>
-            </div>
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroRemoveBgTitle">إزالة الخلفية</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroRemoveBgSub">امسح خلفية الصور بالذكاء الاصطناعي محلياً — حمّل PNG شفاف بدون رفع.</p>
-            </div>
-
-            <p id="rbg-wasm-warn" class="rbg-wasm-warn chip chip-warn is-hidden" role="alert" data-i18n="rbgWasmWarn">متصفحك لا يدعم WebAssembly — إزالة الخلفية تتطلب متصفحاً حديثاً.</p>
-
-            <div id="rbg-model-progress" class="rbg-model-progress is-hidden" role="status" aria-live="polite">
-                <div class="ai-loading-state">
-                    <div class="ai-loading-spinner"></div>
-                    <div class="ai-loading-steps">
-                        <p class="ai-loading-step is-active" id="rbg-step-1" data-i18n="rbgStep1">تحميل نموذج الذكاء الاصطناعي…</p>
-                        <p class="ai-loading-step" id="rbg-step-2" data-i18n="rbgStep2">تجهيز الشبكة العصبية…</p>
-                        <p class="ai-loading-step" id="rbg-step-3" data-i18n="rbgStep3">جاهز</p>
-                    </div>
-                    <p class="ai-loading-note" data-i18n="rbgModelFirstTime">الزيارة الأولى تنزّل ~40 ميغابايت — تُخزّن في متصفحك بعد ذلك</p>
-                </div>
-                <div class="progress-track progress-bar-track" aria-hidden="true"><div id="rbg-model-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
-            </div>
-            <p id="rbg-model-badge" class="rbg-model-badge chip chip-success is-hidden" aria-live="polite"></p>
-            <p id="rbg-model-cached-note" class="rbg-model-cached-note field-hint is-hidden" data-i18n="rbgModelCached">النموذج مخزّن، جاهز فوراً</p>
-            <div id="rbg-model-error" class="rbg-model-error is-hidden" role="alert">
-                <p data-i18n="rbgModelError">تعذّر تحميل نموذج الذكاء الاصطناعي. تحقق من الاتصال وحاول مجدداً.</p>
-                <button type="button" id="rbg-model-retry" class="btn-secondary btn-sm" data-i18n="rbgModelRetry">إعادة المحاولة</button>
-            </div>
-
-            <div class="tool-layout tool-layout-wide" id="remove-bg-layout">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace rbg-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroRemoveBgTitle">أزل الخلفية</h2>
+                <p class="tool-page__subtitle" data-i18n="heroRemoveBgSub">افصل العنصر بالذكاء الاصطناعي المحلي ونزّل PNG شفافاً.</p>
+            </header>
+            <div class="tool-page__workspace" id="remove-bg-layout">
+                <div class="tool-page__work">
+                    <p id="rbg-wasm-warn" class="rbg-wasm-warn chip chip-warn is-hidden" role="alert" data-i18n="rbgWasmWarn">متصفحك لا يدعم WebAssembly — إزالة الخلفية تتطلب متصفحاً حديثاً.</p>
                     <section id="rbg-drop-zone" class="drop-zone" tabindex="0" data-i18n="rbgDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة لإزالة الخلفية">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="rbgDropTitle">أسقط صورة لإزالة الخلفية</p>
@@ -2001,10 +2139,36 @@
                         </div>
                         <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">أو الصق من الحافظة (Ctrl+V / ⌘V)</p>
                         <label class="btn-primary is-clickable"><span data-i18n="chooseFiles">اختيار ملفات</span><input type="file" id="rbg-file-input" class="is-hidden" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,image/heic,image/heif,.heic,.heif"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">ملفاتك لا تغادر هذا الجهاز</span>
+                        </p>
                     </section>
+                    <div id="rbg-model-consent" class="rbg-model-consent is-hidden" role="group" aria-labelledby="rbg-model-consent-text">
+                        <p id="rbg-model-consent-text" class="field-hint" data-i18n="rbgModelConsent">إزالة الخلفية تحتاج إلى تنزيل لمرة واحدة بحجم حوالي 42 ميغابايت. بعدها تعمل على هذا الجهاز دون إنترنت.</p>
+                        <button type="button" id="rbg-consent-download-btn" class="btn-primary btn-block" data-i18n="rbgConsentDownloadBtn">نزّل وأزل الخلفية</button>
+                        <p class="tool-secondary-actions">
+                            <button type="button" id="rbg-consent-cancel-btn" class="btn-link" data-i18n="rbgConsentNotNow">ليس الآن</button>
+                        </p>
+                    </div>
+                    <div id="rbg-model-progress" class="rbg-model-progress is-hidden" role="status" aria-live="polite">
+                        <div class="ai-loading-state">
+                            <div class="ai-loading-spinner"></div>
+                            <div class="ai-loading-steps">
+                                <p class="ai-loading-step is-active" id="rbg-step-1" data-i18n="rbgStep1">تحميل نموذج الذكاء الاصطناعي…</p>
+                                <p class="ai-loading-step" id="rbg-step-2" data-i18n="rbgStep2">تجهيز الشبكة العصبية…</p>
+                                <p class="ai-loading-step" id="rbg-step-3" data-i18n="rbgStep3">جاهز</p>
+                            </div>
+                        </div>
+                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="rbg-model-bar" class="progress-fill progress-bar-fill"></div></div>
+                    </div>
+                    <div id="rbg-model-error" class="rbg-model-error is-hidden" role="alert">
+                        <p data-i18n="rbgModelError">تعذّر تحميل نموذج الذكاء الاصطناعي. تحقق من الاتصال وحاول مجدداً.</p>
+                        <button type="button" id="rbg-model-retry" class="btn-secondary btn-sm" data-i18n="rbgModelRetry">إعادة المحاولة</button>
+                    </div>
                     <div id="rbg-processing" class="rbg-processing is-hidden" role="status" aria-live="polite">
                         <p id="rbg-status" class="tool-status"></p>
-                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="rbg-progress-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
+                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="rbg-progress-bar" class="progress-fill progress-bar-fill"></div></div>
                     </div>
                     <div id="rbg-results" class="rbg-results is-hidden">
                         <div
@@ -2029,64 +2193,76 @@
                                 <div class="compare-stage-label compare-stage-label--after" data-i18n="rbgCompareResult">بعد إزالة الخلفية</div>
                             </div>
                         </div>
-                        <button type="button" id="rbg-download-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="rbgDownload">تحميل PNG</button>
-                        <button type="button" id="rbg-reset-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="rbgReset">البدء من جديد</button>
                     </div>
                 </div>
-                <aside id="rbg-sidebar" class="compress-sidebar sidebar is-hidden">
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
-                                <span data-i18n="rbgExportTitle">إعدادات التصدير</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-label" data-i18n="rbgOutputFormat">صيغة الإخراج</p>
-                            <p class="field-hint" data-i18n="rbgPngNote">PNG فقط — الشفافية تتطلب PNG. التحميل سيكون [filename]-nobg.png.</p>
-                        </div>
-                    </div>
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#palette"></use></svg>
-                                <span data-i18n="rbgBgReplaceTitle">استبدال الخلفية</span>
-                            </span>
-                            <span class="settings-chevron" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body is-collapsed">
-                            <p class="field-hint" data-i18n="rbgBgReplaceHint">اختياري — استبدل الخلفية المحذوفة بلون أو صورة قبل التحميل.</p>
-                            <div class="rbg-bg-swatches">
-                                <button type="button" class="rbg-bg-swatch is-active bg-checker" data-bg-mode="transparent" aria-label="Transparent" title="Transparent"></button>
-                                <button type="button" class="rbg-bg-swatch" style="background:#ffffff" data-bg-mode="color" data-bg-color="#ffffff" aria-label="White"></button>
-                                <button type="button" class="rbg-bg-swatch" style="background:#000000" data-bg-mode="color" data-bg-color="#000000" aria-label="Black"></button>
-                                <label class="rbg-bg-swatch rbg-bg-swatch-custom" title="Custom colour">
-                                    <input type="color" value="#ffffff" id="rbg-bg-custom-color" aria-label="Custom colour">
-                                </label>
-                                <button type="button" class="rbg-bg-swatch rbg-bg-swatch-image" data-bg-mode="image" aria-label="Upload background image" title="Upload image"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#camera"></use></svg></button>
-                            </div>
-                            <input type="file" id="rbg-bg-image-input" class="is-hidden" accept="image/*">
-                        </div>
-                    </div>
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#sparkles"></use></svg>
-                                <span data-i18n="rbgEdgeTitle">تحسين الحواف</span>
-                            </span>
-                            <span class="settings-chevron" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body is-collapsed">
-                            <label class="field-label" for="rbg-feather">
-                                <span data-i18n="rbgFeatherLabel">تنعيم الحواف</span>
-                                <span class="range-val" id="rbg-feather-val">2px</span>
+                <aside class="tool-page__panel" id="rbg-sidebar">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="rbg-bg-heading" data-i18n="rbgBackgroundHeading">الخلفية</p>
+                        <div class="radio-row-list" id="rbg-bg-options" role="radiogroup" aria-labelledby="rbg-bg-heading">
+                            <label class="radio-row">
+                                <input type="radio" name="rbg-bg-mode" value="transparent" checked>
+                                <span class="radio-row__text"><span class="radio-row__name" data-i18n="rbgBgTransparent">شفافة</span></span>
                             </label>
-                            <input type="range" id="rbg-feather" class="settings-input" min="0" max="10" value="2">
-                            <p class="field-hint" data-i18n="rbgFeatherHint">يليّن حافة القص بتمويه خفيف على قناع الشفافية.</p>
+                            <label class="radio-row">
+                                <input type="radio" name="rbg-bg-mode" value="white">
+                                <span class="radio-row__text"><span class="radio-row__name" data-i18n="rbgBgWhite">بيضاء</span></span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="rbg-bg-mode" value="color">
+                                <span class="radio-row__text"><span class="radio-row__name" data-i18n="rbgBgColour">لون</span></span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="rbg-bg-mode" value="image">
+                                <span class="radio-row__text"><span class="radio-row__name" data-i18n="rbgBgImage">صورة</span></span>
+                            </label>
                         </div>
+                        <div id="rbg-bg-color-row" class="rbg-bg-extra is-hidden">
+                            <label class="field-label" for="rbg-bg-custom-color" data-i18n="rbgBgColourLabel">لون الخلفية</label>
+                            <input type="color" value="#ffffff" id="rbg-bg-custom-color" class="color-input">
+                        </div>
+                        <div id="rbg-bg-image-row" class="rbg-bg-extra is-hidden">
+                            <button type="button" id="rbg-bg-image-btn" class="btn-secondary btn-block" data-i18n="rbgBgChooseImage">اختر صورة الخلفية</button>
+                            <p id="rbg-bg-image-name" class="field-hint is-hidden"></p>
+                        </div>
+                        <input type="file" id="rbg-bg-image-input" class="is-hidden" accept="image/*">
+                    </div>
+
+                    <div class="tool-page__panel-block">
+                        <button type="button" id="rbg-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="rbg-more-options">
+                            <span class="tool-more-toggle__label" data-i18n="compressMoreOptions">المزيد من الخيارات</span>
+                            <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                        </button>
+                        <div id="rbg-more-options" class="tool-more-options is-hidden">
+                            <div class="slider-row">
+                                <label for="rbg-feather"><span data-i18n="rbgFeatherLabel">تنعيم الحواف</span> <span class="range-val num" id="rbg-feather-val">2px</span></label>
+                                <input type="range" id="rbg-feather" min="0" max="10" value="2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tool-page__panel-block">
+                        <button type="button" id="rbg-download-btn" class="btn-primary btn-block" disabled data-i18n="rbgDownload">تحميل PNG</button>
+                        <button type="button" id="rbg-reset-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="rbgReset">البدء من جديد</button>
                     </div>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="rbg-about-heading">
+                    <h2 id="rbg-about-heading" class="tool-page__about-title" data-i18n="howItWorks">كيف يعمل</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="rbgHow1">أسقط صورة — JPEG أو PNG أو WebP أو HEIC.</li>
+                        <li data-i18n="rbgHow2">يفصل الذكاء الاصطناعي العنصر على هذا الجهاز. أول استخدام ينزّل حوالي 42 ميغابايت مرة واحدة.</li>
+                        <li data-i18n="rbgHow3">اختر خلفية ثم حمّل ملف PNG.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="rbg-related-heading">
+                    <h2 id="rbg-related-heading" class="tool-page__related-title" data-i18n="relatedTools">أدوات ذات صلة</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/passport-photo/" data-tool="passport-studio" data-i18n="tabPhotoStudio">صانع صور الهوية</a></li>
+                        <li><a href="/tools/collage-maker/" data-tool="collage-maker" data-i18n="tabCollage">صانع الكولاج</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">ضاغط الصور</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>

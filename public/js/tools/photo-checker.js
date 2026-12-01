@@ -780,67 +780,79 @@
         return tf(`pcSkipThing_${check.id}`, null, String(check.name || check.id).toLowerCase());
     }
 
-    /** One plain sentence per issue, with the measured values where we have them. */
-    function issueSentence(check) {
+    /** Spec for renderText / plain string fallback for issue rows. */
+    function issueSpec(check) {
         const d = check.data || {};
+        const plain = (key, vars, fallback) => ({ key, vars: vars || {}, fallback });
+        const ltr = (vars, keys) => {
+            const out = { ...(vars || {}), ltr: {} };
+            (keys || []).forEach((k) => {
+                out.ltr[k] = true;
+            });
+            return out;
+        };
         if (check.status === 'skip') {
             if (check.id === 'faceDetected') {
-                return tf('pcIssueFaceNone', null, "We couldn't find a face in this photo.");
+                return plain('pcIssueFaceNone', null, "We couldn't find a face in this photo.");
             }
-            return tf('pcIssueSkip', { thing: skipThingLabel(check) }, `Couldn't check ${skipThingLabel(check)}`);
+            return plain(
+                'pcIssueSkip',
+                { thing: skipThingLabel(check) },
+                `Couldn't check ${skipThingLabel(check)}`
+            );
         }
         switch (check.id) {
             case 'faceDetected':
-                return tf(
+                return plain(
                     'pcIssueFaceMulti',
                     null,
                     'More than one face was found — the photo must show only one person.'
                 );
             case 'eyesOpen':
-                return tf('pcIssueEyes', null, 'Your eyes look closed — they need to be fully open.');
+                return plain('pcIssueEyes', null, 'Your eyes look closed — they need to be fully open.');
             case 'headTilt':
-                return tf('pcIssueTilt', { deg: d.deg ?? '' }, 'Your head is tilted — keep it level.');
+                return plain('pcIssueTilt', ltr({ deg: d.deg ?? '' }, ['deg']), 'Your head is tilted — keep it level.');
             case 'glasses':
-                return tf('pcIssueGlasses', null, 'Glasses may be present — remove them for this photo.');
+                return plain('pcIssueGlasses', null, 'Glasses may be present — remove them for this photo.');
             case 'background':
                 return d.kind === 'dark'
-                    ? tf(
+                    ? plain(
                           'pcIssueBgDark',
                           null,
                           'The background looks dark or coloured — it needs to be plain white.'
                       )
-                    : tf('pcIssueBg', null, 'The background may not be plain white.');
+                    : plain('pcIssueBg', null, 'The background may not be plain white.');
             case 'faceSize':
                 if (d.pct == null) return check.message;
                 return d.kind === 'large'
-                    ? tf(
+                    ? plain(
                           'pcIssueFaceLarge',
-                          { pct: d.pct },
+                          ltr({ pct: d.pct }, ['pct']),
                           `Your face fills ${d.pct}% of the photo height — it is too close, aim for 55–85%.`
                       )
-                    : tf(
+                    : plain(
                           'pcIssueFaceSmall',
-                          { pct: d.pct },
+                          ltr({ pct: d.pct }, ['pct']),
                           `Your face fills ${d.pct}% of the photo height — it should fill 55–85%.`
                       );
             case 'faceCentered':
                 return d.pct == null
                     ? check.message
-                    : tf(
+                    : plain(
                           'pcIssueCentered',
-                          { pct: d.pct },
+                          ltr({ pct: d.pct }, ['pct']),
                           `Your face is ${d.pct}% off-centre — it should be in the middle.`
                       );
             case 'fileSize':
                 return d.size == null
                     ? check.message
-                    : tf(
+                    : plain(
                           'pcIssueFileSize',
-                          { size: d.size, limit: d.limit, portal: d.portal },
+                          ltr({ size: d.size, limit: d.limit, portal: d.portal }, ['size', 'limit']),
                           `The file is ${d.size} KB — ${d.portal} accepts up to ${d.limit} KB.`
                       );
             case 'fileFormat':
-                return tf(
+                return plain(
                     'pcIssueFormat',
                     { format: d.format || 'PNG' },
                     `This is a ${d.format || 'PNG'} file — UAE portals need a JPEG.`
@@ -848,9 +860,9 @@
             case 'dimensions':
                 return d.w == null
                     ? check.message
-                    : tf(
+                    : plain(
                           'pcIssueDimensions',
-                          { w: d.w, h: d.h },
+                          ltr({ w: d.w, h: d.h }, ['w', 'h']),
                           `The photo is ${d.w} × ${d.h} px — 600 × 800 px or larger works best.`
                       );
             default:
@@ -859,13 +871,21 @@
     }
 
     /** Passed rows: show the value where we measured one. */
-    function passedSentence(check) {
+    function passedSpec(check) {
         const d = check.data || {};
         if (check.id === 'faceSize' && d.pct != null) {
-            return tf('pcOkFaceSize', { pct: d.pct }, `Face fills ${d.pct}% of the photo height`);
+            return {
+                key: 'pcOkFaceSize',
+                vars: { pct: d.pct, ltr: { pct: true } },
+                fallback: `Face fills ${d.pct}% of the photo height`,
+            };
         }
         if (check.id === 'fileSize' && d.size != null) {
-            return tf('pcOkFileSize', { size: d.size, limit: d.limit }, `${d.size} KB — under the ${d.limit} KB limit`);
+            return {
+                key: 'pcOkFileSize',
+                vars: { size: d.size, limit: d.limit, ltr: { size: true, limit: true } },
+                fallback: `${d.size} KB — under the ${d.limit} KB limit`,
+            };
         }
         return check.message;
     }
@@ -916,7 +936,7 @@
         return spriteIcon('alert-triangle', 'icon--warn');
     }
 
-    function createResultRow(check, text, modifier) {
+    function createResultRow(check, textOrSpec, modifier) {
         const li = document.createElement('li');
         li.className = `pc-issue pc-issue--${modifier || check.status}`;
         const icon = document.createElement('span');
@@ -925,9 +945,11 @@
         icon.innerHTML = iconForStatus(check.status);
         const body = document.createElement('span');
         body.className = 'pc-issue__text';
-        // Issue/pass copy may include <bdi dir="ltr"> wrappers for sizes and dimensions.
-        if (typeof text === 'string' && text.includes('<bdi')) body.innerHTML = text;
-        else body.textContent = text;
+        if (textOrSpec && typeof textOrSpec === 'object' && textOrSpec.key) {
+            window.NexusTools.renderText(body, textOrSpec.key, textOrSpec.vars, textOrSpec.fallback);
+        } else {
+            body.textContent = textOrSpec == null ? '' : String(textOrSpec);
+        }
         li.append(icon, body);
         return li;
     }
@@ -1020,17 +1042,24 @@
         let headingText = '';
         let subText = '';
         let modifier = 'pass';
+        let subSpec = null;
         if (verdict === 'unfixable') {
             headingText = tf('pcVerdictUnusable', null, "This photo can't be used");
-            subText = issueSentence(model.unfixable[0]);
+            subSpec = issueSpec(model.unfixable[0]);
             modifier = 'error';
         } else if (verdict === 'fixable') {
             headingText = thingsToFixMessage(fixCount);
-            subText = tf('pcVerdictFixSub', null, 'As it is, ICA will likely reject this photo.');
+            subSpec = {
+                key: 'pcVerdictFixSub',
+                fallback: 'As it is, ICA will likely reject this photo.',
+            };
             modifier = 'warn';
         } else if (verdict === 'incomplete') {
             headingText = tf('pcVerdictIncomplete', null, "Some checks couldn't run");
-            subText = tf('pcVerdictIncompleteSub', null, 'Use a clear, front-facing photo in good light.');
+            subSpec = {
+                key: 'pcVerdictIncompleteSub',
+                fallback: 'Use a clear, front-facing photo in good light.',
+            };
             modifier = 'muted';
         } else {
             headingText = tf('pcVerdictPass', null, 'Ready to upload');
@@ -1043,8 +1072,16 @@
         }
         setVerdictClass(modifier);
         if (sub) {
-            sub.textContent = subText;
-            sub.classList.toggle('is-hidden', !subText);
+            if (subSpec && typeof subSpec === 'object' && subSpec.key) {
+                window.NexusTools.renderText(sub, subSpec.key, subSpec.vars, subSpec.fallback);
+                sub.classList.remove('is-hidden');
+            } else if (typeof subSpec === 'string' && subSpec) {
+                sub.textContent = subSpec;
+                sub.classList.remove('is-hidden');
+            } else {
+                sub.textContent = '';
+                sub.classList.add('is-hidden');
+            }
         }
 
         // Issues: unfixable first, then fixable in fixed order, then skips.
@@ -1052,7 +1089,7 @@
         if (issuesList) {
             issuesList.innerHTML = '';
             const rows = [...model.unfixable, ...model.fixable, ...model.skipped];
-            rows.forEach((c) => issuesList.appendChild(createResultRow(c, issueSentence(c))));
+            rows.forEach((c) => issuesList.appendChild(createResultRow(c, issueSpec(c))));
             issuesList.classList.toggle('is-hidden', rows.length === 0);
         }
 
@@ -1062,7 +1099,7 @@
         const passedToggle = document.getElementById('pc-passed-summary');
         if (passedDetails && passedList) {
             passedList.innerHTML = '';
-            model.passed.forEach((c) => passedList.appendChild(createResultRow(c, passedSentence(c), 'pass')));
+            model.passed.forEach((c) => passedList.appendChild(createResultRow(c, passedSpec(c), 'pass')));
             if (passedToggle) {
                 passedToggle.textContent =
                     passedCount === 1

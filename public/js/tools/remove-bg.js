@@ -14,6 +14,8 @@
     let processing = false;
     let bgReplaceImage = null;
     let bgReplaceImageUrl = null;
+    /** Image waiting for the user's OK to download the ~42 MB model (or to retry after a load error). */
+    let pendingFile = null;
 
     function tf(key, vars, fallback) {
         const s = window.__NEXUS_TF ? window.__NEXUS_TF(key, vars) : '';
@@ -66,36 +68,30 @@
 
     function setModelUi(state, opts = {}) {
         const wrap = document.getElementById('rbg-model-progress');
-        const badge = document.getElementById('rbg-model-badge');
         const err = document.getElementById('rbg-model-error');
-        const cachedNote = document.getElementById('rbg-model-cached-note');
         if (state === 'loading') {
             wrap?.classList.remove('is-hidden');
-            badge?.classList.add('is-hidden');
             err?.classList.add('is-hidden');
-            cachedNote?.classList.add('is-hidden');
             if (opts.pct != null) {
                 const bar = document.getElementById('rbg-model-bar');
                 if (bar) bar.style.width = `${Math.round(opts.pct)}%`;
             }
-        } else if (state === 'ready') {
+        } else if (state === 'ready' || state === 'idle') {
             wrap?.classList.add('is-hidden');
-            badge?.classList.remove('is-hidden');
-            if (opts.cached) {
-                cachedNote?.classList.remove('is-hidden');
-                badge.textContent = tf('rbgModelCached', null, 'Model cached, ready instantly');
-            } else {
-                cachedNote?.classList.add('is-hidden');
-                badge.textContent = tf(
-                    'rbgModelReady',
-                    null,
-                    'Library ready — first run downloads ~40 MB'
-                );
-            }
+            err?.classList.add('is-hidden');
         } else if (state === 'error') {
             wrap?.classList.add('is-hidden');
             err?.classList.remove('is-hidden');
         }
+    }
+
+    function isModelCached() {
+        return !!window.NexusTools?.isBgModelCached?.();
+    }
+
+    function showConsent(show) {
+        document.getElementById('rbg-model-consent')?.classList.toggle('is-hidden', !show);
+        if (show) document.getElementById('rbg-consent-download-btn')?.focus();
     }
 
     async function ensureModel() {
@@ -104,7 +100,6 @@
             return false;
         }
 
-        const wasCached = !!window.NexusTools?.isBgModelCached?.();
         setModelStep(1);
         setModelUi('loading', { pct: 0 });
 
@@ -119,7 +114,7 @@
 
         if (ok) {
             setModelStep(3);
-            setModelUi('ready', { cached: wasCached });
+            setModelUi('ready');
             return true;
         }
         setModelUi('error');
@@ -135,15 +130,18 @@
     }
 
     function getBgMode() {
-        const active = document.querySelector('.rbg-bg-swatch.is-active');
-        return active?.dataset.bgMode || 'transparent';
+        return document.querySelector('input[name="rbg-bg-mode"]:checked')?.value || 'transparent';
     }
 
     function getBgColor() {
-        const custom = document.getElementById('rbg-bg-custom-color');
-        const active = document.querySelector('.rbg-bg-swatch.is-active');
-        if (active?.dataset.bgColor) return active.dataset.bgColor;
-        return custom?.value || '#ffffff';
+        if (getBgMode() === 'white') return '#ffffff';
+        return document.getElementById('rbg-bg-custom-color')?.value || '#ffffff';
+    }
+
+    function syncBgExtras() {
+        const mode = getBgMode();
+        document.getElementById('rbg-bg-color-row')?.classList.toggle('is-hidden', mode !== 'color');
+        document.getElementById('rbg-bg-image-row')?.classList.toggle('is-hidden', mode !== 'image');
     }
 
     async function composePreview(fromBlob) {
@@ -156,7 +154,7 @@
         canvas.height = h;
         const ctx = canvas.getContext('2d');
 
-        if (mode === 'color') {
+        if (mode === 'color' || mode === 'white') {
             ctx.fillStyle = getBgColor();
             ctx.fillRect(0, 0, w, h);
         } else if (mode === 'image' && bgReplaceImage) {
@@ -199,6 +197,13 @@
         }
     }
 
+    /** Re-render the preview after an option change; failures are logged, never thrown into event handlers. */
+    function refreshPreview() {
+        return rebuildPreview().catch((err) => {
+            console.error('[remove-bg] preview failed:', err);
+        });
+    }
+
     function setProcessing(active, status, pct) {
         const wrap = document.getElementById('rbg-processing');
         const statusEl = document.getElementById('rbg-status');
@@ -210,14 +215,23 @@
 
     function showResults() {
         document.getElementById('rbg-drop-zone')?.classList.add('is-hidden');
+        showConsent(false);
         document.getElementById('rbg-results')?.classList.remove('is-hidden');
-        document.getElementById('rbg-sidebar')?.classList.remove('is-hidden');
         document.getElementById('rbg-download-btn').disabled = false;
         document.getElementById('rbg-reset-btn')?.classList.remove('is-hidden');
     }
 
+    function clearBgImageName() {
+        const imageName = document.getElementById('rbg-bg-image-name');
+        if (imageName) {
+            imageName.textContent = '';
+            imageName.classList.add('is-hidden');
+        }
+    }
+
     function resetAll() {
         processing = false;
+        pendingFile = null;
         releaseUrl(sourceUrl);
         releaseUrl(previewUrl);
         releaseUrl(bgReplaceImageUrl);
@@ -230,16 +244,23 @@
         if (compareCleanup) compareCleanup();
         compareCleanup = null;
 
+        clearBgImageName();
+        setModelUi('idle');
+        showConsent(false);
         document.getElementById('rbg-drop-zone')?.classList.remove('is-hidden');
         document.getElementById('rbg-results')?.classList.add('is-hidden');
-        document.getElementById('rbg-sidebar')?.classList.add('is-hidden');
         document.getElementById('rbg-processing')?.classList.add('is-hidden');
         document.getElementById('rbg-download-btn').disabled = true;
         document.getElementById('rbg-reset-btn')?.classList.add('is-hidden');
         document.getElementById('rbg-compare')?.classList.add('is-hidden');
     }
 
-    async function processFile(file) {
+    /**
+     * @param {File} file
+     * @param {{ consented?: boolean }} [opts] — consented: the user pressed "Download and remove background"
+     * (or Retry), so the ~42 MB model may be fetched even if it is not cached yet.
+     */
+    async function processFile(file, opts = {}) {
         if (processing) return;
         const isHeic =
             file &&
@@ -260,6 +281,20 @@
             return;
         }
 
+        // Never pull the ~42 MB model without the user's say-so.
+        if (!opts.consented && !isModelCached()) {
+            pendingFile = file;
+            setModelUi('idle');
+            document.getElementById('rbg-drop-zone')?.classList.add('is-hidden');
+            document.getElementById('rbg-results')?.classList.add('is-hidden');
+            document.getElementById('rbg-processing')?.classList.add('is-hidden');
+            showConsent(true);
+            return;
+        }
+
+        pendingFile = null;
+        showConsent(false);
+        setModelUi('idle');
         processing = true;
         releaseUrl(sourceUrl);
         releaseUrl(previewUrl);
@@ -270,11 +305,13 @@
         sourceFile = null;
         nobgBlob = null;
         bgReplaceImage = null;
+        clearBgImageName();
         if (compareCleanup) compareCleanup();
         compareCleanup = null;
         document.getElementById('rbg-results')?.classList.add('is-hidden');
-        document.getElementById('rbg-sidebar')?.classList.add('is-hidden');
         document.getElementById('rbg-compare')?.classList.add('is-hidden');
+        document.getElementById('rbg-download-btn').disabled = true;
+        document.getElementById('rbg-reset-btn')?.classList.add('is-hidden');
 
         sourceFile = file;
         sourceUrl = URL.createObjectURL(file);
@@ -283,8 +320,11 @@
         setProcessing(true, tf('rbgLoadingModel', null, 'Loading AI model…'), 5);
         const ok = await ensureModel();
         if (!ok) {
-            processing = false;
+            // Keep the file so Retry can pick up where we left off; let the user choose another image too.
+            const keep = file;
             resetAll();
+            pendingFile = keep;
+            setModelUi('error');
             return;
         }
 
@@ -333,19 +373,17 @@
         downloadBlob(blob, `${baseName(sourceFile)}-nobg.png`, 'remove-bg');
     }
 
-    function bindBgSwatches() {
-        document.querySelectorAll('.rbg-bg-swatch').forEach((sw) => {
-            sw.addEventListener('click', () => {
-                document.querySelectorAll('.rbg-bg-swatch').forEach((s) => s.classList.remove('is-active'));
-                sw.classList.add('is-active');
-                rebuildPreview().catch(() => {});
+    function bindBgOptions() {
+        document.querySelectorAll('input[name="rbg-bg-mode"]').forEach((radio) => {
+            radio.addEventListener('change', () => {
+                syncBgExtras();
+                if (nobgBlob) refreshPreview();
             });
         });
         document.getElementById('rbg-bg-custom-color')?.addEventListener('input', () => {
-            document.querySelectorAll('.rbg-bg-swatch').forEach((s) => s.classList.remove('is-active'));
-            document.querySelector('.rbg-bg-swatch[data-bg-mode="color"]')?.classList.add('is-active');
-            rebuildPreview().catch(() => {});
+            if (nobgBlob) refreshPreview();
         });
+        syncBgExtras();
     }
 
     runWhenReady(() => {
@@ -367,11 +405,18 @@
         document.getElementById('rbg-feather')?.addEventListener('input', (e) => {
             const val = document.getElementById('rbg-feather-val');
             if (val) val.textContent = `${e.target.value}px`;
-            if (nobgBlob) rebuildPreview().catch(() => {});
+            if (nobgBlob) refreshPreview();
         });
 
-        document.querySelector('.rbg-bg-swatch[data-bg-mode="image"]')?.addEventListener('click', () => {
+        document.getElementById('rbg-bg-image-btn')?.addEventListener('click', () => {
             document.getElementById('rbg-bg-image-input')?.click();
+        });
+
+        const moreToggle = document.getElementById('rbg-more-toggle');
+        moreToggle?.addEventListener('click', () => {
+            const open = moreToggle.getAttribute('aria-expanded') !== 'true';
+            moreToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.getElementById('rbg-more-options')?.classList.toggle('is-hidden', !open);
         });
 
         document.getElementById('rbg-bg-image-input')?.addEventListener('change', (e) => {
@@ -380,21 +425,36 @@
             bgReplaceImage = f;
             releaseUrl(bgReplaceImageUrl);
             bgReplaceImageUrl = URL.createObjectURL(f);
-            document.querySelectorAll('.rbg-bg-swatch').forEach((s) => s.classList.remove('is-active'));
-            document.querySelector('.rbg-bg-swatch[data-bg-mode="image"]')?.classList.add('is-active');
-            rebuildPreview().catch(() => {});
+            const imageName = document.getElementById('rbg-bg-image-name');
+            if (imageName) {
+                imageName.textContent = f.name;
+                imageName.classList.remove('is-hidden');
+            }
+            if (nobgBlob) refreshPreview();
             e.target.value = '';
         });
 
         document.getElementById('rbg-download-btn')?.addEventListener('click', () => downloadResult());
         document.getElementById('rbg-reset-btn')?.addEventListener('click', resetAll);
         document.getElementById('rbg-model-retry')?.addEventListener('click', () => {
-            ensureModel();
+            const f = pendingFile;
+            if (f) processFile(f, { consented: true });
         });
 
-        bindBgSwatches();
+        document.getElementById('rbg-consent-download-btn')?.addEventListener('click', () => {
+            const f = pendingFile;
+            if (f) processFile(f, { consented: true });
+        });
+        document.getElementById('rbg-consent-cancel-btn')?.addEventListener('click', resetAll);
+
+        bindBgOptions();
     });
 
-    window.__NEXUS_REMOVE_BG_ACTIVATE = ensureModel;
+    // Tab open must not start the model download (consent first) — only surface the WebAssembly warning.
+    window.__NEXUS_REMOVE_BG_ACTIVATE = function () {
+        if (!supportsWasm()) {
+            document.getElementById('rbg-wasm-warn')?.classList.remove('is-hidden');
+        }
+    };
     window.__NEXUS_REMOVE_BG_LOAD_FILE = processFile;
 })();

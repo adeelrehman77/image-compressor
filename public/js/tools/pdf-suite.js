@@ -126,10 +126,10 @@
 
     function activatePdfTab(id) {
         const tabId = VALID_PDF_TABS[id] ? id : 'merge';
-        document.querySelectorAll('.pdf-tab').forEach((t) => {
+        document.querySelectorAll('[data-pdf-tab]').forEach((t) => {
             const active = t.dataset.pdfTab === tabId;
-            t.classList.toggle('active', active);
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         document.getElementById('pdf-panel-merge')?.classList.toggle('is-hidden', tabId !== 'merge');
         document.getElementById('pdf-panel-split')?.classList.toggle('is-hidden', tabId !== 'split');
@@ -145,12 +145,24 @@
     window.__NEXUS_PDF_SUITE_ACTIVATE = activatePdfTab;
 
     window.NexusTools.runWhenReady(() => {
-        document.querySelectorAll('.pdf-tab').forEach((tab) => {
+        document.querySelectorAll('[data-pdf-tab]').forEach((tab) => {
             tab.addEventListener('click', () => {
                 const id = tab.dataset.pdfTab;
                 activatePdfTab(id);
                 window.NexusTools.syncPdfSuiteHash?.(id);
             });
+        });
+
+        document.querySelector('.pdf-mode-seg')?.addEventListener('keydown', (e) => {
+            const tabs = [...document.querySelectorAll('.pdf-mode-seg [data-pdf-tab]')];
+            const cur = tabs.findIndex((t) => t.classList.contains('is-active'));
+            let next = cur;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (cur + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (cur - 1 + tabs.length) % tabs.length;
+            else return;
+            e.preventDefault();
+            tabs[next].click();
+            tabs[next].focus();
         });
 
         document.getElementById('pdf-merge-input')?.addEventListener('change', (e) => {

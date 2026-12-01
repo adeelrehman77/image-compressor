@@ -53,6 +53,47 @@
         }
     }
 
+    function resetCropper() {
+        destroyCropper();
+        releaseUrl();
+        currentFile = null;
+        const img = document.getElementById('crop-image');
+        if (img) {
+            img.onload = null;
+            img.removeAttribute('src');
+        }
+        setWorkspaceVisible(false);
+        updateDimensions();
+    }
+
+    /** Keep the radio-row list in step with the hidden #crop-aspect select. */
+    function syncAspectRadios(value) {
+        document.querySelectorAll('#crop-aspect-list .radio-row').forEach((row) => {
+            const input = row.querySelector('input[type="radio"]');
+            const on = !!input && input.value === value;
+            if (input) input.checked = on;
+            row.classList.toggle('is-selected', on);
+        });
+    }
+
+    /** Quality only applies to JPEG/WebP; hide "More options" for PNG. */
+    function syncQualityVisibility() {
+        const format = document.getElementById('crop-output-format')?.value;
+        document.getElementById('crop-more-wrap')?.classList.toggle('is-hidden', format === 'image/png');
+    }
+
+    function bindMoreToggle(toggleId, panelId) {
+        const btn = document.getElementById(toggleId);
+        const panel = document.getElementById(panelId);
+        if (!btn || !panel || btn.dataset.moreBound === '1') return;
+        btn.dataset.moreBound = '1';
+        btn.addEventListener('click', () => {
+            const open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            panel.classList.toggle('is-hidden', !open);
+        });
+    }
+
     function applyAspect() {
         const sel = document.getElementById('crop-aspect');
         const customWrap = document.getElementById('crop-custom-size');
@@ -162,6 +203,18 @@
         });
 
         document.getElementById('crop-aspect')?.addEventListener('change', applyAspect);
+        document.getElementById('crop-aspect-list')?.addEventListener('change', (e) => {
+            const input = e.target instanceof Element ? e.target.closest('input[type="radio"]') : null;
+            if (!input?.value) return;
+            const select = document.getElementById('crop-aspect');
+            if (select) select.value = input.value;
+            syncAspectRadios(input.value);
+            applyAspect();
+        });
+        document.getElementById('crop-output-format')?.addEventListener('change', syncQualityVisibility);
+        syncQualityVisibility();
+        bindMoreToggle('crop-more-toggle', 'crop-more-options');
+        document.getElementById('crop-change-btn')?.addEventListener('click', resetCropper);
         ['crop-custom-w', 'crop-custom-h'].forEach((id) => {
             document.getElementById(id)?.addEventListener('change', () => {
                 if (document.getElementById('crop-aspect')?.value === 'custom') applyAspect();

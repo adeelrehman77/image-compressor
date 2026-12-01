@@ -686,20 +686,13 @@
     </div>
 
     <div id="tool-panel-pdf-suite" class="tool-panel is-hidden" data-tool-panel="pdf-suite" role="tabpanel" aria-labelledby="tab-pdf-suite" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPdfTitle">PDF Merge &amp; Split</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroPdfSub">Combine PDFs or extract pages — private, runs entirely in your browser.</p>
-            </div>
-            <div class="tool-layout tool-layout-wide">
-                <div class="main-col compress-main-col">
-                    <div class="pdf-suite-tabs" role="tablist" data-i18n="pdfToolsAria" data-i18n-attr="aria-label" aria-label="PDF tools">
-                        <button type="button" class="pdf-tab active" data-pdf-tab="merge" role="tab" aria-selected="true" data-i18n="pdfTabMerge">Merge</button>
-                        <button type="button" class="pdf-tab" data-pdf-tab="split" role="tab" aria-selected="false" data-i18n="pdfTabSplit">Split</button>
-                        <button type="button" class="pdf-tab" data-pdf-tab="to-images" role="tab" aria-selected="false" data-i18n="pdfTabToImages">PDF → Images</button>
-                        <button type="button" class="pdf-tab" data-pdf-tab="to-md" role="tab" aria-selected="false" data-i18n="pdfTabToMd">PDF → Markdown</button>
-                    </div>
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroPdfTitle">Merge or split PDFs</h2>
+                <p class="tool-page__subtitle" data-i18n="heroPdfSub">Combine PDFs, split pages, or export images and text — on this device.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <div id="pdf-panel-merge" class="pdf-tab-panel">
                         <section class="drop-zone" id="pdf-merge-drop" tabindex="0" data-i18n="pdfMergeDropAria" data-i18n-attr="aria-label" aria-label="Drop PDF files to merge">
                             <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
@@ -707,9 +700,13 @@
                             <p class="drop-zone-subtitle" data-i18n="pdfMergeSub">Select two or more PDF files in the order you want</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
                             <label class="btn-primary is-clickable"><span data-i18n="pdfChoosePdfs">Choose PDFs</span><input type="file" id="pdf-merge-input" class="is-hidden" multiple accept="application/pdf"></label>
+                            <p class="drop-zone-privacy" role="status">
+                                <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                                <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                            </p>
                         </section>
                         <ul id="pdf-merge-list" class="tool-file-list"></ul>
-                        <p class="tool-empty-state" id="pdf-merge-empty" data-i18n="pdfMergeEmpty">Add at least two PDFs above, reorder with ↑ ↓, then merge from the sidebar.</p>
+                        <p class="tool-empty-state" id="pdf-merge-empty" data-i18n="pdfMergeEmpty">Add at least two PDFs above, reorder with ↑ ↓, then download the merged file.</p>
                     </div>
                     <div id="pdf-panel-split" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf-split-drop" tabindex="0" data-i18n="pdfSplitDropAria" data-i18n-attr="aria-label" aria-label="Drop a PDF to split">
@@ -718,18 +715,26 @@
                             <p class="drop-zone-subtitle" data-i18n="pdfSplitSub">Extract every page as its own file (ZIP if more than one)</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
                             <label class="btn-primary is-clickable"><span data-i18n="pdfChoosePdf">Choose PDF</span><input type="file" id="pdf-split-input" class="is-hidden" accept="application/pdf"></label>
+                            <p class="drop-zone-privacy" role="status">
+                                <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                                <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                            </p>
                         </section>
-                        <p id="pdf-split-info" class="tool-status"></p>
+                        <p id="pdf-split-info" class="tool-status" aria-live="polite"></p>
                     </div>
                     <div id="pdf-panel-to-images" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf2img-drop" tabindex="0" data-i18n="pdf2imgDropAria" data-i18n-attr="aria-label" aria-label="Drop a PDF to extract pages as images">
                             <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
-                            <p class="drop-zone-title" data-i18n="pdf2imgTitle">PDF to Images</p>
+                            <p class="drop-zone-title" data-i18n="pdf2imgTitle">PDF to images</p>
                             <p class="drop-zone-subtitle" data-i18n="pdf2imgSub">Extract every page as JPEG or PNG — runs in your browser</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
                             <label class="btn-primary is-clickable"><span data-i18n="pdfChoosePdf">Choose PDF</span><input type="file" id="pdf2img-input" class="is-hidden" accept="application/pdf"></label>
+                            <p class="drop-zone-privacy" role="status">
+                                <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                                <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                            </p>
                         </section>
-                        <p id="pdf2img-info" class="tool-status"></p>
+                        <p id="pdf2img-info" class="tool-status" aria-live="polite"></p>
                         <div id="pdf2img-progress-wrap" class="zip-progress-wrap is-hidden" role="status" aria-live="polite">
                             <div class="zip-progress-header">
                                 <span id="pdf2img-progress-label" data-i18n="pdf2imgExtracting">Extracting…</span>
@@ -744,12 +749,16 @@
                     <div id="pdf-panel-to-md" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf2md-drop" tabindex="0" data-i18n="pdf2mdDropAria" data-i18n-attr="aria-label" aria-label="Drop a PDF to convert to Markdown">
                             <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
-                            <p class="drop-zone-title" data-i18n="pdf2mdTitle">PDF to Markdown</p>
+                            <p class="drop-zone-title" data-i18n="pdf2mdTitle">PDF to text</p>
                             <p class="drop-zone-subtitle" data-i18n="pdf2mdSub">Extract text from PDF pages as Markdown — runs in your browser</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
                             <label class="btn-primary is-clickable"><span data-i18n="pdfChoosePdf">Choose PDF</span><input type="file" id="pdf2md-input" class="is-hidden" accept="application/pdf"></label>
+                            <p class="drop-zone-privacy" role="status">
+                                <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                                <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                            </p>
                         </section>
-                        <p id="pdf2md-info" class="tool-status"></p>
+                        <p id="pdf2md-info" class="tool-status" aria-live="polite"></p>
                         <p id="pdf2md-stats" class="pdf2md-stats is-hidden" role="status"></p>
                         <p id="pdf2md-scan-warn" class="chip chip-warn is-hidden" role="status" data-i18n="pdf2mdScannedHint">No selectable text found — try enabling OCR for scanned PDFs.</p>
                         <div id="pdf2md-progress-wrap" class="zip-progress-wrap is-hidden" role="status" aria-live="polite">
@@ -764,159 +773,191 @@
                         <textarea id="pdf2md-preview" class="pdf-md-preview is-hidden" readonly spellcheck="false" data-i18n="pdf2mdPreviewAria" data-i18n-attr="aria-label" aria-label="Markdown preview"></textarea>
                     </div>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div id="pdf-sidebar-merge" class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                                <span data-i18n="pdfMergeSettings">Merge settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-hint" data-i18n="pdfMergeReorderHint">Drag files in the list to reorder before merging (use ↑ ↓ buttons).</p>
-                            <button type="button" id="pdf-merge-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="pdfDownloadMerged">Download merged PDF</button>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <div class="seg-control seg-control--4 pdf-mode-seg" role="group" data-i18n="pdfToolsAria" data-i18n-attr="aria-label" aria-label="PDF tools">
+                            <button type="button" class="seg-control__btn is-active" data-pdf-tab="merge" aria-pressed="true" data-i18n="pdfTabMerge">Merge</button>
+                            <button type="button" class="seg-control__btn" data-pdf-tab="split" aria-pressed="false" data-i18n="pdfTabSplit">Split</button>
+                            <button type="button" class="seg-control__btn" data-pdf-tab="to-images" aria-pressed="false" data-i18n="pdfTabToImages">To images</button>
+                            <button type="button" class="seg-control__btn" data-pdf-tab="to-md" aria-pressed="false" data-i18n="pdfTabToMd">To text</button>
                         </div>
                     </div>
-                    <div id="pdf-sidebar-split" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#scissors"></use></svg>
-                                <span data-i18n="pdfSplitSettings">Split settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-hint" data-i18n="pdfSplitHint">Each page exports as a separate PDF. Multiple pages download as a ZIP.</p>
-                            <button type="button" id="pdf-split-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="pdfDownloadPages">Download pages</button>
-                        </div>
+                    <div id="pdf-sidebar-merge" class="tool-page__panel-stack">
+                        <p class="field-hint" data-i18n="pdfMergeReorderHint">Reorder files with the arrow buttons before merging.</p>
+                        <button type="button" id="pdf-merge-btn" class="btn-primary btn-block" disabled data-i18n="pdfDownloadMerged">Download merged PDF</button>
                     </div>
-                    <div id="pdf-sidebar-to-images" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#image"></use></svg>
-                                <span data-i18n="pdf2imgSettings">Extract settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="pdf2img-format" data-i18n="pdf2imgFormatLabel">Output format</label>
-                            <select id="pdf2img-format" class="field-input settings-select">
-                                <option value="image/jpeg" data-i18n="pdf2imgFmtJpeg">JPEG (90% quality)</option>
+                    <div id="pdf-sidebar-split" class="tool-page__panel-stack is-hidden">
+                        <p class="field-hint" data-i18n="pdfSplitHint">Each page exports as a separate PDF. Multiple pages download as a ZIP.</p>
+                        <button type="button" id="pdf-split-btn" class="btn-primary btn-block" disabled data-i18n="pdfDownloadPages">Download pages</button>
+                    </div>
+                    <div id="pdf-sidebar-to-images" class="tool-page__panel-stack is-hidden">
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pdf2img-format-heading" data-i18n="pdf2imgFormatLabel">Output format</p>
+                            <div class="seg-control" data-seg-for="pdf2img-format" role="group" aria-labelledby="pdf2img-format-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="image/jpeg" aria-pressed="true">JPEG</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            </div>
+                            <select id="pdf2img-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="image/jpeg" selected data-i18n="pdf2imgFmtJpeg">JPEG (90% quality)</option>
                                 <option value="image/png" data-i18n="pdf2imgFmtPng">PNG</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm" for="pdf2img-range-mode" data-i18n="pdf2imgRangeLabel">Page range</label>
-                            <select id="pdf2img-range-mode" class="field-input settings-select">
-                                <option value="all" data-i18n="pdf2imgRangeAll">All pages</option>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pdf2img-range-heading" data-i18n="pdf2imgRangeLabel">Page range</p>
+                            <div class="seg-control" data-seg-for="pdf2img-range-mode" role="group" aria-labelledby="pdf2img-range-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="all" aria-pressed="true" data-i18n="pdf2imgRangeAll">All pages</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="custom" aria-pressed="false" data-i18n="pdf2imgRangeCustom">Custom range</button>
+                            </div>
+                            <select id="pdf2img-range-mode" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="all" selected data-i18n="pdf2imgRangeAll">All pages</option>
                                 <option value="custom" data-i18n="pdf2imgRangeCustom">Custom range</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm is-hidden" id="pdf2img-range-wrap" for="pdf2img-range">
+                            <label class="field-label is-hidden" id="pdf2img-range-wrap" for="pdf2img-range">
                                 <span data-i18n="pdf2imgRangeHint">e.g. 1-3, 5, 7-9</span>
                                 <input type="text" id="pdf2img-range" class="field-input settings-input" placeholder="1-3, 5, 7-9" autocomplete="off">
                             </label>
-                            <button type="button" id="pdf2img-extract-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="pdf2imgDownload">Download images</button>
-                            <button type="button" id="pdf2img-compress-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="pdf2imgSendCompress">Send all to Compressor</button>
                         </div>
+                        <button type="button" id="pdf2img-extract-btn" class="btn-primary btn-block" disabled data-i18n="pdf2imgDownload">Download images</button>
+                        <button type="button" id="pdf2img-compress-btn" class="btn-secondary btn-block is-hidden" data-i18n="pdf2imgSendCompress">Send all to Compressor</button>
                     </div>
-                    <div id="pdf-sidebar-to-md" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#file"></use></svg>
-                                <span data-i18n="pdf2mdSettings">Convert settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="pdf2md-mode" data-i18n="pdf2mdModeLabel">Conversion mode</label>
-                            <select id="pdf2md-mode" class="field-input settings-select">
-                                <option value="smart" data-i18n="pdf2mdModeSmart">Smart (headings, tables, bold)</option>
+                    <div id="pdf-sidebar-to-md" class="tool-page__panel-stack is-hidden">
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pdf2md-mode-heading" data-i18n="pdf2mdModeLabel">Conversion mode</p>
+                            <div class="seg-control" data-seg-for="pdf2md-mode" role="group" aria-labelledby="pdf2md-mode-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="smart" aria-pressed="true" data-i18n="pdf2mdModeSmartShort">Smart</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="simple" aria-pressed="false" data-i18n="pdf2mdModeSimpleShort">Simple</button>
+                            </div>
+                            <select id="pdf2md-mode" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="smart" selected data-i18n="pdf2mdModeSmart">Smart (headings, tables, bold)</option>
                                 <option value="simple" data-i18n="pdf2mdModeSimple">Simple (plain text lines)</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm" for="pdf2md-ocr-mode" data-i18n="pdf2mdOcrLabel">OCR for scanned pages</label>
-                            <select id="pdf2md-ocr-mode" class="field-input settings-select">
-                                <option value="off" data-i18n="pdf2mdOcrOff">Off (text layer only)</option>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pdf2md-ocr-heading" data-i18n="pdf2mdOcrLabel">OCR for scanned pages</p>
+                            <div class="seg-control seg-control--3" data-seg-for="pdf2md-ocr-mode" role="group" aria-labelledby="pdf2md-ocr-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="off" aria-pressed="true" data-i18n="pdf2mdOcrOffShort">Off</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="auto" aria-pressed="false" data-i18n="pdf2mdOcrAutoShort">Auto</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="always" aria-pressed="false" data-i18n="pdf2mdOcrAlwaysShort">Always</button>
+                            </div>
+                            <select id="pdf2md-ocr-mode" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="off" selected data-i18n="pdf2mdOcrOff">Off (text layer only)</option>
                                 <option value="auto" data-i18n="pdf2mdOcrAuto">Auto when page has no text</option>
                                 <option value="always" data-i18n="pdf2mdOcrAlways">Always (OCR every page)</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm is-hidden" id="pdf2md-ocr-lang-wrap" for="pdf2md-ocr-lang" data-i18n="pdf2mdOcrLangLabel">OCR language</label>
-                            <select id="pdf2md-ocr-lang" class="field-input settings-select is-hidden">
-                                <option value="eng" data-i18n="pdf2mdOcrLangEng">English (~10 MB)</option>
-                                <option value="ara" data-i18n="pdf2mdOcrLangAra">Arabic (~5 MB)</option>
-                                <option value="eng+ara" data-i18n="pdf2mdOcrLangBoth">English + Arabic (~15 MB)</option>
-                            </select>
-                            <label class="field-label field-label-spaced-sm" for="pdf2md-range-mode" data-i18n="pdf2mdRangeLabel">Page range</label>
-                            <select id="pdf2md-range-mode" class="field-input settings-select">
-                                <option value="all" data-i18n="pdf2mdRangeAll">All pages</option>
-                                <option value="custom" data-i18n="pdf2mdRangeCustom">Custom range</option>
-                            </select>
-                            <label class="field-label field-label-spaced-sm is-hidden" id="pdf2md-range-wrap" for="pdf2md-range">
-                                <span data-i18n="pdf2mdRangeHint">e.g. 1-3, 5, 7-9</span>
-                                <input type="text" id="pdf2md-range" class="field-input settings-input" placeholder="1-3, 5, 7-9" autocomplete="off">
-                            </label>
-                            <label class="field-label field-label-spaced-sm pdf2md-check-row">
-                                <input type="checkbox" id="pdf2md-page-headings" checked>
-                                <span data-i18n="pdf2mdPageHeadings">Add ## heading per page</span>
-                            </label>
-                            <label class="field-label field-label-spaced-sm pdf2md-check-row">
-                                <input type="checkbox" id="pdf2md-page-separators" checked>
-                                <span data-i18n="pdf2mdPageSeparators">Separate pages with ---</span>
-                            </label>
-                            <p class="field-hint" data-i18n="pdf2mdHint">Smart mode detects headings, tables, and bold/italic. OCR runs locally when enabled — pick English, Arabic, or both.</p>
-                            <button type="button" id="pdf2md-convert-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="pdf2mdConvert">Convert to Markdown</button>
-                            <button type="button" id="pdf2md-copy-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="pdf2mdCopy">Copy Markdown</button>
-                            <button type="button" id="pdf2md-download-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="pdf2mdDownload">Download .md</button>
                         </div>
+                        <p class="field-hint" data-i18n="pdf2mdHint">Smart mode detects headings, tables, and bold/italic. OCR runs locally when enabled — pick English, Arabic, or both.</p>
+                        <div class="tool-page__panel-block">
+                            <button type="button" id="pdf2md-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="pdf2md-more-options">
+                                <span class="tool-more-toggle__label" data-i18n="compressMoreOptions">More options</span>
+                                <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                            </button>
+                            <div id="pdf2md-more-options" class="tool-more-options is-hidden">
+                                <label class="field-label is-hidden" id="pdf2md-ocr-lang-wrap" for="pdf2md-ocr-lang" data-i18n="pdf2mdOcrLangLabel">OCR language</label>
+                                <select id="pdf2md-ocr-lang" class="field-input settings-select is-hidden">
+                                    <option value="eng" data-i18n="pdf2mdOcrLangEng">English (~10 MB)</option>
+                                    <option value="ara" data-i18n="pdf2mdOcrLangAra">Arabic (~5 MB)</option>
+                                    <option value="eng+ara" data-i18n="pdf2mdOcrLangBoth">English + Arabic (~15 MB)</option>
+                                </select>
+                                <label class="field-label" for="pdf2md-range-mode" data-i18n="pdf2mdRangeLabel">Page range</label>
+                                <select id="pdf2md-range-mode" class="field-input settings-select">
+                                    <option value="all" data-i18n="pdf2mdRangeAll">All pages</option>
+                                    <option value="custom" data-i18n="pdf2mdRangeCustom">Custom range</option>
+                                </select>
+                                <label class="field-label is-hidden" id="pdf2md-range-wrap" for="pdf2md-range">
+                                    <span data-i18n="pdf2mdRangeHint">e.g. 1-3, 5, 7-9</span>
+                                    <input type="text" id="pdf2md-range" class="field-input settings-input" placeholder="1-3, 5, 7-9" autocomplete="off">
+                                </label>
+                                <label class="field-label pdf2md-check-row">
+                                    <input type="checkbox" id="pdf2md-page-headings" checked>
+                                    <span data-i18n="pdf2mdPageHeadings">Add ## heading per page</span>
+                                </label>
+                                <label class="field-label pdf2md-check-row">
+                                    <input type="checkbox" id="pdf2md-page-separators" checked>
+                                    <span data-i18n="pdf2mdPageSeparators">Separate pages with ---</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="button" id="pdf2md-convert-btn" class="btn-primary btn-block" disabled data-i18n="pdf2mdConvert">Convert</button>
+                        <button type="button" id="pdf2md-copy-btn" class="btn-secondary btn-block is-hidden" data-i18n="pdf2mdCopy">Copy text</button>
                     </div>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="pdf-about-heading">
+                    <h2 id="pdf-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="pdfHow1">Pick Merge, Split, To images, or To text.</li>
+                        <li data-i18n="pdfHow2">Add your PDF files and adjust the options.</li>
+                        <li data-i18n="pdfHow3">Download the result — everything runs on this device.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="pdf-related-heading">
+                    <h2 id="pdf-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/images-to-pdf/" data-tool="images-to-pdf" data-i18n="tabImagesToPdf">Images to PDF</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/format-converter/" data-tool="format-converter" data-i18n="tabFormat">Format Converter</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
 
     <div id="tool-panel-svg" class="tool-panel is-hidden" data-tool-panel="svg" role="tabpanel" aria-labelledby="tab-svg" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroSvgTitle">SVG Optimizer</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroSvgSub">Strip metadata and bloat from vector files before you ship them.</p>
-            </div>
-            <div class="tool-layout tool-layout-single">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroSvgTitle">Optimize SVG files</h2>
+                <p class="tool-page__subtitle" data-i18n="heroSvgSub">Strip metadata and bloat from vector files — on this device.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section class="drop-zone" id="svg-drop" tabindex="0" data-i18n="svgDropAria" data-i18n-attr="aria-label" aria-label="Drop an SVG file here or choose one">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="svgDropTitle">Drop an SVG file</p>
                         <p class="drop-zone-subtitle" data-i18n="svgDropSub">See before/after size comparison instantly</p>
                         <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">SVG</span></div>
                         <label class="btn-primary is-clickable"><span data-i18n="svgChooseSvg">Choose SVG</span><input type="file" id="svg-input" class="is-hidden" accept="image/svg+xml,.svg"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                        </p>
                     </section>
                     <div class="svg-editor grid-2 is-hidden">
                         <div>
                             <label class="field-label" for="svg-before" data-i18n="svgOriginalLabel">Original</label>
                             <textarea id="svg-before" class="svg-textarea" readonly data-i18n="svgBeforePlaceholder" data-i18n-attr="placeholder" placeholder="Upload an SVG…"></textarea>
-                            <p id="svg-before-size" class="tool-status"></p>
+                            <p id="svg-before-size" class="tool-status" aria-live="polite"></p>
                         </div>
                         <div>
                             <label class="field-label" for="svg-after" data-i18n="svgOptimizedLabel">Optimized</label>
                             <textarea id="svg-after" class="svg-textarea" readonly data-i18n="svgAfterPlaceholder" data-i18n-attr="placeholder" placeholder="Optimized output…"></textarea>
-                            <p id="svg-after-size" class="tool-status"></p>
+                            <p id="svg-after-size" class="tool-status" aria-live="polite"></p>
                         </div>
                     </div>
                     <p class="tool-empty-state" id="svg-empty" data-i18n="svgEmpty">Drop an SVG above to compare original vs optimized size side by side.</p>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                                <span data-i18n="svgOptimizer">Optimizer</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-hint" data-i18n="svgOptimizerHint">Removes metadata, comments, and unnecessary attributes while preserving visual output.</p>
-                            <button type="button" id="svg-download" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="svgDownload">Download optimized SVG</button>
-                        </div>
-                    </div>
+                <aside class="tool-page__panel">
+                    <p class="field-hint" data-i18n="svgOptimizerHint">Removes metadata, comments, and unnecessary attributes while preserving visual output.</p>
+                    <button type="button" id="svg-download" class="btn-primary btn-block" disabled data-i18n="svgDownload">Download optimized SVG</button>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="svg-about-heading">
+                    <h2 id="svg-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="svgHow1">Drop an SVG file or choose one from your device.</li>
+                        <li data-i18n="svgHow2">Compare the original and optimized size side by side.</li>
+                        <li data-i18n="svgHow3">Download the optimized SVG — processed on this device.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="svg-related-heading">
+                    <h2 id="svg-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/format-converter/" data-tool="format-converter" data-i18n="tabFormat">Format Converter</a></li>
+                        <li><a href="/tools/image-cropper/" data-tool="image-cropper" data-i18n="tabCropper">Image Cropper</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
@@ -1190,10 +1231,10 @@
                         <div class="tool-page__panel-block">
                             <p class="tool-page__panel-heading" id="pc-portal-heading" data-i18n="pcPortalLabel">Check against</p>
                             <div id="pc-portal-list" class="radio-row-list" role="radiogroup" aria-labelledby="pc-portal-heading">
-                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">Emirates ID / ICA</span><span class="radio-row__spec" data-i18n-html="pcPortalEmiratesSpec"><bdi dir="ltr">JPEG · under 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">ICA visa</span><span class="radio-row__spec" data-i18n-html="pcPortalUaeVisaSpec"><bdi dir="ltr">JPEG · under 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">MOHRE worker photo</span><span class="radio-row__spec" data-i18n-html="pcPortalMohreWorkerSpec"><bdi dir="ltr">JPEG · under 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">MOHRE document</span><span class="radio-row__spec" data-i18n-html="pcPortalMohreDocSpec"><bdi dir="ltr">JPEG · under 500 KB</bdi></span></span></label>
+                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">Emirates ID / ICA</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalEmiratesSpec">JPEG · under 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">ICA visa</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalUaeVisaSpec">JPEG · under 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">MOHRE worker photo</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalMohreWorkerSpec">JPEG · under 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">MOHRE document</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalMohreDocSpec">JPEG · under 500 KB</bdi></span></span></label>
                             </div>
                             <select id="pc-portal-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                                 <option value="emirates-ica" selected data-i18n="pcPortalEmirates">Emirates ID / ICA (200 KB)</option>
@@ -1246,40 +1287,43 @@
     </div>
 
     <div id="tool-panel-redactor" class="tool-panel is-hidden" data-tool-panel="redactor" role="tabpanel" aria-labelledby="tab-redactor" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace redactor-workspace max-width-wrap">
-            <div class="redactor-privacy-banner chip chip-success" role="status">
-                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="rdPrivacyBanner">Your document never leaves this device — all redaction happens in your browser</span>
-            </div>
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroRedactorTitle">Secure Document Redactor</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroRedactorSub">Black out passport numbers, ID numbers, MRZ lines &amp; bank details before sharing with employers, landlords, or agencies.</p>
-            </div>
+        <div class="tool-page tool-workspace redactor-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroRedactorTitle">Redact a document</h2>
+                <p class="tool-page__subtitle" data-i18n="heroRedactorSub">Black out IDs, passport numbers, and bank details before you share.</p>
+            </header>
             <div id="rd-unsupported" class="rd-unsupported is-hidden" role="alert">
                 <p data-i18n="rdUnsupported">Your browser does not support this tool (Canvas API required). Please update your browser.</p>
             </div>
-            <div class="tool-layout tool-layout-wide redactor-grid">
-                <div class="main-col compress-main-col">
-
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section id="rd-drop-zone" class="drop-zone" tabindex="0" data-i18n="rdDropAria" data-i18n-attr="aria-label" aria-label="Drop a document to redact">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="rdDropTitle">Drop your document scan here</p>
-                        <p class="drop-zone-subtitle" data-i18n="rdDropSub">Redact sensitive fields before sharing — 100% local · JPEG · PNG · PDF (first page)</p>
+                        <p class="drop-zone-subtitle" data-i18n="rdDropSub">Redact sensitive fields before sharing — 100% local</p>
                         <div class="drop-zone-formats" aria-hidden="true">
                             <span class="drop-zone-format-tag">JPEG</span>
                             <span class="drop-zone-format-tag">PNG</span>
                             <span class="drop-zone-format-tag">PDF</span>
                         </div>
                         <label class="btn-primary is-clickable"><span data-i18n="rdChooseDoc">Choose document</span><input type="file" id="rd-file-input" class="is-hidden" accept="image/jpeg,image/png,application/pdf"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                        </p>
                     </section>
                     <div id="rd-editor" class="rd-editor is-hidden">
-                        <div class="rd-toolbar">
-                            <button type="button" id="rd-undo-btn" class="btn-secondary btn-sm" disabled data-i18n="rdUndo">Undo</button>
-                            <button type="button" id="rd-redo-btn" class="btn-secondary btn-sm" disabled data-i18n="rdRedo">Redo</button>
-                            <button type="button" id="rd-clear-btn" class="btn-danger btn-sm" data-i18n="rdClearAll">Clear all</button>
-                            <button type="button" id="rd-mode-toggle" class="btn-secondary btn-sm rd-mode-toggle" data-i18n="rdModeDraw">Draw mode</button>
-                            <button type="button" id="rd-new-doc-btn" class="btn-secondary btn-sm" data-i18n="rdNewDoc">New document</button>
+                        <div class="rd-quick">
+                            <p class="tool-page__panel-heading" id="rd-quick-heading" data-i18n="rdQuickRedact">Quick redact</p>
+                            <div id="rd-preset-buttons" class="rd-preset-buttons" role="group" aria-labelledby="rd-quick-heading"></div>
+                            <p class="field-hint" data-i18n="rdPresetHint">Click a field to add a preset redaction box — adjust by drawing your own boxes.</p>
+                        </div>
+                        <div class="tool-toolbar rd-toolbar" role="toolbar" data-i18n="rdToolbarAria" data-i18n-attr="aria-label" aria-label="Redaction tools">
+                            <button type="button" id="rd-mode-toggle" class="tool-toolbar__btn rd-mode-toggle"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#pencil"></use></svg><span class="rd-mode-toggle__label" data-i18n="rdModeDraw">Draw</span></button>
+                            <button type="button" id="rd-undo-btn" class="tool-toolbar__btn" disabled><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#undo-2"></use></svg><span data-i18n="rdUndo">Undo</span></button>
+                            <button type="button" id="rd-redo-btn" class="tool-toolbar__btn" disabled><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#redo-2"></use></svg><span data-i18n="rdRedo">Redo</span></button>
+                            <button type="button" id="rd-clear-btn" class="tool-toolbar__btn tool-toolbar__btn--danger"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#trash-2"></use></svg><span data-i18n="rdClearAll">Clear</span></button>
+                            <button type="button" id="rd-new-doc-btn" class="btn-link tool-toolbar__link" data-i18n="rdNewDoc">New document</button>
                         </div>
                         <p class="rd-mobile-hint is-hidden-desktop" data-i18n="rdMobileHint">Tap and drag to draw a redaction box</p>
                         <div id="rd-stage-wrap" class="rd-stage-wrap rd-stage-wrap--draw">
@@ -1300,75 +1344,98 @@
                         <button type="button" data-rd-box-action="delete" class="rd-sheet-btn" data-i18n="rdDeleteBox">Delete this box</button>
                     </div>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#zap"></use></svg>
-                                <span data-i18n="rdQuickPresets">Quick redact presets</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="rd-doc-type" data-i18n="rdDocType">Document type</label>
-                            <select id="rd-doc-type" class="field-select settings-select">
-                                <option value="emirates-id-front" data-i18n="rdDocEmiratesFront">Emirates ID (front)</option>
-                                <option value="emirates-id-back" data-i18n="rdDocEmiratesBack">Emirates ID (back)</option>
-                                <option value="uae-passport" data-i18n="rdDocPassport">UAE Passport (data page)</option>
-                                <option value="uae-residence-visa" data-i18n="rdDocVisa">UAE Residence Visa</option>
-                                <option value="tenancy-contract" data-i18n="rdDocTenancy">Tenancy Contract</option>
-                                <option value="bank-statement" data-i18n="rdDocBank">Bank Statement</option>
-                                <option value="salary-certificate" data-i18n="rdDocSalary">Salary Certificate</option>
-                            </select>
-                            <p class="field-hint" data-i18n="rdPresetHint">Click a field to add a preset redaction box — drag corners by drawing a new box to adjust.</p>
-                            <div id="rd-preset-buttons" class="rd-preset-buttons"></div>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="rd-doc-type-heading" data-i18n="rdDocType">Document type</p>
+                        <div id="rd-doc-type-list" class="radio-row-list rd-doc-type-list" role="radiogroup" aria-labelledby="rd-doc-type-heading">
+                            <label class="radio-row is-selected"><input type="radio" name="rd-doc-type-radio" value="emirates-id-front" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocEmiratesFront">Emirates ID (front)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="emirates-id-back"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocEmiratesBack">Emirates ID (back)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="uae-passport"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocPassport">UAE Passport (data page)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="uae-residence-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocVisa">UAE Residence Visa</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="tenancy-contract"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocTenancy">Tenancy Contract</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="bank-statement"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocBank">Bank Statement</span></span></label>
+                            <label class="radio-row"><input type="radio" name="rd-doc-type-radio" value="salary-certificate"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdDocSalary">Salary Certificate</span></span></label>
                         </div>
+                        <select id="rd-doc-type" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="emirates-id-front" selected data-i18n="rdDocEmiratesFront">Emirates ID (front)</option>
+                            <option value="emirates-id-back" data-i18n="rdDocEmiratesBack">Emirates ID (back)</option>
+                            <option value="uae-passport" data-i18n="rdDocPassport">UAE Passport (data page)</option>
+                            <option value="uae-residence-visa" data-i18n="rdDocVisa">UAE Residence Visa</option>
+                            <option value="tenancy-contract" data-i18n="rdDocTenancy">Tenancy Contract</option>
+                            <option value="bank-statement" data-i18n="rdDocBank">Bank Statement</option>
+                            <option value="salary-certificate" data-i18n="rdDocSalary">Salary Certificate</option>
+                        </select>
                     </div>
-                    <div id="rd-export-card" class="settings-card is-hidden" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
-                                <span data-i18n="rdExportTitle">Export</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <button type="button" id="rd-preview-btn" class="btn-secondary btn-block" data-i18n="rdPreview">Preview redacted document</button>
-                            <label class="field-label field-label-spaced-sm" for="rd-output-format" data-i18n="rdOutputFormat">Output format</label>
-                            <select id="rd-output-format" class="field-select settings-select">
-                                <option value="image/jpeg" data-i18n="rdFmtJpeg">JPEG (90% quality) — portal uploads</option>
+                    <div id="rd-export-card" class="rd-export tool-page__panel-stack is-hidden">
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="rd-format-heading" data-i18n="rdOutputFormat">Output format</p>
+                            <div class="seg-control" data-seg-for="rd-output-format" role="group" aria-labelledby="rd-format-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="image/jpeg" aria-pressed="true">JPEG</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            </div>
+                            <select id="rd-output-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="image/jpeg" selected data-i18n="rdFmtJpeg">JPEG (90% quality) — portal uploads</option>
                                 <option value="image/png" data-i18n="rdFmtPng">PNG — lossless archive</option>
                             </select>
-                            <label class="rd-compress-row field-label-spaced-sm">
-                                <input type="checkbox" id="rd-compress-toggle">
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <label class="switch-row" for="rd-compress-toggle">
                                 <span data-i18n="rdCompressToggle">Also compress before download</span>
+                                <input type="checkbox" id="rd-compress-toggle" role="switch">
                             </label>
-                            <select id="rd-compress-portal" class="field-select settings-select field-label-spaced-sm">
-                                <option value="ica" data-i18n="rdCompressIca">Target under 200 KB (ICA / Emirates ID)</option>
+                        </div>
+                        <div id="rd-compress-portal-wrap" class="tool-page__panel-block is-hidden">
+                            <div id="rd-compress-portal-list" class="radio-row-list" role="radiogroup" data-i18n="rdCompressPortalAria" data-i18n-attr="aria-label" aria-label="Compression target">
+                                <label class="radio-row is-selected"><input type="radio" name="rd-compress-portal-radio" value="ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdCompressIca">Target under 200 KB (ICA / Emirates ID)</span></span></label>
+                                <label class="radio-row"><input type="radio" name="rd-compress-portal-radio" value="mohre"><span class="radio-row__text"><span class="radio-row__name" data-i18n="rdCompressMohre">Target under 500 KB (MOHRE)</span></span></label>
+                            </div>
+                            <select id="rd-compress-portal" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="ica" selected data-i18n="rdCompressIca">Target under 200 KB (ICA / Emirates ID)</option>
                                 <option value="mohre" data-i18n="rdCompressMohre">Target under 500 KB (MOHRE)</option>
                             </select>
-                            <button type="button" id="rd-download-btn" class="btn-primary btn-block field-label-spaced-sm rd-download-btn" data-i18n="rdDownload">Download redacted document</button>
-                            <p id="rd-file-size" class="rd-file-size is-hidden" aria-live="polite"></p>
-                            <p class="field-hint rd-permanent-note" data-i18n="rdPermanent">Redaction is permanent — the hidden data cannot be recovered from the downloaded file</p>
-                            <p class="field-hint rd-blur-tip" data-i18n="rdBlurTip">Black fill is more secure than blur — blurred data can sometimes be recovered with specialist tools</p>
                         </div>
+                        <button type="button" id="rd-download-btn" class="btn-primary btn-block rd-download-btn" data-i18n="rdDownload">Download redacted document</button>
+                        <button type="button" id="rd-preview-btn" class="btn-secondary btn-block" data-i18n="rdPreview">Preview redacted document</button>
+                        <p id="rd-file-size" class="rd-file-size is-hidden num" aria-live="polite"></p>
+                        <p class="field-hint rd-permanent-note" data-i18n="rdPermanent">Redaction is permanent — the hidden data cannot be recovered from the downloaded file</p>
+                        <p class="field-hint rd-blur-tip" data-i18n="rdBlurTip">Black fill is more secure than blur — blurred data can sometimes be recovered with specialist tools</p>
                     </div>
                 </aside>
             </div>
-            <details class="seo-block seo-tool-panel-block">
-            <summary data-i18n="seoBlockToggle">About this tool</summary>
-            <section aria-labelledby="rd-seo-h2">
-                <h2 id="rd-seo-h2">Secure Document Redactor — Hide sensitive information before sharing</h2>
-                <p>UAE residents regularly need to share passport copies, Emirates ID scans, and visa documents with employers, landlords, property agents, and government services. This free browser-based redactor lets you black out passport numbers, ID numbers, dates of birth, and MRZ lines before sharing — so you share only what is necessary.</p>
-                <h3>What information should I redact on my Emirates ID?</h3>
-                <p>When sharing an Emirates ID copy with a landlord or employer, consider redacting your ID number, date of birth, and the MRZ lines on the back. Keep your name and photo visible for identity verification purposes.</p>
-                <h3>Is blur redaction secure?</h3>
-                <p>Black fill is more secure than blur. Blurred text can sometimes be partially recovered using image processing techniques. For maximum security, always use black fill over passport numbers, ID numbers, and MRZ lines.</p>
-                <h3>Does this tool upload my documents?</h3>
-                <p>No. All redaction is performed entirely inside your browser using the HTML5 Canvas API. Your documents are never sent to any server, stored anywhere, or seen by anyone. The tool works even without an internet connection once the page has loaded.</p>
-                <p class="guide-related"><a href="/guides/redact-emirates-id-documents" data-locale-href-en="/guides/redact-emirates-id-documents" data-locale-href-ar="/guides/redact-emirates-id-documents-ar" data-i18n="rdSeoGuideLink">How to redact ID documents</a></p>
-            </section>
-            </details>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="rd-about-heading">
+                    <h2 id="rd-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="rdHow1">Add a JPEG, PNG, or PDF scan — PDFs load the first page.</li>
+                        <li data-i18n="rdHow2">Pick the document type, tap a Quick redact field, or draw your own boxes.</li>
+                        <li data-i18n="rdHow3">Download the result — redaction is permanent and happens on this device.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__faq" aria-labelledby="rd-faq-heading">
+                    <h2 id="rd-faq-heading" class="tool-page__faq-title" data-i18n="pcFaqTitle">Frequently Asked Questions</h2>
+                    <details class="faq-item">
+                        <summary data-i18n="rdFaq1Q">What should I redact on my Emirates ID?</summary>
+                        <div class="faq-answer"><p data-i18n="rdFaq1A">When you share a copy with a landlord or employer, consider covering your ID number, date of birth, and the MRZ lines on the back. Keep your name and photo visible so they can verify who you are.</p></div>
+                    </details>
+                    <details class="faq-item">
+                        <summary data-i18n="rdFaq2Q">Is blur redaction secure?</summary>
+                        <div class="faq-answer"><p data-i18n="rdFaq2A">Black fill is safer than blur. Blurred text can sometimes be partly recovered with image processing, so use black fill over passport numbers, ID numbers, and MRZ lines.</p></div>
+                    </details>
+                    <details class="faq-item">
+                        <summary data-i18n="rdFaq3Q">Does this tool upload my documents?</summary>
+                        <div class="faq-answer"><p data-i18n="rdFaq3A">No. Redaction runs in your browser with the Canvas API. Your document is never sent to a server, and the tool keeps working offline once the page has loaded.</p></div>
+                    </details>
+                    <p class="guide-related"><a href="/guides/redact-emirates-id-documents" data-locale-href-en="/guides/redact-emirates-id-documents" data-locale-href-ar="/guides/redact-emirates-id-documents-ar" data-i18n="rdSeoGuideLink">How to redact ID documents</a></p>
+                </section>
+                <section class="tool-page__related" aria-labelledby="rd-related-heading">
+                    <h2 id="rd-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/images-to-pdf/" data-tool="images-to-pdf" data-i18n="tabImagesToPdf">Images to PDF</a></li>
+                        <li><a href="/tools/pdf-merge/" data-tool="pdf-suite" data-i18n="tabPdfSuite">PDF Merge</a></li>
+                    </ul>
+                </section>
+            </div>
         </div>
     </div>
 
@@ -1386,57 +1453,61 @@
     </div>
 
     <div id="tool-panel-ai-upscaler" class="tool-panel is-hidden" data-tool-panel="ai-upscaler" role="tabpanel" aria-labelledby="tab-ai-upscaler" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace up-workspace max-width-wrap">
-            <div class="up-privacy-banner chip chip-success" role="status">
-                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="upPrivacyBanner">Your image never leaves this device — AI upscaling runs entirely in your browser</span>
-            </div>
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroUpscalerTitle">AI Image Upscaler</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroUpscalerSub">Upscale photos 2× or 4× with Real-ESRGAN — sharper detail, zero uploads, runs on your device.</p>
-            </div>
-            <div id="up-model-progress" class="up-model-progress is-hidden" role="status" aria-live="polite">
-                <div class="ai-loading-state">
-                    <div class="ai-loading-spinner"></div>
-                    <div class="ai-loading-steps">
-                        <p class="ai-loading-step is-active" id="up-step-1" data-i18n="aiStep1">Downloading AI model…</p>
-                        <p class="ai-loading-step" id="up-step-2" data-i18n="aiStep2">Loading neural network…</p>
-                        <p class="ai-loading-step" id="up-step-3" data-i18n="aiStep3">Ready</p>
+        <div class="tool-page tool-workspace up-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroUpscalerTitle">Upscale a photo</h2>
+                <p class="tool-page__subtitle" data-i18n="heroUpscalerSub">Make a photo 2× or 4× larger with AI, on this device.</p>
+            </header>
+            <div class="tool-page__workspace" id="ai-upscaler-layout">
+                <div class="tool-page__work">
+                    <div id="up-model-progress" class="up-model-progress is-hidden" role="status" aria-live="polite">
+                        <div class="ai-loading-state">
+                            <div class="ai-loading-spinner"></div>
+                            <div class="ai-loading-steps">
+                                <p class="ai-loading-step is-active" id="up-step-1" data-i18n="aiStep1">Downloading AI model…</p>
+                                <p class="ai-loading-step" id="up-step-2" data-i18n="aiStep2">Loading neural network…</p>
+                                <p class="ai-loading-step" id="up-step-3" data-i18n="aiStep3">Ready</p>
+                            </div>
+                            <p class="ai-loading-note" id="up-model-label" data-i18n="aiLoadingFirstTime">First time only — cached after this</p>
+                        </div>
+                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-model-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
                     </div>
-                    <p class="ai-loading-note" id="up-model-label" data-i18n="aiLoadingFirstTime">First time only — cached after this</p>
-                </div>
-                <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-model-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
-            </div>
-            <p id="up-model-badge" class="up-model-badge chip chip-success is-hidden" aria-live="polite">Model ready</p>
-            <div id="up-model-error" class="up-model-error is-hidden" role="alert">
-                <p data-i18n="upModelError">Could not load AI model. Check your connection and try again.</p>
-                <button type="button" id="up-model-retry" class="btn-secondary btn-sm is-hidden" data-i18n="upModelRetry">Retry</button>
-            </div>
-            <div class="tool-layout" id="ai-upscaler-layout">
-                <div class="up-main-col compress-main-col">
+                    <p id="up-model-badge" class="up-model-badge chip chip-success is-hidden" aria-live="polite">Model ready</p>
+                    <div id="up-model-error" class="up-model-error is-hidden" role="alert">
+                        <p id="up-model-error-text" data-i18n="upModelError">Could not load AI model. Check your connection and try again.</p>
+                        <button type="button" id="up-model-retry" class="btn-secondary btn-sm is-hidden" data-i18n="upModelRetry">Retry</button>
+                    </div>
 
                     <section id="up-drop-zone" class="drop-zone" tabindex="0" data-i18n="upDropAria" data-i18n-attr="aria-label" aria-label="Drop an image to upscale">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="upDropTitle">Drop your image here</p>
-                        <p class="drop-zone-subtitle" data-i18n="upDropSub">JPEG, PNG, or WebP — upscaled locally with Real-ESRGAN</p>
+                        <p class="drop-zone-subtitle" data-i18n="upDropSub">JPEG, PNG, or WebP</p>
                         <div class="drop-zone-formats" aria-hidden="true">
                             <span class="drop-zone-format-tag">JPEG</span>
                             <span class="drop-zone-format-tag">PNG</span>
-                            <span class="drop-zone-format-tag">WEBP</span>
+                            <span class="drop-zone-format-tag">WebP</span>
                         </div>
                         <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste from clipboard (Ctrl+V / ⌘V)</p>
                         <label class="btn-primary is-clickable"><span data-i18n="upChooseImage">Choose image</span><input type="file" id="up-file-input" class="is-hidden" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                        </p>
                     </section>
                     <div id="up-upload-preview" class="up-upload-preview is-hidden">
                         <img id="up-preview-img" class="up-preview-img" alt="" width="320" height="240">
-                        <p id="up-original-meta" class="up-original-meta field-hint"></p>
+                        <p id="up-original-meta" class="up-original-meta field-hint num"></p>
+                        <p class="tool-secondary-actions">
+                            <button type="button" id="up-change-btn" class="btn-link" data-i18n="toolChangePhoto">Choose a different photo</button>
+                        </p>
                     </div>
                     <div id="up-processing" class="up-processing is-hidden" role="status" aria-live="polite">
                         <p id="up-status" class="tool-status"></p>
-                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-progress-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
-                        <p id="up-eta" class="up-eta field-hint"></p>
-                        <button type="button" id="up-cancel-btn" class="btn-secondary btn-block" data-i18n="upCancel">Cancel</button>
+                        <div class="up-processing__row">
+                            <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-progress-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
+                            <button type="button" id="up-cancel-btn" class="btn-secondary" data-i18n="upCancel">Cancel</button>
+                        </div>
+                        <p id="up-eta" class="up-eta field-hint num"></p>
                     </div>
                     <p id="up-fallback-banner" class="up-fallback-banner chip chip-warn is-hidden" role="status"></p>
                     <div id="up-results" class="up-results is-hidden">
@@ -1463,68 +1534,91 @@
                                 <div id="up-compare-label-after" class="compare-stage-label compare-stage-label--after"></div>
                             </div>
                         </div>
-                        <p id="up-result-size" class="field-hint up-result-size"></p>
-                        <button type="button" id="up-download-btn" class="btn-primary btn-block" data-i18n="upDownload">Download upscaled image</button>
-                        <label class="field-check up-compress-check">
-                            <input type="checkbox" id="up-compress-toggle">
-                            <span data-i18n="upCompressToggle">Compress before download</span>
-                        </label>
-                        <button type="button" id="up-reset-btn" class="btn-secondary btn-block" data-i18n="upReset">Upscale another image</button>
                     </div>
                 </div>
-                <aside class="up-sidebar-col compress-sidebar sidebar">
-                    <div id="up-settings" class="up-settings is-hidden">
-                        <div class="settings-card" data-settings-card data-default-open>
-                            <div class="settings-card__header" aria-expanded="true">
-                                <span data-i18n="upSettingsTitle">Upscale settings</span>
+                <aside class="tool-page__panel">
+                    <div id="up-settings" class="up-settings tool-page__panel-stack">
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="up-factor-heading" data-i18n="upFactorLabel">Upscale factor</p>
+                            <div class="seg-control" data-seg-for="up-factor" role="group" aria-labelledby="up-factor-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="2" aria-pressed="true" data-i18n="upFactor2">2×</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="4" aria-pressed="false" data-i18n="upFactor4">4×</button>
                             </div>
-                            <div class="settings-card-body">
-                                <fieldset class="up-factor-fieldset settings-field">
-                                    <legend class="settings-field-label" data-i18n="upFactorLabel">Upscale factor</legend>
-                                    <div class="up-factor-btns" role="group">
-                                        <label class="btn-segment is-active" data-up-factor-btn="2">
-                                            <input type="radio" name="up-factor" value="2" checked>
-                                            <span data-i18n="upFactor2">2× Upscale</span>
-                                        </label>
-                                        <label class="btn-segment" data-up-factor-btn="4">
-                                            <input type="radio" name="up-factor" value="4">
-                                            <span data-i18n="upFactor4">4× Upscale</span>
-                                        </label>
-                                    </div>
-                                </fieldset>
-                                <div class="settings-field">
-                                    <label class="settings-field-label" for="up-output-format" data-i18n="upOutputFormat">Output format</label>
-                                    <select id="up-output-format" class="field-select settings-select">
-                                        <option value="image/jpeg" data-i18n="upFmtJpeg">JPEG (smaller file)</option>
-                                        <option value="image/png" data-i18n="upFmtPng">PNG (lossless)</option>
-                                    </select>
+                            <select id="up-factor" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="2" selected>2×</option>
+                                <option value="4">4×</option>
+                            </select>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="up-format-heading" data-i18n="upOutputFormat">Output format</p>
+                            <div class="seg-control" data-seg-for="up-output-format" role="group" aria-labelledby="up-format-heading">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="image/jpeg" aria-pressed="true">JPEG</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            </div>
+                            <select id="up-output-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="image/jpeg" selected data-i18n="upFmtJpeg">JPEG (smaller file)</option>
+                                <option value="image/png" data-i18n="upFmtPng">PNG (lossless)</option>
+                            </select>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <label class="switch-row" for="up-compress-toggle">
+                                <span data-i18n="upCompressToggle">Compress before download</span>
+                                <input type="checkbox" id="up-compress-toggle" role="switch">
+                            </label>
+                        </div>
+                        <div id="up-more-wrap" class="tool-page__panel-block">
+                            <button type="button" id="up-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="up-more-options">
+                                <span data-i18n="compressMoreOptions">More options</span>
+                                <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                            </button>
+                            <div id="up-more-options" class="tool-more-options is-hidden">
+                                <div id="up-jpeg-quality-wrap" class="up-jpeg-quality-wrap slider-row">
+                                    <label for="up-jpeg-quality"><span data-i18n="upJpegQuality">JPEG quality</span> <span id="up-jpeg-quality-val" class="num">90%</span></label>
+                                    <input type="range" id="up-jpeg-quality" min="85" max="95" value="90" step="1">
                                 </div>
-                                <div id="up-jpeg-quality-wrap" class="up-jpeg-quality-wrap settings-field">
-                                    <label class="settings-field-label" for="up-jpeg-quality"><span data-i18n="upJpegQuality">JPEG quality</span> <span id="up-jpeg-quality-val">90%</span></label>
-                                    <input type="range" id="up-jpeg-quality" class="field-range settings-input" min="85" max="95" value="90" step="1">
-                                </div>
-                                <p class="field-hint" data-i18n-html="upPerfNoteHtml">640×480 → ~15–25 s on a laptop · 1200×900 → ~60–90 s · Mobile devices are typically 2–4× slower.</p>
-                                <p id="up-perf-warn" class="up-perf-warn field-hint is-hidden" role="status"></p>
-                                <button type="button" id="up-run-btn" class="btn-primary btn-block btn-lg up-run-btn" data-i18n="upRunBtn">Upscale image</button>
                             </div>
                         </div>
+                        <p class="field-hint" data-i18n-html="upPerfNoteHtml">640×480 → ~15–25 s on a laptop · 1200×900 → ~60–90 s · Mobile devices are typically 2–4× slower.</p>
+                        <p id="up-perf-warn" class="up-perf-warn field-hint is-hidden" role="status"></p>
+                        <button type="button" id="up-run-btn" class="btn-primary btn-block up-run-btn" disabled data-i18n="upRunBtn">Upscale photo</button>
+                    </div>
+                    <div id="up-result-actions" class="up-result-actions tool-page__panel-stack is-hidden">
+                        <p id="up-result-size" class="field-hint up-result-size num"></p>
+                        <button type="button" id="up-download-btn" class="btn-primary btn-block" data-i18n="upDownload">Download upscaled image</button>
+                        <button type="button" id="up-reset-btn" class="btn-secondary btn-block" data-i18n="upReset">Upscale another image</button>
                     </div>
                 </aside>
             </div>
-            <details class="seo-block seo-tool-panel-block">
-            <summary data-i18n="seoBlockToggle">About this tool</summary>
-            <section aria-labelledby="up-seo-h2">
-                <h2 id="up-seo-h2">AI Image Upscaler — Enlarge photos without losing quality</h2>
-                <p>NexusCompress uses a Real-ESRGAN neural network to upscale images 2× or 4× with AI-reconstructed detail — not just stretched pixels. The entire process runs in your browser. Your photos are never uploaded to any server.</p>
-                <h3>How is AI upscaling different from regular resizing?</h3>
-                <p>Standard resizing (bicubic, Lanczos) simply interpolates between existing pixels, producing a larger but often blurry result. Real-ESRGAN uses a neural network trained on millions of image pairs to hallucinate realistic detail — reconstructing textures, sharpening edges, and reducing compression artifacts in the process.</p>
-                <h3>What is the best use case for AI upscaling?</h3>
-                <p>AI upscaling works best on photos, portraits, and natural images. It is particularly effective for rescuing old low-resolution photos, upscaling AI-generated images for print, enhancing product photos from suppliers, and improving scanned document clarity before portal uploads.</p>
-                <h3>Does the upscaler work offline?</h3>
-                <p>Once the AI model has been downloaded on first use (~5 MB), it is cached in your browser. All subsequent upscaling runs entirely offline — no internet connection is needed.</p>
-                <p class="guide-related"><a href="/guides/ai-image-upscaler-browser" data-locale-href-en="/guides/ai-image-upscaler-browser" data-locale-href-ar="/guides/ai-image-upscaler-browser-ar" data-i18n="upSeoGuideLink">AI upscaler guide</a></p>
-            </section>
-            </details>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="up-about-heading">
+                    <h2 id="up-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="upHow1">Add a JPEG, PNG, or WebP photo — under 1200 px works best.</li>
+                        <li data-i18n="upHow2">Pick 2× or 4× and an output format.</li>
+                        <li data-i18n="upHow3">Upscale and download — the AI model runs on this device and is cached after first use.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__faq" aria-labelledby="up-faq-heading">
+                    <h2 id="up-faq-heading" class="tool-page__faq-title" data-i18n="pcFaqTitle">Frequently Asked Questions</h2>
+                    <details class="faq-item">
+                        <summary data-i18n="upFaq1Q">How is AI upscaling different from resizing?</summary>
+                        <div class="faq-answer"><p data-i18n="upFaq1A">Normal resizing stretches existing pixels, which often looks blurry. The Real-ESRGAN model rebuilds plausible texture and sharper edges, so photos, portraits, and old scans look cleaner when enlarged.</p></div>
+                    </details>
+                    <details class="faq-item">
+                        <summary data-i18n="upFaq2Q">Does the upscaler work offline?</summary>
+                        <div class="faq-answer"><p data-i18n="upFaq2A">After the first use the model (about 5 MB) is cached in your browser, so later upscaling runs on your device without a connection. Your photo is never uploaded.</p></div>
+                    </details>
+                    <p class="guide-related"><a href="/guides/ai-image-upscaler-browser" data-locale-href-en="/guides/ai-image-upscaler-browser" data-locale-href-ar="/guides/ai-image-upscaler-browser-ar" data-i18n="upSeoGuideLink">AI upscaler guide</a></p>
+                </section>
+                <section class="tool-page__related" aria-labelledby="up-related-heading">
+                    <h2 id="up-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/image-cropper/" data-tool="image-cropper" data-i18n="tabCropper">Image Cropper</a></li>
+                        <li><a href="/tools/format-converter/" data-tool="format-converter" data-i18n="tabFormat">Format Converter</a></li>
+                    </ul>
+                </section>
+            </div>
         </div>
     </div>
 
@@ -1676,14 +1770,13 @@
     </div>
 
     <div id="tool-panel-image-cropper" class="tool-panel is-hidden" data-tool-panel="image-cropper" role="tabpanel" aria-labelledby="tab-image-cropper" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroCropperTitle">Image Cropper</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroCropperSub">Crop, rotate, and flip images in your browser — then download or send to the compressor.</p>
-            </div>
-            <div class="tool-layout tool-layout-wide cropper-app-grid">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroCropperTitle">Crop an image</h2>
+                <p class="tool-page__subtitle" data-i18n="heroCropperSub">Crop, rotate, and flip a photo on this device.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section id="crop-drop-zone" class="drop-zone" tabindex="0" data-i18n="cropDropAria" data-i18n-attr="aria-label" aria-label="Drop an image to crop">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="cropDropTitle">Drop an image to crop</p>
@@ -1696,300 +1789,345 @@
                         </div>
                         <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste from clipboard (Ctrl+V / ⌘V)</p>
                         <label class="btn-primary is-clickable"><span data-i18n="chooseFiles">Choose file</span><input type="file" id="crop-file-input" class="is-hidden" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                        </p>
                     </section>
                     <div id="crop-workspace" class="crop-workspace is-hidden">
-                        <div class="crop-toolbar">
-                            <button type="button" id="crop-rotate-left" class="btn-ghost btn-sm" data-i18n="cropRotateLeft">Rotate left 90°</button>
-                            <button type="button" id="crop-rotate-right" class="btn-ghost btn-sm" data-i18n="cropRotateRight">Rotate right 90°</button>
-                            <button type="button" id="crop-flip-h" class="btn-ghost btn-sm" data-i18n="cropFlipH">Flip H</button>
-                            <button type="button" id="crop-flip-v" class="btn-ghost btn-sm" data-i18n="cropFlipV">Flip V</button>
-                            <button type="button" id="crop-reset" class="btn-secondary btn-sm" data-i18n="cropReset">Reset</button>
-                            <span id="crop-dimensions" class="crop-dimensions" aria-live="polite">—</span>
+                        <div class="tool-toolbar crop-toolbar" role="toolbar" data-i18n="cropToolbarAria" data-i18n-attr="aria-label" aria-label="Image tools">
+                            <button type="button" id="crop-rotate-left" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#rotate-ccw"></use></svg><span data-i18n="cropRotateLeft">Rotate left</span></button>
+                            <button type="button" id="crop-rotate-right" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#rotate-cw"></use></svg><span data-i18n="cropRotateRight">Rotate right</span></button>
+                            <button type="button" id="crop-flip-h" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#flip-horizontal"></use></svg><span data-i18n="cropFlipH">Flip horizontal</span></button>
+                            <button type="button" id="crop-flip-v" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#flip-vertical"></use></svg><span data-i18n="cropFlipV">Flip vertical</span></button>
+                            <button type="button" id="crop-reset" class="tool-toolbar__btn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#refresh-cw"></use></svg><span data-i18n="cropReset">Reset</span></button>
                         </div>
                         <div class="crop-stage-wrap">
                             <img id="crop-image" class="crop-image" alt="Image to crop">
                         </div>
+                        <p class="tool-secondary-actions crop-status-row">
+                            <span id="crop-dimensions" class="crop-dimensions num" role="status" aria-live="polite">—</span>
+                            <button type="button" id="crop-change-btn" class="btn-link" data-i18n="toolChangePhoto">Choose a different photo</button>
+                        </p>
                     </div>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
-                                <span data-i18n="cropAspectTitle">Crop ratio</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="crop-aspect-heading" data-i18n="cropAspectTitle">Crop ratio</p>
+                        <div id="crop-aspect-list" class="radio-row-list crop-aspect-list" role="radiogroup" aria-labelledby="crop-aspect-heading">
+                            <label class="radio-row is-selected"><input type="radio" name="crop-aspect-radio" value="free" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspectFree">Freeform</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="1"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect1">Square (1:1)</span><span class="radio-row__spec" data-i18n="cropSpecSquare">Also fits 51×51 mm passport photos</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="1.7777777778"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect169">16:9</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="1.3333333333"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect43">4:3</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="1.5"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect32">3:2</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="0.5625"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspect916">9:16 (portrait)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="0.7777777777777778"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspectUae35">35×45 mm (visa/ID)</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="0.7070707071"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspectA4">A4</span></span></label>
+                            <label class="radio-row"><input type="radio" name="crop-aspect-radio" value="custom"><span class="radio-row__text"><span class="radio-row__name" data-i18n="cropAspectCustom">Custom (px)</span></span></label>
+                        </div>
+                        <select id="crop-aspect" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="free" selected data-i18n="cropAspectFree">Freeform</option>
+                            <option value="1" data-i18n="cropAspect1">Square (1:1)</option>
+                            <option value="1.7777777778" data-i18n="cropAspect169">16:9</option>
+                            <option value="1.3333333333" data-i18n="cropAspect43">4:3</option>
+                            <option value="1.5" data-i18n="cropAspect32">3:2</option>
+                            <option value="0.5625" data-i18n="cropAspect916">9:16 (portrait)</option>
+                            <option value="0.7777777777777778" data-i18n="cropAspectUae35">35×45 mm (visa/ID)</option>
+                            <option value="0.7070707071" data-i18n="cropAspectA4">A4</option>
+                            <option value="custom" data-i18n="cropAspectCustom">Custom (px)</option>
+                        </select>
+                        <div id="crop-custom-size" class="crop-custom-size is-hidden">
+                            <label class="field-label" for="crop-custom-w" data-i18n="cropCustomW">Width (px)</label>
+                            <input type="number" id="crop-custom-w" class="field-input settings-input" min="1" value="800">
+                            <label class="field-label field-label-spaced-sm" for="crop-custom-h" data-i18n="cropCustomH">Height (px)</label>
+                            <input type="number" id="crop-custom-h" class="field-input settings-input" min="1" value="600">
+                        </div>
+                    </div>
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="crop-format-heading" data-i18n="cropOutputFormat">Output format</p>
+                        <div class="seg-control seg-control--3" data-seg-for="crop-output-format" role="group" aria-labelledby="crop-format-heading">
+                            <button type="button" class="seg-control__btn is-active" data-seg-value="image/jpeg" aria-pressed="true">JPEG</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="image/webp" aria-pressed="false">WebP</button>
+                        </div>
+                        <select id="crop-output-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="image/jpeg" selected>JPEG</option>
+                            <option value="image/png">PNG</option>
+                            <option value="image/webp">WebP</option>
+                        </select>
+                    </div>
+                    <div id="crop-more-wrap" class="tool-page__panel-block">
+                        <button type="button" id="crop-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="crop-more-options">
+                            <span data-i18n="compressMoreOptions">More options</span>
+                            <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
                         </button>
-                        <div class="settings-card__body">
-                            <select id="crop-aspect" class="field-select settings-select">
-                                <option value="free" data-i18n="cropAspectFree">Freeform</option>
-                                <option value="1" data-i18n="cropAspect1">1:1 (square)</option>
-                                <option value="1.7777777778" data-i18n="cropAspect169">16:9</option>
-                                <option value="1.3333333333" data-i18n="cropAspect43">4:3</option>
-                                <option value="1.5" data-i18n="cropAspect32">3:2</option>
-                                <option value="0.5625" data-i18n="cropAspect916">9:16 (portrait)</option>
-                                <option value="0.7777777777777778" data-i18n="cropAspectUae35">35×45 mm (visa/ID)</option>
-                                <option value="1" data-i18n="cropAspectPassport">51×51 mm (passport)</option>
-                                <option value="0.7070707071" data-i18n="cropAspectA4">A4</option>
-                                <option value="custom" data-i18n="cropAspectCustom">Custom (px)</option>
-                            </select>
-                            <div id="crop-custom-size" class="crop-custom-size is-hidden">
-                                <label class="field-label" for="crop-custom-w" data-i18n="cropCustomW">Width (px)</label>
-                                <input type="number" id="crop-custom-w" class="field-input settings-input" min="1" value="800">
-                                <label class="field-label field-label-spaced-sm" for="crop-custom-h" data-i18n="cropCustomH">Height (px)</label>
-                                <input type="number" id="crop-custom-h" class="field-input settings-input" min="1" value="600">
+                        <div id="crop-more-options" class="tool-more-options is-hidden">
+                            <div class="slider-row">
+                                <label for="crop-quality"><span data-i18n="cropQualityLabel">Quality</span> <span id="crop-quality-val" class="num">90%</span></label>
+                                <input type="range" id="crop-quality" min="60" max="100" value="90">
                             </div>
                         </div>
                     </div>
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                                <span data-i18n="outputSettings">Output settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="crop-output-format" data-i18n="cropOutputFormat">Output format</label>
-                            <select id="crop-output-format" class="field-select settings-select">
-                                <option value="image/jpeg">JPEG</option>
-                                <option value="image/png">PNG</option>
-                                <option value="image/webp">WebP</option>
-                            </select>
-                            <label class="field-label field-label-spaced-sm" for="crop-quality" data-i18n="cropQuality">Quality (JPEG/WebP)</label>
-                            <div class="range-row">
-                                <input type="range" id="crop-quality" class="settings-input" min="60" max="100" value="90">
-                                <span id="crop-quality-val" class="range-val">90%</span>
-                            </div>
-                            <button type="button" id="crop-download-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="cropDownload">Crop &amp; Download</button>
-                            <button type="button" id="crop-compress-btn" class="btn-secondary btn-block field-label-spaced-sm" disabled data-i18n="cropSendCompress">Crop &amp; Send to Compressor</button>
-                        </div>
-                    </div>
+                    <button type="button" id="crop-download-btn" class="btn-primary btn-block" disabled data-i18n="cropDownload">Crop and download</button>
+                    <button type="button" id="crop-compress-btn" class="btn-secondary btn-block" disabled data-i18n="cropSendCompress">Send to compressor</button>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="crop-about-heading">
+                    <h2 id="crop-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="cropHow1">Add a JPEG, PNG, WebP, or HEIC photo.</li>
+                        <li data-i18n="cropHow2">Pick a ratio, drag the box, and rotate or flip if needed.</li>
+                        <li data-i18n="cropHow3">Crop and download, or send it straight to the compressor.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="crop-related-heading">
+                    <h2 id="crop-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/passport-photo/" data-tool="passport-studio" data-i18n="tabPhotoStudio">ID photo maker</a></li>
+                        <li><a href="/tools/remove-background/" data-tool="remove-bg" data-i18n="tabRemoveBg">Remove Background</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
 
     <div id="tool-panel-collage-maker" class="tool-panel is-hidden" data-tool-panel="collage-maker" role="tabpanel" aria-labelledby="tab-collage-maker" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroCollageTitle">Photo Collage Maker</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroCollageSub">Combine multiple photos into one image — no upload, runs in your browser.</p>
-            </div>
-
-            <div class="collage-layout-section">
-                <p class="field-label collage-section-label" data-i18n="collageChooseLayout">Choose a layout</p>
-                <div class="collage-layout-grid" id="collage-layout-grid" role="listbox" aria-label="Collage layout">
-                    <button type="button" class="collage-layout-btn is-active" data-layout="2h" role="option" aria-selected="true">
-                        <span class="collage-layout-preview collage-lp-2h" aria-hidden="true"><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout2h">Side by side</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="2v" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-2v" aria-hidden="true"><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout2v">Top &amp; bottom</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="3h" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-3h" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout3h">3 columns</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="3v" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-3v" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout3v">3 rows</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="4" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-4" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayout4">2×2 grid</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="left" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-left" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayoutLeft">Big left</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="right" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-right" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayoutRight">Big right</span>
-                    </button>
-                    <button type="button" class="collage-layout-btn" data-layout="top" role="option" aria-selected="false">
-                        <span class="collage-layout-preview collage-lp-top" aria-hidden="true"><span></span><span></span><span></span></span>
-                        <span class="collage-layout-name" data-i18n="collageLayoutTop">Big top</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="tool-layout tool-layout-wide collage-app-grid">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroCollageTitle">Make a photo collage</h2>
+                <p class="tool-page__subtitle" data-i18n="heroCollageSub">Combine photos into one image, on this device.</p>
+            </header>
+            <div class="tool-page__workspace collage-app-grid">
+                <div class="tool-page__work">
                     <div class="collage-canvas-wrap">
                         <div class="collage-canvas-outer" id="collage-canvas-outer">
-                            <div class="collage-canvas-container" id="collage-canvas-container" style="position: relative; display: inline-flex; align-items: center; justify-content: center; max-width: 100%;">
+                            <div class="collage-canvas-container" id="collage-canvas-container">
                                 <canvas id="collage-canvas" width="1200" height="600"></canvas>
                                 <div class="collage-slots-overlay" id="collage-slots-overlay"></div>
                             </div>
                         </div>
-                        <p class="collage-status tool-status" id="collage-status-msg" aria-live="polite" data-i18n="collageStatusHint">Click any slot to add a photo, or drag images onto it.</p>
                     </div>
+                    <p class="tool-secondary-actions">
+                        <button type="button" id="collage-clear-btn" class="btn-link btn-link--danger" data-i18n="collageClearAll">Clear all photos</button>
+                    </p>
+                    <div id="collage-slot-controls" class="collage-slot-controls is-hidden">
+                        <p class="tool-page__panel-heading" id="collage-slot-settings-title" data-i18n="collageSlotSettingsTitle">Selected photo</p>
+                        <p class="tool-page__panel-heading collage-slot-controls__sub" id="collage-slot-fit-heading" data-i18n="collageSlotFit">Photo fit</p>
+                        <div class="seg-control" role="group" aria-labelledby="collage-slot-fit-heading" data-collage-seg="slot-fit">
+                            <button type="button" class="seg-control__btn is-active" data-seg-value="cover" aria-pressed="true" data-i18n="collageSlotFitFill">Fill</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="contain" aria-pressed="false" data-i18n="collageSlotFitFit">Fit</button>
+                        </div>
+                        <div class="slider-row">
+                            <label for="collage-slot-zoom"><span data-i18n="collageSlotZoomLabel">Zoom</span> <span class="range-val num" id="collage-slot-zoom-val">100%</span></label>
+                            <input type="range" id="collage-slot-zoom" min="50" max="300" value="100">
+                        </div>
+                        <p class="tool-secondary-actions">
+                            <button type="button" id="collage-slot-replace-btn" class="btn-link" data-i18n="collageSlotReplace">Replace photo</button>
+                            <button type="button" id="collage-slot-reset-btn" class="btn-link" data-i18n="collageSlotReset">Reset position &amp; zoom</button>
+                        </p>
+                    </div>
+                    <p class="collage-status tool-status" id="collage-status-msg" aria-live="polite" data-i18n="collageStatusHint">Click any slot to add a photo, or drag images onto it.</p>
+                    <p class="drop-zone-privacy">
+                        <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                        <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                    </p>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
-                                <span data-i18n="collageCanvasSize">Canvas size</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="collage-canvas-preset" data-i18n="collageCanvasPreset">Preset</label>
-                            <select id="collage-canvas-preset" class="field-select settings-select">
-                                <option value="1200x600" data-i18n="collagePresetLandscape">Landscape 1200×600</option>
-                                <option value="1080x1080" data-i18n="collagePresetSquare">Square 1080×1080 (Instagram)</option>
-                                <option value="1200x628" data-i18n="collagePresetFacebook">Facebook / OG 1200×628</option>
-                                <option value="1080x1920" data-i18n="collagePresetStory">Story 1080×1920</option>
-                                <option value="1920x1080" data-i18n="collagePresetWidescreen">Widescreen 1920×1080</option>
-                                <option value="custom" data-i18n="collagePresetCustom">Custom…</option>
-                            </select>
-                            <div id="collage-custom-size-row" class="collage-custom-size is-hidden">
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="collage-layout-heading" data-i18n="collageLayoutHeading">Layout</p>
+                        <div class="visual-choice-grid collage-layout-grid" id="collage-layout-grid" role="radiogroup" aria-labelledby="collage-layout-heading">
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="true" data-layout="2h" aria-label="2 side by side" data-i18n="collageLayout2h" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-2h"><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout2h">2 side by side</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="2v" aria-label="2 stacked" data-i18n="collageLayout2v" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-2v"><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout2v">2 stacked</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="3h" aria-label="3 columns" data-i18n="collageLayout3h" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-3h"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout3h">3 columns</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="3v" aria-label="3 rows" data-i18n="collageLayout3v" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-3v"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout3v">3 rows</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="4" aria-label="2×2 grid" data-i18n="collageLayout4" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-4"><span></span><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayout4">2×2 grid</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="left" aria-label="Big left" data-i18n="collageLayoutLeft" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-left"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayoutLeft">Big left</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="right" aria-label="Big right" data-i18n="collageLayoutRight" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-right"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayoutRight">Big right</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-layout="top" aria-label="Big top" data-i18n="collageLayoutTop" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__thumb" aria-hidden="true"><span class="collage-layout-preview collage-lp-top"><span></span><span></span><span></span></span></span>
+                                <span class="visual-choice-grid__label" data-i18n="collageLayoutTop">Big top</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="collage-size-heading" data-i18n="collageCanvasSize">Canvas size</p>
+                        <div class="radio-row-list" id="collage-canvas-preset" role="radiogroup" aria-labelledby="collage-size-heading">
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1200x600" checked>
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameLandscape">Landscape</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1200 × 600 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1080x1080">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameSquare">Square (Instagram)</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1080 × 1080 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1200x628">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameFacebook">Facebook / OG</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1200 × 628 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1080x1920">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameStory">Story</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1080 × 1920 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="1920x1080">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameWidescreen">Widescreen</span>
+                                    <span class="radio-row__spec"><bdi dir="ltr">1920 × 1080 px</bdi></span>
+                                </span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="collage-canvas-preset" value="custom">
+                                <span class="radio-row__text">
+                                    <span class="radio-row__name" data-i18n="collagePresetNameCustom">Custom size</span>
+                                </span>
+                            </label>
+                        </div>
+                        <div id="collage-custom-size-row" class="collage-custom-size collage-two-col is-hidden">
+                            <div>
                                 <label class="field-label" for="collage-custom-w" data-i18n="cropCustomW">Width (px)</label>
-                                <input type="number" id="collage-custom-w" class="field-input settings-input" min="200" max="4000" value="1200">
-                                <label class="field-label field-label-spaced-sm" for="collage-custom-h" data-i18n="cropCustomH">Height (px)</label>
-                                <input type="number" id="collage-custom-h" class="field-input settings-input" min="200" max="4000" value="600">
-                                <button type="button" id="collage-custom-apply" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageApplySize">Apply</button>
+                                <input type="number" id="collage-custom-w" class="field-input settings-input" min="200" max="4000" value="1200" inputmode="numeric">
+                            </div>
+                            <div>
+                                <label class="field-label" for="collage-custom-h" data-i18n="cropCustomH">Height (px)</label>
+                                <input type="number" id="collage-custom-h" class="field-input settings-input" min="200" max="4000" value="600" inputmode="numeric">
                             </div>
                         </div>
                     </div>
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#palette"></use></svg>
-                                <span data-i18n="collageSpacingStyle">Spacing &amp; style</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="collage-gap-slider">
-                                <span data-i18n="collageGapLabel">Gap between photos</span>
-                                <span class="range-val" id="collage-gap-val">8px</span>
-                            </label>
-                            <input type="range" id="collage-gap-slider" class="settings-input" min="0" max="40" value="8">
-                            <label class="field-label field-label-spaced-sm" for="collage-radius-slider">
-                                <span data-i18n="collageRadiusLabel">Corner radius</span>
-                                <span class="range-val" id="collage-radius-val">0px</span>
-                            </label>
-                            <input type="range" id="collage-radius-slider" class="settings-input" min="0" max="60" value="0">
-                            <p class="field-label field-label-spaced-sm" data-i18n="collageBgColor">Background colour</p>
-                            <div class="collage-swatches" id="collage-swatches">
-                                <button type="button" class="collage-swatch is-active" style="background:#ffffff" data-color="#ffffff" aria-label="White"></button>
-                                <button type="button" class="collage-swatch" style="background:#000000" data-color="#000000" aria-label="Black"></button>
-                                <button type="button" class="collage-swatch" style="background:#1e221f" data-color="#1e221f" aria-label="Dark"></button>
-                                <button type="button" class="collage-swatch" style="background:#f5f5f0" data-color="#f5f5f0" aria-label="Off-white"></button>
-                                <button type="button" class="collage-swatch" style="background:var(--accent)" data-color="#9aa8e8" aria-label="Accent"></button>
-                                <button type="button" class="collage-swatch" style="background:#f5a623" data-color="#f5a623" aria-label="Gold"></button>
-                                <label class="collage-swatch collage-swatch-custom" title="Custom colour">
-                                    <input type="color" value="#ffffff" id="collage-custom-color" aria-label="Custom colour">
-                                </label>
-                            </div>
-                            <label class="field-label field-label-spaced-sm" for="collage-fit-select" data-i18n="collagePhotoFit">Photo fit</label>
-                            <select id="collage-fit-select" class="field-select settings-select">
-                                <option value="auto" selected data-i18n="collageFitAuto">Auto (smart fit)</option>
-                                <option value="cover" data-i18n="collageFitCover">Cover (fill &amp; crop)</option>
-                                <option value="contain" data-i18n="collageFitContain">Contain (fit inside)</option>
-                            </select>
+
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="collage-bg-heading" data-i18n="collageBgColor">Background colour</p>
+                        <div class="visual-choice-grid visual-choice-grid--swatches" id="collage-swatches" role="radiogroup" aria-labelledby="collage-bg-heading">
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="true" data-color="#ffffff" aria-label="White" data-i18n="collageBgWhite" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#000000" aria-label="Black" data-i18n="collageBgBlack" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#1e221f" aria-label="Charcoal" data-i18n="collageBgCharcoal" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#f5f5f0" aria-label="Off-white" data-i18n="collageBgOffWhite" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#9aa8e8" aria-label="Periwinkle" data-i18n="collageBgPeriwinkle" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="#f5a623" aria-label="Gold" data-i18n="collageBgGold" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-color="custom" aria-label="Custom" data-i18n="collageBgCustom" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__swatch visual-choice-grid__swatch--custom" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div id="collage-custom-color-row" class="collage-custom-color-row is-hidden">
+                            <label class="field-label" for="collage-custom-color" data-i18n="collageBgCustomLabel">Custom colour</label>
+                            <input type="color" value="#ffffff" id="collage-custom-color" class="color-input">
                         </div>
                     </div>
 
-                    <div class="settings-card is-hidden" id="collage-slot-settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#image"></use></svg>
-                                <span id="collage-slot-settings-title" data-i18n="collageSlotSettingsTitle">Selected Photo Settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="collage-slot-fit-select" data-i18n="collageSlotFit">Photo fit</label>
-                            <select id="collage-slot-fit-select" class="field-select settings-select">
-                                <option value="auto">Auto (smart fit)</option>
-                                <option value="cover">Cover (fill &amp; crop)</option>
-                                <option value="contain">Contain (fit inside)</option>
-                            </select>
-
-                            <div class="field-label-spaced-sm">
-                                <label class="field-label" for="collage-slot-zoom">
-                                    <span data-i18n="collageSlotZoomLabel">Zoom</span>
-                                    <span class="range-val" id="collage-slot-zoom-val">100%</span>
-                                </label>
-                            </div>
-                            <input type="range" id="collage-slot-zoom" class="settings-input" min="50" max="300" value="100">
-
-                            <button type="button" id="collage-slot-reset-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageSlotReset">Reset position &amp; zoom</button>
-                            <button type="button" id="collage-slot-replace-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageSlotReplace">Replace photo</button>
+                    <div class="tool-page__panel-block">
+                        <div class="slider-row">
+                            <label for="collage-gap-slider"><span data-i18n="collageGapLabel">Gap between photos</span> <span class="range-val num" id="collage-gap-val">8px</span></label>
+                            <input type="range" id="collage-gap-slider" min="0" max="40" value="8">
+                        </div>
+                        <div class="slider-row">
+                            <label for="collage-radius-slider"><span data-i18n="collageRadiusLabel">Corner radius</span> <span class="range-val num" id="collage-radius-val">0px</span></label>
+                            <input type="range" id="collage-radius-slider" min="0" max="60" value="0">
                         </div>
                     </div>
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
-                                <span data-i18n="collageExportTitle">Export</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-label" data-i18n="collageFormat">Format</p>
-                            <div class="collage-fmt-toggle" role="group" aria-label="Output format">
-                                <button type="button" class="collage-fmt-btn is-active" data-fmt="jpeg">JPEG</button>
-                                <button type="button" class="collage-fmt-btn" data-fmt="png">PNG</button>
-                                <button type="button" class="collage-fmt-btn" data-fmt="webp">WebP</button>
-                            </div>
-                            <label class="field-label field-label-spaced-sm" for="collage-quality" id="collage-quality-row">
-                                <span data-i18n="cropQuality">Quality (JPEG/WebP)</span>
-                                <span class="range-val" id="collage-quality-val">90%</span>
-                            </label>
-                            <input type="range" id="collage-quality" class="settings-input" min="50" max="100" value="90">
-                            <button type="button" id="collage-export-btn" class="btn-primary btn-block field-label-spaced-sm" data-i18n="collageDownload">Download collage</button>
-                            <button type="button" id="collage-compress-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageSendToCompress">Compress collage</button>
-                            <button type="button" id="collage-clear-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageClearAll">Clear all photos</button>
+
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="collage-format-heading" data-i18n="collageFormat">Format</p>
+                        <div class="seg-control seg-control--3" role="group" aria-labelledby="collage-format-heading" data-collage-seg="fmt">
+                            <button type="button" class="seg-control__btn is-active" data-seg-value="jpeg" aria-pressed="true">JPEG</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="png" aria-pressed="false">PNG</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="webp" aria-pressed="false">WebP</button>
                         </div>
+                        <button type="button" id="collage-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="collage-more-options">
+                            <span class="tool-more-toggle__label" data-i18n="compressMoreOptions">More options</span>
+                            <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                        </button>
+                        <div id="collage-more-options" class="tool-more-options is-hidden">
+                            <div class="slider-row" id="collage-quality-row">
+                                <label for="collage-quality"><span data-i18n="cropQuality">Quality (JPEG/WebP)</span> <span class="range-val num" id="collage-quality-val">90%</span></label>
+                                <input type="range" id="collage-quality" min="50" max="100" value="90">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tool-page__panel-block">
+                        <button type="button" id="collage-export-btn" class="btn-primary btn-block" data-i18n="collageDownload">Download collage</button>
+                        <button type="button" id="collage-compress-btn" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="collageSendToCompress">Compress collage</button>
                     </div>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="collage-about-heading">
+                    <h2 id="collage-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="collageHow1">Pick a layout and a canvas size.</li>
+                        <li data-i18n="collageHow2">Click a slot or drop photos onto it, then drag to reposition.</li>
+                        <li data-i18n="collageHow3">Download the collage or send it to the compressor.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="collage-related-heading">
+                    <h2 id="collage-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/image-cropper/" data-tool="image-cropper" data-i18n="tabCropper">Image Cropper</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/remove-background/" data-tool="remove-bg" data-i18n="tabRemoveBg">Remove Background</a></li>
+                    </ul>
+                </section>
             </div>
             <input type="file" id="collage-file-picker" class="is-hidden" accept="image/*">
         </div>
     </div>
 
     <div id="tool-panel-remove-bg" class="tool-panel is-hidden" data-tool-panel="remove-bg" role="tabpanel" aria-labelledby="tab-remove-bg" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace rbg-workspace max-width-wrap">
-            <div class="rbg-privacy-banner chip chip-success" role="status">
-                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="rbgPrivacyBanner">Your image never leaves this device — AI runs locally in your browser</span>
-            </div>
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroRemoveBgTitle">Remove Background</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroRemoveBgSub">Erase photo backgrounds with local AI — download transparent PNGs, no upload required.</p>
-            </div>
-
-            <p id="rbg-wasm-warn" class="rbg-wasm-warn chip chip-warn is-hidden" role="alert" data-i18n="rbgWasmWarn">Your browser does not support WebAssembly — background removal requires a modern browser.</p>
-
-            <div id="rbg-model-progress" class="rbg-model-progress is-hidden" role="status" aria-live="polite">
-                <div class="ai-loading-state">
-                    <div class="ai-loading-spinner"></div>
-                    <div class="ai-loading-steps">
-                        <p class="ai-loading-step is-active" id="rbg-step-1" data-i18n="rbgStep1">Loading AI model…</p>
-                        <p class="ai-loading-step" id="rbg-step-2" data-i18n="rbgStep2">Preparing neural network…</p>
-                        <p class="ai-loading-step" id="rbg-step-3" data-i18n="rbgStep3">Ready</p>
-                    </div>
-                    <p class="ai-loading-note" data-i18n="rbgModelFirstTime">First visit downloads ~40 MB — cached in your browser after that</p>
-                </div>
-                <div class="progress-track progress-bar-track" aria-hidden="true"><div id="rbg-model-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
-            </div>
-            <p id="rbg-model-badge" class="rbg-model-badge chip chip-success is-hidden" aria-live="polite"></p>
-            <p id="rbg-model-cached-note" class="rbg-model-cached-note field-hint is-hidden" data-i18n="rbgModelCached">Model cached, ready instantly</p>
-            <div id="rbg-model-error" class="rbg-model-error is-hidden" role="alert">
-                <p data-i18n="rbgModelError">Could not load AI model. Check your connection and try again.</p>
-                <button type="button" id="rbg-model-retry" class="btn-secondary btn-sm" data-i18n="rbgModelRetry">Retry</button>
-            </div>
-
-            <div class="tool-layout tool-layout-wide" id="remove-bg-layout">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace rbg-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroRemoveBgTitle">Remove the background</h2>
+                <p class="tool-page__subtitle" data-i18n="heroRemoveBgSub">Cut out the subject with local AI. Download a transparent PNG.</p>
+            </header>
+            <div class="tool-page__workspace" id="remove-bg-layout">
+                <div class="tool-page__work">
+                    <p id="rbg-wasm-warn" class="rbg-wasm-warn chip chip-warn is-hidden" role="alert" data-i18n="rbgWasmWarn">Your browser does not support WebAssembly — background removal requires a modern browser.</p>
                     <section id="rbg-drop-zone" class="drop-zone" tabindex="0" data-i18n="rbgDropAria" data-i18n-attr="aria-label" aria-label="Drop an image to remove background">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="rbgDropTitle">Drop an image to remove the background</p>
@@ -2002,10 +2140,36 @@
                         </div>
                         <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste from clipboard (Ctrl+V / ⌘V)</p>
                         <label class="btn-primary is-clickable"><span data-i18n="chooseFiles">Choose file</span><input type="file" id="rbg-file-input" class="is-hidden" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,image/heic,image/heif,.heic,.heif"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                        </p>
                     </section>
+                    <div id="rbg-model-consent" class="rbg-model-consent is-hidden" role="group" aria-labelledby="rbg-model-consent-text">
+                        <p id="rbg-model-consent-text" class="field-hint" data-i18n="rbgModelConsent">Removing backgrounds needs a one-time download of about 42 MB. After that it works on this device without the internet.</p>
+                        <button type="button" id="rbg-consent-download-btn" class="btn-primary btn-block" data-i18n="rbgConsentDownloadBtn">Download and remove background</button>
+                        <p class="tool-secondary-actions">
+                            <button type="button" id="rbg-consent-cancel-btn" class="btn-link" data-i18n="rbgConsentNotNow">Not now</button>
+                        </p>
+                    </div>
+                    <div id="rbg-model-progress" class="rbg-model-progress is-hidden" role="status" aria-live="polite">
+                        <div class="ai-loading-state">
+                            <div class="ai-loading-spinner"></div>
+                            <div class="ai-loading-steps">
+                                <p class="ai-loading-step is-active" id="rbg-step-1" data-i18n="rbgStep1">Loading AI model…</p>
+                                <p class="ai-loading-step" id="rbg-step-2" data-i18n="rbgStep2">Preparing neural network…</p>
+                                <p class="ai-loading-step" id="rbg-step-3" data-i18n="rbgStep3">Ready</p>
+                            </div>
+                        </div>
+                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="rbg-model-bar" class="progress-fill progress-bar-fill"></div></div>
+                    </div>
+                    <div id="rbg-model-error" class="rbg-model-error is-hidden" role="alert">
+                        <p data-i18n="rbgModelError">Could not load AI model. Check your connection and try again.</p>
+                        <button type="button" id="rbg-model-retry" class="btn-secondary btn-sm" data-i18n="rbgModelRetry">Retry</button>
+                    </div>
                     <div id="rbg-processing" class="rbg-processing is-hidden" role="status" aria-live="polite">
                         <p id="rbg-status" class="tool-status"></p>
-                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="rbg-progress-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
+                        <div class="progress-track progress-bar-track" aria-hidden="true"><div id="rbg-progress-bar" class="progress-fill progress-bar-fill"></div></div>
                     </div>
                     <div id="rbg-results" class="rbg-results is-hidden">
                         <div
@@ -2030,64 +2194,76 @@
                                 <div class="compare-stage-label compare-stage-label--after" data-i18n="rbgCompareResult">Background removed</div>
                             </div>
                         </div>
-                        <button type="button" id="rbg-download-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="rbgDownload">Download PNG</button>
-                        <button type="button" id="rbg-reset-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="rbgReset">Start over</button>
                     </div>
                 </div>
-                <aside id="rbg-sidebar" class="compress-sidebar sidebar is-hidden">
-                    <div class="settings-card" data-settings-card data-default-open>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
-                                <span data-i18n="rbgExportTitle">Export settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-label" data-i18n="rbgOutputFormat">Output format</p>
-                            <p class="field-hint" data-i18n="rbgPngNote">PNG only — transparency requires PNG. Your download will be [filename]-nobg.png.</p>
-                        </div>
-                    </div>
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#palette"></use></svg>
-                                <span data-i18n="rbgBgReplaceTitle">Background replace</span>
-                            </span>
-                            <span class="settings-chevron" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body is-collapsed">
-                            <p class="field-hint" data-i18n="rbgBgReplaceHint">Optional — replace the removed background with a colour or photo before download.</p>
-                            <div class="rbg-bg-swatches">
-                                <button type="button" class="rbg-bg-swatch is-active bg-checker" data-bg-mode="transparent" aria-label="Transparent" title="Transparent"></button>
-                                <button type="button" class="rbg-bg-swatch" style="background:#ffffff" data-bg-mode="color" data-bg-color="#ffffff" aria-label="White"></button>
-                                <button type="button" class="rbg-bg-swatch" style="background:#000000" data-bg-mode="color" data-bg-color="#000000" aria-label="Black"></button>
-                                <label class="rbg-bg-swatch rbg-bg-swatch-custom" title="Custom colour">
-                                    <input type="color" value="#ffffff" id="rbg-bg-custom-color" aria-label="Custom colour">
-                                </label>
-                                <button type="button" class="rbg-bg-swatch rbg-bg-swatch-image" data-bg-mode="image" aria-label="Upload background image" title="Upload image"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#camera"></use></svg></button>
-                            </div>
-                            <input type="file" id="rbg-bg-image-input" class="is-hidden" accept="image/*">
-                        </div>
-                    </div>
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#sparkles"></use></svg>
-                                <span data-i18n="rbgEdgeTitle">Edge refinement</span>
-                            </span>
-                            <span class="settings-chevron" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body is-collapsed">
-                            <label class="field-label" for="rbg-feather">
-                                <span data-i18n="rbgFeatherLabel">Feather edges</span>
-                                <span class="range-val" id="rbg-feather-val">2px</span>
+                <aside class="tool-page__panel" id="rbg-sidebar">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="rbg-bg-heading" data-i18n="rbgBackgroundHeading">Background</p>
+                        <div class="radio-row-list" id="rbg-bg-options" role="radiogroup" aria-labelledby="rbg-bg-heading">
+                            <label class="radio-row">
+                                <input type="radio" name="rbg-bg-mode" value="transparent" checked>
+                                <span class="radio-row__text"><span class="radio-row__name" data-i18n="rbgBgTransparent">Transparent</span></span>
                             </label>
-                            <input type="range" id="rbg-feather" class="settings-input" min="0" max="10" value="2">
-                            <p class="field-hint" data-i18n="rbgFeatherHint">Softens the cutout edge with a light blur on the alpha mask.</p>
+                            <label class="radio-row">
+                                <input type="radio" name="rbg-bg-mode" value="white">
+                                <span class="radio-row__text"><span class="radio-row__name" data-i18n="rbgBgWhite">White</span></span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="rbg-bg-mode" value="color">
+                                <span class="radio-row__text"><span class="radio-row__name" data-i18n="rbgBgColour">Colour</span></span>
+                            </label>
+                            <label class="radio-row">
+                                <input type="radio" name="rbg-bg-mode" value="image">
+                                <span class="radio-row__text"><span class="radio-row__name" data-i18n="rbgBgImage">Image</span></span>
+                            </label>
                         </div>
+                        <div id="rbg-bg-color-row" class="rbg-bg-extra is-hidden">
+                            <label class="field-label" for="rbg-bg-custom-color" data-i18n="rbgBgColourLabel">Background colour</label>
+                            <input type="color" value="#ffffff" id="rbg-bg-custom-color" class="color-input">
+                        </div>
+                        <div id="rbg-bg-image-row" class="rbg-bg-extra is-hidden">
+                            <button type="button" id="rbg-bg-image-btn" class="btn-secondary btn-block" data-i18n="rbgBgChooseImage">Choose background image</button>
+                            <p id="rbg-bg-image-name" class="field-hint is-hidden"></p>
+                        </div>
+                        <input type="file" id="rbg-bg-image-input" class="is-hidden" accept="image/*">
+                    </div>
+
+                    <div class="tool-page__panel-block">
+                        <button type="button" id="rbg-more-toggle" class="tool-more-toggle" aria-expanded="false" aria-controls="rbg-more-options">
+                            <span class="tool-more-toggle__label" data-i18n="compressMoreOptions">More options</span>
+                            <svg class="icon tool-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                        </button>
+                        <div id="rbg-more-options" class="tool-more-options is-hidden">
+                            <div class="slider-row">
+                                <label for="rbg-feather"><span data-i18n="rbgFeatherLabel">Feather edges</span> <span class="range-val num" id="rbg-feather-val">2px</span></label>
+                                <input type="range" id="rbg-feather" min="0" max="10" value="2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tool-page__panel-block">
+                        <button type="button" id="rbg-download-btn" class="btn-primary btn-block" disabled data-i18n="rbgDownload">Download PNG</button>
+                        <button type="button" id="rbg-reset-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="rbgReset">Start over</button>
                     </div>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="rbg-about-heading">
+                    <h2 id="rbg-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="rbgHow1">Drop a photo — JPEG, PNG, WebP, or HEIC.</li>
+                        <li data-i18n="rbgHow2">The AI cuts out the subject on this device. First use downloads about 42 MB once.</li>
+                        <li data-i18n="rbgHow3">Pick a background, then download the PNG.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="rbg-related-heading">
+                    <h2 id="rbg-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/passport-photo/" data-tool="passport-studio" data-i18n="tabPhotoStudio">ID photo maker</a></li>
+                        <li><a href="/tools/collage-maker/" data-tool="collage-maker" data-i18n="tabCollage">Collage Maker</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>

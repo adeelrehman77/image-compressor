@@ -15,6 +15,7 @@
         gap: 8,
         radius: 0,
         bg: '#ffffff',
+        fit: 'cover',
         fmt: 'jpeg',
         images: {},
     };
@@ -23,6 +24,7 @@
     let canvas = null;
     let ctx = null;
     let resizeObserver = null;
+    let customSizeTimer = null;
 
     function getSlots(layout, W, H, gap) {
         const g = gap;
@@ -161,6 +163,29 @@
         el.classList.toggle('is-err', type === 'err');
     }
 
+    function setSegValue(name, value) {
+        document.querySelectorAll(`[data-collage-seg="${name}"] [data-seg-value]`).forEach((btn) => {
+            const on = btn.getAttribute('data-seg-value') === String(value);
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
+    function bindSeg(name, onChange) {
+        const group = document.querySelector(`[data-collage-seg="${name}"]`);
+        group?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-seg-value]');
+            if (!btn) return;
+            const value = btn.getAttribute('data-seg-value');
+            setSegValue(name, value);
+            onChange(value);
+        });
+    }
+
+    function hideSlotControls() {
+        document.getElementById('collage-slot-controls')?.classList.add('is-hidden');
+    }
+
     function selectSlot(i) {
         activeSlotIndex = i;
         const slots = document.querySelectorAll('.collage-slot');
@@ -168,22 +193,11 @@
             s.classList.toggle('is-selected', s.dataset.index === String(i));
         });
 
-        const card = document.getElementById('collage-slot-settings-card');
-        if (card) {
-            card.classList.remove('is-hidden');
-            const header = card.querySelector('[data-settings-toggle]');
-            const body = card.querySelector('.settings-card__body');
-            const chevron = card.querySelector('.settings-chevron');
-            if (header && body) {
-                header.setAttribute('aria-expanded', 'true');
-                body.classList.remove('is-collapsed');
-                chevron?.classList.add('is-open');
-            }
-        }
+        document.getElementById('collage-slot-controls')?.classList.remove('is-hidden');
 
         const title = document.getElementById('collage-slot-settings-title');
         if (title) {
-            title.textContent = tf('collageSlotSettingsTitleN', { n: i + 1 }, `Photo ${i + 1} Settings`);
+            title.textContent = tf('collageSlotSettingsTitleN', { n: i + 1 }, `Photo ${i + 1}`);
         }
 
         updateSlotSettingsUI();
@@ -191,19 +205,15 @@
 
     function updateSlotSettingsUI() {
         if (activeSlotIndex === null || !state.images[activeSlotIndex]) {
-            const card = document.getElementById('collage-slot-settings-card');
-            card?.classList.add('is-hidden');
+            hideSlotControls();
             return;
         }
 
         const imgData = state.images[activeSlotIndex];
-        const fitSelect = document.getElementById('collage-slot-fit-select');
         const zoomSlider = document.getElementById('collage-slot-zoom');
         const zoomVal = document.getElementById('collage-slot-zoom-val');
 
-        if (fitSelect) {
-            fitSelect.value = imgData.fit || 'auto';
-        }
+        setSegValue('slot-fit', imgData.fit === 'contain' ? 'contain' : 'cover');
         if (zoomSlider) {
             zoomSlider.value = Math.round((imgData.zoom || 1.0) * 100);
         }
@@ -358,7 +368,7 @@
                     zoom: 1.0,
                     offsetX: 0,
                     offsetY: 0,
-                    fit: 'auto'
+                    fit: 'cover'
                 };
                 buildSlotOverlay();
                 redrawCanvas();
@@ -374,8 +384,7 @@
         delete state.images[i];
         if (activeSlotIndex === i) {
             activeSlotIndex = null;
-            const card = document.getElementById('collage-slot-settings-card');
-            card?.classList.add('is-hidden');
+            hideSlotControls();
         }
         buildSlotOverlay();
         redrawCanvas();
@@ -401,7 +410,6 @@
         ctx.fillRect(0, 0, W, H);
 
         const slots = getSlots(state.layout, W, H, state.gap);
-        const fit = document.getElementById('collage-fit-select')?.value || 'auto';
 
         slots.forEach((s, i) => {
             ctx.save();
@@ -415,9 +423,7 @@
                 const zoom = imgData.zoom || 1.0;
                 const offsetX = imgData.offsetX || 0;
                 const offsetY = imgData.offsetY || 0;
-                const slotFit = imgData.fit || 'auto';
-                
-                const activeFit = fit === 'auto' ? slotFit : fit;
+                const activeFit = imgData.fit === 'contain' ? 'contain' : 'cover';
                 drawFit(ctx, img, s.x, s.y, s.w, s.h, activeFit, zoom, offsetX, offsetY);
             } else {
                 ctx.fillStyle = 'rgba(0,0,0,0.06)';
@@ -433,21 +439,60 @@
             if (!window.confirm(msg)) return;
         }
         state.layout = name;
-        document.querySelectorAll('.collage-layout-btn').forEach((b) => b.classList.remove('is-active'));
-        btn?.classList.add('is-active');
+        selectRadioItem(document.getElementById('collage-layout-grid'), btn);
         state.images = {};
         activeSlotIndex = null;
-        const card = document.getElementById('collage-slot-settings-card');
-        card?.classList.add('is-hidden');
+        hideSlotControls();
         buildSlotOverlay();
         redrawCanvas();
         setStatus(tf('collageStatusHint', null, 'Click any slot to add a photo, or drag images onto it.'), '');
+    }
+
+    /** Single-select grid of role="radio" buttons (layouts, colours): aria-checked + roving tabindex. */
+    function selectRadioItem(grid, item) {
+        if (!grid || !item) return;
+        grid.querySelectorAll('[role="radio"]').forEach((el) => {
+            const on = el === item;
+            el.setAttribute('aria-checked', on ? 'true' : 'false');
+            el.tabIndex = on ? 0 : -1;
+        });
+    }
+
+    function bindRadioGrid(grid, onPick) {
+        if (!grid) return;
+        const items = () => [...grid.querySelectorAll('[role="radio"]')];
+        const checked = items().find((el) => el.getAttribute('aria-checked') === 'true') || items()[0];
+        selectRadioItem(grid, checked);
+
+        grid.addEventListener('click', (e) => {
+            const item = e.target.closest('[role="radio"]');
+            if (item && grid.contains(item)) onPick(item);
+        });
+        grid.addEventListener('keydown', (e) => {
+            const list = items();
+            const cur = list.indexOf(document.activeElement);
+            if (cur < 0) return;
+            const rtl = document.documentElement.dir === 'rtl';
+            let next = cur;
+            if (e.key === 'ArrowRight') next = cur + (rtl ? -1 : 1);
+            else if (e.key === 'ArrowLeft') next = cur + (rtl ? 1 : -1);
+            else if (e.key === 'ArrowDown') next = cur + 1;
+            else if (e.key === 'ArrowUp') next = cur - 1;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = list.length - 1;
+            else return;
+            e.preventDefault();
+            next = (next + list.length) % list.length;
+            list[next].focus();
+            list[next].click();
+        });
     }
 
     function applyCanvasPreset(val) {
         const customRow = document.getElementById('collage-custom-size-row');
         if (val === 'custom') {
             customRow?.classList.remove('is-hidden');
+            applyCustomSize();
             return;
         }
         customRow?.classList.add('is-hidden');
@@ -458,26 +503,48 @@
         redrawCanvas();
     }
 
-    function applyCustomSize() {
-        const w = parseInt(document.getElementById('collage-custom-w')?.value, 10) || 1200;
-        const h = parseInt(document.getElementById('collage-custom-h')?.value, 10) || 600;
-        state.canvasW = Math.max(200, Math.min(4000, w));
-        state.canvasH = Math.max(200, Math.min(4000, h));
+    function clampSize(n, fallback) {
+        const v = parseInt(n, 10);
+        if (!Number.isFinite(v)) return fallback;
+        return Math.max(200, Math.min(4000, v));
+    }
+
+    /** @param {boolean} [commit] — write the clamped values back into the inputs (on change/blur). */
+    function applyCustomSize(commit) {
+        const wEl = document.getElementById('collage-custom-w');
+        const hEl = document.getElementById('collage-custom-h');
+        const rawW = parseInt(wEl?.value, 10);
+        const rawH = parseInt(hEl?.value, 10);
+        const inRange = (v) => Number.isFinite(v) && v >= 200 && v <= 4000;
+        // While typing, ignore half-typed values (e.g. "8" on the way to "800").
+        if (!commit && !(inRange(rawW) && inRange(rawH))) return;
+        state.canvasW = clampSize(rawW, 1200);
+        state.canvasH = clampSize(rawH, 600);
+        if (commit) {
+            if (wEl) wEl.value = String(state.canvasW);
+            if (hEl) hEl.value = String(state.canvasH);
+        }
         buildSlotOverlay();
         redrawCanvas();
     }
 
-    function setBg(color, el) {
-        state.bg = color;
-        document.querySelectorAll('.collage-swatch').forEach((s) => s.classList.remove('is-active'));
-        el?.classList.add('is-active');
+    function setBg(item) {
+        const color = item.dataset.color;
+        const customRow = document.getElementById('collage-custom-color-row');
+        const customInput = document.getElementById('collage-custom-color');
+        selectRadioItem(document.getElementById('collage-swatches'), item);
+        if (color === 'custom') {
+            customRow?.classList.remove('is-hidden');
+            state.bg = customInput?.value || '#ffffff';
+        } else {
+            customRow?.classList.add('is-hidden');
+            state.bg = color;
+        }
         redrawCanvas();
     }
 
-    function setFmt(fmt, btn) {
+    function setFmt(fmt) {
         state.fmt = fmt;
-        document.querySelectorAll('.collage-fmt-btn').forEach((b) => b.classList.remove('is-active'));
-        btn?.classList.add('is-active');
         document.getElementById('collage-quality-row')?.classList.toggle('is-hidden', fmt === 'png');
     }
 
@@ -506,8 +573,7 @@
     function clearAll() {
         state.images = {};
         activeSlotIndex = null;
-        const card = document.getElementById('collage-slot-settings-card');
-        card?.classList.add('is-hidden');
+        hideSlotControls();
         buildSlotOverlay();
         redrawCanvas();
         setStatus(tf('collageCleared', null, 'All photos cleared.'), '');
@@ -518,20 +584,34 @@
         if (!canvas) return;
         ctx = canvas.getContext('2d');
 
-        document.querySelectorAll('.collage-layout-btn').forEach((btn) => {
-            btn.addEventListener('click', () => setLayout(btn.dataset.layout, btn));
+        bindRadioGrid(document.getElementById('collage-layout-grid'), (btn) => {
+            if (btn.dataset.layout === state.layout) return;
+            setLayout(btn.dataset.layout, btn);
         });
 
-        document.getElementById('collage-canvas-preset')?.addEventListener('change', (e) => {
-            applyCanvasPreset(e.target.value);
+        document.querySelectorAll('input[name="collage-canvas-preset"]').forEach((radio) => {
+            radio.addEventListener('change', () => {
+                if (radio.checked) applyCanvasPreset(radio.value);
+            });
         });
 
-        document.getElementById('collage-custom-apply')?.addEventListener('click', applyCustomSize);
+        ['collage-custom-w', 'collage-custom-h'].forEach((id) => {
+            const el = document.getElementById(id);
+            el?.addEventListener('input', () => {
+                clearTimeout(customSizeTimer);
+                customSizeTimer = setTimeout(() => applyCustomSize(false), 350);
+            });
+            el?.addEventListener('change', () => {
+                clearTimeout(customSizeTimer);
+                applyCustomSize(true);
+            });
+        });
 
         document.getElementById('collage-gap-slider')?.addEventListener('input', (e) => {
             state.gap = parseInt(e.target.value, 10);
             const val = document.getElementById('collage-gap-val');
             if (val) val.textContent = `${state.gap}px`;
+            buildSlotOverlay();
             redrawCanvas();
         });
 
@@ -542,20 +622,27 @@
             redrawCanvas();
         });
 
-        document.querySelectorAll('.collage-swatch').forEach((sw) => {
-            sw.addEventListener('click', () => setBg(sw.dataset.color, sw));
-        });
+        bindRadioGrid(document.getElementById('collage-swatches'), setBg);
 
         document.getElementById('collage-custom-color')?.addEventListener('input', (e) => {
+            const active = document.querySelector('#collage-swatches [aria-checked="true"]');
+            if (active?.dataset.color !== 'custom') {
+                selectRadioItem(
+                    document.getElementById('collage-swatches'),
+                    document.querySelector('#collage-swatches [data-color="custom"]')
+                );
+            }
             state.bg = e.target.value;
-            document.querySelectorAll('.collage-swatch').forEach((s) => s.classList.remove('is-active'));
             redrawCanvas();
         });
 
-        document.getElementById('collage-fit-select')?.addEventListener('change', redrawCanvas);
+        bindSeg('fmt', setFmt);
 
-        document.querySelectorAll('.collage-fmt-btn').forEach((btn) => {
-            btn.addEventListener('click', () => setFmt(btn.dataset.fmt, btn));
+        const moreToggle = document.getElementById('collage-more-toggle');
+        moreToggle?.addEventListener('click', () => {
+            const open = moreToggle.getAttribute('aria-expanded') !== 'true';
+            moreToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.getElementById('collage-more-options')?.classList.toggle('is-hidden', !open);
         });
 
         document.getElementById('collage-quality')?.addEventListener('input', (e) => {
@@ -592,9 +679,9 @@
             );
         });
 
-        document.getElementById('collage-slot-fit-select')?.addEventListener('change', (e) => {
+        bindSeg('slot-fit', (value) => {
             if (activeSlotIndex !== null && state.images[activeSlotIndex]) {
-                state.images[activeSlotIndex].fit = e.target.value;
+                state.images[activeSlotIndex].fit = value;
                 redrawCanvas();
             }
         });
@@ -614,7 +701,7 @@
                 state.images[activeSlotIndex].zoom = 1.0;
                 state.images[activeSlotIndex].offsetX = 0;
                 state.images[activeSlotIndex].offsetY = 0;
-                state.images[activeSlotIndex].fit = 'auto';
+                state.images[activeSlotIndex].fit = 'cover';
                 updateSlotSettingsUI();
                 redrawCanvas();
             }

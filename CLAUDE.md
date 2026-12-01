@@ -178,20 +178,17 @@ Contrast gate: scripts/check-contrast.js (part of npm test).
 - `.tool-layout-single` — single column, max 680px
 - Collapses to 1 column at 760px breakpoint
 
-### Tool page template (Phase 6a)
-Shared shell for converted tools (Compressor, Photo checker, ID photo maker, Images to PDF, HEIC, Format converter). Phase 6b migrates the remaining seven onto the same classes.
+### Tool page template (Phase 6a + 6b)
+Shared shell for all 13 tools. SPA tabs use `<h2 class="tool-page__title tool-heading" tabindex="-1">`; compressor on `/` keeps the sole document `<h1>`. `generate-tool-pages.js` promotes the active tool title to `<h1>` on `/tools/*/`.
 
 ```html
 <div class="tool-page … max-width-wrap">
   <header class="tool-page__title-block">
-    <!-- On / : compressor keeps the sole <h1 class="… tool-page__title">.
-         Other SPA tabs use <h2 class="tool-page__title tool-heading" tabindex="-1">.
-         generate-tool-pages.js promotes the active tool title to <h1> on /tools/*/ pages. -->
     <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="…">Job in plain words</h2>
     <p class="tool-page__subtitle" data-i18n="…">One sentence, ~90 chars.</p>
   </header>
   <div class="tool-page__workspace">
-    <div class="tool-page__work">…drop zone / preview…</div>
+    <div class="tool-page__work">…drop zone / preview / content toolbars…</div>
     <aside class="tool-page__panel">…verdict → options → primary → secondary…</aside>
   </div>
   <div class="tool-page__below">
@@ -204,10 +201,15 @@ Shared shell for converted tools (Compressor, Photo checker, ID photo maker, Ima
 
 Rules:
 - Grid ≥900px: `minmax(0,1fr) + 380px`, gap 32px; panel `position: sticky; top: 72px`. <900px: single column, work then panel.
-- Drop zone min-height 360px desktop (auto mobile); portrait tools use `.pc-frame-drop` (35:45) with hair/chin labels on dashed lines.
-- Panel options only: `.radio-row` list, `.seg-control`, switch rows, text/number inputs, at most one “More options” disclosure. **No** settings-card accordions or nested `<details>` inside the workspace/panel (FAQ below may use `<details class="faq-item">`).
-- One document `<h1>` only. In-app navigation updates `document.title` (tool-meta) and focuses `.tool-page__title`.
+- Drop zone min-height 400px desktop (auto mobile); portrait tools use `.pc-frame-drop` (35:45) with hair/chin labels on dashed lines.
+- **Placement:** settings that define the output go in the panel; actions on the content (toolbars, per-item controls, destructive “clear”) go in the work area next to the content.
+- **Allowed panel components:** `.radio-row` list (optional spec lines), `.seg-control` (2–5 options, one row), switch rows, text/number inputs, `.visual-choice-grid` (see below), `input[type=range]` sliders (see below), at most one “More options” disclosure. **No** settings-card accordions or nested `<details>` inside the workspace/panel (FAQ below may use `<details class="faq-item">`).
+- **Visual choice grid** (`.visual-choice-grid`): radiogroup of thumbnail/swatch buttons (`role="radiogroup"`, each `role="radio"`, `aria-checked`, `aria-label` = visible short name, arrow-key navigation, ≥44px targets, selected = 2px `var(--accent)` ring). Use **only** when the visual IS the choice (layouts, colours).
+- **Slider:** `input type="range"` with its label and current value in the label (e.g. “Quality 80%”), only for continuous values. Quality sliders live under “More options”; design sliders (gap, radius) may sit in the panel; remove-bg feather under “More options”.
+- **Model download consent:** ask only when a first-use download is **> 20 MB**, and state the size in the prompt. Smaller models (e.g. AI upscaler ~4.87 MB) show an inline progress line only.
+- One document `<h1>` only. In-app navigation updates `document.title` (tool-meta) and focuses `.tool-page__title` only on pushState switches (never on initial load).
 - Links: `--accent`, underline on hover/focus only, no purple `:visited`.
+- Sentence-case H1s; no “→” in buttons/links.
 
 ### Drop Zone Structure
 ```html
@@ -226,7 +228,7 @@ Rules:
 </div>
 ```
 
-### Settings Card Structure (BEM) — legacy (Phase 6b tools only)
+### Settings Card Structure (BEM) — removed (do not use; Phase 6b migrated all tools off this)
 ```html
 <div class="settings-card">
   <div class="settings-card__header" aria-expanded="true">

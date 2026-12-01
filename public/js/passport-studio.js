@@ -1419,10 +1419,20 @@
         group.querySelectorAll('input[type="radio"]').forEach((input) => {
             const spec = input.closest('label')?.querySelector('.passport-for-row__spec, .compress-for-row__spec');
             if (!spec) return;
-            const line = specLine(input.value);
-            // Spec lines may include <bdi dir="ltr"> wrappers for dims / KB.
-            if (typeof line === 'string' && line.includes('<bdi')) spec.innerHTML = line;
-            else spec.textContent = line;
+            const preset = PRESET_CONFIG[input.value];
+            if (!preset) {
+                spec.textContent = '';
+                return;
+            }
+            const entry = PHOTO_FOR.find((p) => p.id === input.value);
+            const dims = entry?.dims || `${preset.export.w} × ${preset.export.h} px`;
+            const kb = Math.round(preset.export.maxBytes / 1024);
+            window.NexusTools.renderText(
+                spec,
+                'passportSpecLine',
+                { dims, kb, ltr: { dims: true, kb: true } },
+                `${dims} · JPEG · under ${kb} KB`
+            );
         });
         syncPhotoForUI();
     }

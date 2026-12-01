@@ -35,6 +35,14 @@ async function clearStorage(page) {
 
 async function paintCheckerResult(page, kind) {
     await page.evaluate((mode) => {
+        const tf = (key, vars, fallback) => {
+            if (window.__NEXUS_TF) {
+                const v = window.__NEXUS_TF(key, vars);
+                if (v) return v;
+            }
+            return fallback || key;
+        };
+
         document.querySelector('.photo-checker-layout')?.classList.add('has-photo');
         document.getElementById('pc-drop-zone')?.classList.add('is-hidden');
         document.getElementById('pc-preview-wrap')?.classList.remove('is-hidden');
@@ -62,33 +70,59 @@ async function paintCheckerResult(page, kind) {
         if (mode === 'fixable') {
             verdict?.classList.add('pc-verdict--warn');
             heading?.classList.add('pc-verdict--warn');
-            if (heading) heading.textContent = '2 things to fix';
+            if (heading) {
+                heading.textContent =
+                    tf('pcThingsToFixTwo', { count: 2 }, null) ||
+                    tf('pcThingsToFixOther', { count: 2 }, '2 things to fix');
+            }
             if (sub) {
-                sub.textContent = 'As it is, ICA will likely reject this photo.';
+                window.NexusTools.renderText(
+                    sub,
+                    'pcVerdictFixSub',
+                    null,
+                    'As it is, ICA will likely reject this photo.'
+                );
                 sub.classList.remove('is-hidden');
             }
             if (issues) {
                 issues.classList.remove('is-hidden');
-                issues.innerHTML = `
-                  <li class="pc-issue pc-issue--warn"><span class="pc-issue__icon">${icon('alert-triangle', 'icon--warn')}</span><span class="pc-issue__text">Background isn't white</span></li>
-                  <li class="pc-issue pc-issue--warn"><span class="pc-issue__icon">${icon('alert-triangle', 'icon--warn')}</span><span class="pc-issue__text">File is 582 KB, the limit is 200 KB</span></li>`;
+                const mk = (key, vars, fallback) => {
+                    const li = document.createElement('li');
+                    li.className = 'pc-issue pc-issue--warn';
+                    const iconWrap = document.createElement('span');
+                    iconWrap.className = 'pc-issue__icon';
+                    iconWrap.innerHTML = icon('alert-triangle', 'icon--warn');
+                    const body = document.createElement('span');
+                    body.className = 'pc-issue__text';
+                    window.NexusTools.renderText(body, key, vars, fallback);
+                    li.append(iconWrap, body);
+                    return li;
+                };
+                issues.appendChild(mk('pcIssueBg', null, 'The background may not be plain white.'));
+                issues.appendChild(
+                    mk(
+                        'pcIssueFileSize',
+                        { size: 582, limit: 200, portal: 'ICA', ltr: { size: true, limit: true } },
+                        'The file is 582 KB — ICA accepts up to 200 KB.'
+                    )
+                );
             }
-            if (btn) btn.textContent = 'Fix in ID photo maker';
+            if (btn) btn.textContent = tf('pcFixStudio', null, 'Fix in ID photo maker');
             secondary?.classList.add('is-hidden');
             cta?.classList.remove('is-hidden');
         } else if (mode === 'pass') {
             verdict?.classList.add('pc-verdict--pass');
             heading?.classList.add('pc-verdict--pass');
-            if (heading) heading.textContent = 'Ready to upload';
+            if (heading) heading.textContent = tf('pcVerdictPass', null, 'Ready to upload');
             if (sub) {
                 sub.textContent = '';
                 sub.classList.add('is-hidden');
             }
             if (issues) issues.innerHTML = '';
-            if (btn) btn.textContent = 'Download a print sheet';
+            if (btn) btn.textContent = tf('pcCtaPrintSheet', null, 'Download a print sheet');
             if (secondary) {
                 secondary.classList.remove('is-hidden');
-                secondary.textContent = 'Check another photo';
+                secondary.textContent = tf('pcCheckAnother', null, 'Check another photo');
             }
             cta?.classList.remove('is-hidden');
         }
@@ -142,9 +176,16 @@ async function main() {
             { path: '/tools/images-to-pdf/', name: 'images-to-pdf' },
             { path: '/tools/heic-converter/', name: 'heic-converter' },
             { path: '/tools/format-converter/', name: 'format-converter' },
+            { path: '/tools/pdf-merge/', name: 'pdf-merge' },
+            { path: '/tools/svg-optimizer/', name: 'svg-optimizer' },
+            { path: '/tools/document-redactor/', name: 'document-redactor' },
+            { path: '/tools/ai-upscaler/', name: 'ai-upscaler' },
+            { path: '/tools/image-cropper/', name: 'image-cropper' },
+            { path: '/tools/collage-maker/', name: 'collage-maker' },
+            { path: '/tools/remove-background/', name: 'remove-background' },
         ];
 
-        // Before-upload for all 6 at 1440 and 390 (EN)
+        // Empty state for all 13 at 1440 and 390 (EN)
         for (const vp of [
             { w: 390, h: 844, tag: '390x844' },
             { w: 1440, h: 900, tag: '1440x900' },
@@ -202,20 +243,18 @@ async function main() {
             }
         }
 
-        // AR 1440 for checker + maker empty + checker fixable
+        // AR 1440: checker empty + fixable, maker empty, remove-bg + redactor empty
         await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
         await goto('/ar/tools/photo-checker/', 'light');
         await shot(page, 'photo-checker-empty-1440x900-ar');
         await paintCheckerResult(page, 'fixable');
-        await page.evaluate(() => {
-            const h = document.getElementById('pc-verdict-heading');
-            const b = document.getElementById('pc-cta-btn');
-            if (h) h.textContent = 'شيئان يحتاجان إلى إصلاح';
-            if (b) b.textContent = 'إصلاح في صانع صور الهوية';
-        });
         await shot(page, 'photo-checker-fixable-1440x900-ar');
         await goto('/ar/tools/passport-photo/', 'light');
         await shot(page, 'passport-photo-empty-1440x900-ar');
+        await goto('/ar/tools/remove-background/', 'light');
+        await shot(page, 'remove-background-empty-1440x900-ar');
+        await goto('/ar/tools/document-redactor/', 'light');
+        await shot(page, 'document-redactor-empty-1440x900-ar');
 
         console.log('Done.');
     } finally {

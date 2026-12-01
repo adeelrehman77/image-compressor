@@ -1283,7 +1283,15 @@
             if (isLargeBatch) parts.push(tf('memoryGuardLargeBatch', { n: MAX_BATCH_FILES }, `you added more than ${MAX_BATCH_FILES} images`));
             const reason = parts.join(window.__NEXUS_LOCALE === 'ar' ? ' و' : ' and ');
             const cap = window.__NEXUS_LOCALE === 'ar' ? reason : reason.charAt(0).toUpperCase() + reason.slice(1);
-            textEl.innerHTML = tf('memoryGuardDynamic', { reason: cap }, `<strong>Large batch detected.</strong> ${cap} — processing will run <strong>one file at a time</strong> to keep your browser stable.`);
+            textEl.textContent = '';
+            const strong1 = document.createElement('strong');
+            strong1.textContent = tf('memoryGuardTitle', null, 'Large batch detected.');
+            textEl.appendChild(strong1);
+            textEl.appendChild(
+                document.createTextNode(
+                    ` ${cap} — ${tf('memoryGuardOneAtATime', null, 'processing will run one file at a time to keep your browser stable.')}`
+                )
+            );
         }
         notice.classList.remove('is-hidden');
     }
@@ -2403,8 +2411,26 @@
             ? `+${Math.abs(task.savedRatio).toFixed(0)}%`
             : `−${task.savedRatio.toFixed(0)}%`;
 
-        origEl.innerHTML = `<span class="compare-label__title">${tf('compareOriginal', null, 'Original')}</span><span class="compare-label__meta">${formatBytes(task.originalSize)} · ${origFmt}</span>`;
-        compEl.innerHTML = `<span class="compare-label__title">${tf('compareCompressed', null, 'Compressed')}</span><span class="compare-label__meta">${formatBytes(task.compressedSize)} (${savedPct}) · ${outFmt}</span>`;
+        const fillCompareLabel = (el, title, meta) => {
+            el.textContent = '';
+            const t = document.createElement('span');
+            t.className = 'compare-label__title';
+            t.textContent = title;
+            const m = document.createElement('span');
+            m.className = 'compare-label__meta';
+            m.textContent = meta;
+            el.append(t, m);
+        };
+        fillCompareLabel(
+            origEl,
+            tf('compareOriginal', null, 'Original'),
+            `${formatBytes(task.originalSize)} · ${origFmt}`
+        );
+        fillCompareLabel(
+            compEl,
+            tf('compareCompressed', null, 'Compressed'),
+            `${formatBytes(task.compressedSize)} (${savedPct}) · ${outFmt}`
+        );
 
         if (hint) {
             const mobile = window.matchMedia('(max-width: 780px)').matches;

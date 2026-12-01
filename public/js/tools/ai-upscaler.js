@@ -241,7 +241,8 @@
             wrap?.classList.add('is-hidden');
             badge?.classList.add('is-hidden');
             err?.classList.remove('is-hidden');
-            if (err) err.textContent = tf('upModelError', null, 'Could not load AI model. Check your connection and try again.');
+            const errText = document.getElementById('up-model-error-text');
+            if (errText) errText.textContent = tf('upModelError', null, 'Could not load AI model. Check your connection and try again.');
             retry?.classList.remove('is-hidden');
         }
     }
@@ -348,12 +349,21 @@
         resultBlob = null;
     }
 
-    function showSection(which) {
-        document.getElementById('up-drop-zone')?.classList.toggle('is-hidden', which !== 'upload');
-        document.getElementById('up-upload-preview')?.classList.toggle('is-hidden', which === 'upload');
-        document.getElementById('up-settings')?.classList.toggle('is-hidden', which === 'upload');
-        document.getElementById('up-processing')?.classList.toggle('is-hidden', which !== 'processing');
-        document.getElementById('up-results')?.classList.toggle('is-hidden', which !== 'results');
+    /**
+     * Phases: 'empty' (drop zone), 'ready' (preview + settings), 'processing', 'results'.
+     * Work area swaps drop / preview / progress / compare; the panel swaps
+     * settings (with the Upscale button) for the result actions (Download / Upscale another).
+     */
+    function setPhase(phase) {
+        const hasFile = phase !== 'empty';
+        document.getElementById('up-drop-zone')?.classList.toggle('is-hidden', hasFile);
+        document.getElementById('up-upload-preview')?.classList.toggle('is-hidden', phase !== 'ready');
+        document.getElementById('up-processing')?.classList.toggle('is-hidden', phase !== 'processing');
+        document.getElementById('up-results')?.classList.toggle('is-hidden', phase !== 'results');
+        document.getElementById('up-settings')?.classList.toggle('is-hidden', phase === 'results');
+        document.getElementById('up-result-actions')?.classList.toggle('is-hidden', phase !== 'results');
+        const run = document.getElementById('up-run-btn');
+        if (run) run.disabled = phase !== 'ready';
     }
 
     async function loadImageFile(file) {
@@ -386,9 +396,7 @@
                 'warn'
             );
         }
-        showSection('upload');
-        document.getElementById('up-upload-preview')?.classList.remove('is-hidden');
-        document.getElementById('up-settings')?.classList.remove('is-hidden');
+        setPhase('ready');
     }
 
     function extractTileCanvas(bitmap, tx, ty, tw, th) {
@@ -631,7 +639,7 @@
 
     async function runUpscale() {
         if (!sourceBitmap) return;
-        const factor = parseInt(document.querySelector('input[name="up-factor"]:checked')?.value || '2', 10);
+        const factor = currentFactor();
         const w = sourceBitmap.width;
         const h = sourceBitmap.height;
         aborted = false;
@@ -641,7 +649,7 @@
         const proceed = await confirmLargeUpscale(w, h);
         if (!proceed) return;
 
-        showSection('processing');
+        setPhase('processing');
 
         const ok = await ensureModel();
         let imageData;
@@ -789,7 +797,7 @@
     }
 
     function showResults(outW, outH, usedFallback) {
-        showSection('results');
+        setPhase('results');
         const origLabel = document.getElementById('up-compare-label-before');
         const upLabel = document.getElementById('up-compare-label-after');
         if (origLabel && sourceFile) {
@@ -830,11 +838,7 @@
     }
 
     function restoreUploadUi() {
-        showSection('upload');
-        if (sourceFile) {
-            document.getElementById('up-upload-preview')?.classList.remove('is-hidden');
-            document.getElementById('up-settings')?.classList.remove('is-hidden');
-        }
+        setPhase(sourceFile ? 'ready' : 'empty');
     }
 
     function resetAll() {
@@ -843,23 +847,33 @@
         sourceFile = null;
         if (compareCleanup) compareCleanup();
         compareCleanup = null;
-        showSection('upload');
-        document.getElementById('up-upload-preview')?.classList.add('is-hidden');
-        document.getElementById('up-settings')?.classList.add('is-hidden');
+        document.getElementById('up-fallback-banner')?.classList.add('is-hidden');
         document.getElementById('up-perf-warn')?.classList.add('is-hidden');
+        setPhase('empty');
+    }
+
+    function currentFactor() {
+        return parseInt(document.getElementById('up-factor')?.value || '2', 10) || 2;
+    }
+
+    function bindMoreToggle(toggleId, panelId) {
+        const btn = document.getElementById(toggleId);
+        const panel = document.getElementById(panelId);
+        if (!btn || !panel || btn.dataset.moreBound === '1') return;
+        btn.dataset.moreBound = '1';
+        btn.addEventListener('click', () => {
+            const open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            panel.classList.toggle('is-hidden', !open);
+        });
     }
 
     function bindFactorUi() {
-        document.querySelectorAll('input[name="up-factor"]').forEach((el) => {
-            el.addEventListener('change', () => {
-                document.querySelectorAll('[data-up-factor-btn]').forEach((btn) => {
-                    btn.classList.toggle('is-active', btn.dataset.upFactorBtn === el.value);
-                });
-            });
-        });
         const fmt = document.getElementById('up-output-format');
-        const qWrap = document.getElementById('up-jpeg-quality-wrap');
+        // Quality only applies to JPEG; hide the whole "More options" block for PNG.
+        const qWrap = document.getElementById('up-more-wrap');
         const syncFmt = () => qWrap?.classList.toggle('is-hidden', fmt?.value !== 'image/jpeg');
+        bindMoreToggle('up-more-toggle', 'up-more-options');
         fmt?.addEventListener('change', syncFmt);
         syncFmt();
         const qSlider = document.getElementById('up-jpeg-quality');
@@ -897,9 +911,11 @@
             if (!resultBlob) return;
             const ext = resultBlob.type === 'image/png' ? 'png' : 'jpg';
             const name = (sourceFile?.name || 'image').replace(/\.[^.]+$/, '');
-            downloadBlob(resultBlob, `${name}-upscaled-${document.querySelector('input[name="up-factor"]:checked')?.value || 2}x.${ext}`, 'ai-upscaler');
+            downloadBlob(resultBlob, `${name}-upscaled-${currentFactor()}x.${ext}`, 'ai-upscaler');
         });
         document.getElementById('up-reset-btn')?.addEventListener('click', resetAll);
+        document.getElementById('up-change-btn')?.addEventListener('click', resetAll);
+        setPhase('empty');
         document.getElementById('up-model-retry')?.addEventListener('click', () => {
             modelReady = false;
             modelBuffer = null;

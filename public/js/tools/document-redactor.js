@@ -560,7 +560,7 @@
         Object.keys(preset).forEach((field) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'btn-secondary btn-sm btn-block rd-preset-btn';
+            btn.className = 'btn-secondary btn-sm rd-preset-btn';
             const i18nKey = PRESET_FIELD_I18N[field];
             btn.textContent = i18nKey ? tf(i18nKey, null, field) : field;
             btn.addEventListener('click', () => applyPresetField(field));
@@ -696,6 +696,32 @@
 
         document.getElementById('rd-doc-type')?.addEventListener('change', rebuildPresetButtons);
 
+        // Radio-row lists drive the hidden selects (same pattern as the HEIC converter).
+        const bindRadioList = (listId, selectId, onSync) => {
+            const list = document.getElementById(listId);
+            const select = document.getElementById(selectId);
+            if (!list || !select) return;
+            const sync = (value) => {
+                list.querySelectorAll('.radio-row').forEach((row) => {
+                    const input = row.querySelector('input[type="radio"]');
+                    const on = !!input && input.value === value;
+                    if (input) input.checked = on;
+                    row.classList.toggle('is-selected', on);
+                });
+                onSync?.(value);
+            };
+            list.addEventListener('change', (e) => {
+                const input = e.target instanceof Element ? e.target.closest('input[type="radio"]') : null;
+                if (!input?.value) return;
+                select.value = input.value;
+                sync(input.value);
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            sync(select.value);
+        };
+        bindRadioList('rd-doc-type-list', 'rd-doc-type');
+        bindRadioList('rd-compress-portal-list', 'rd-compress-portal');
+
         document.getElementById('rd-mode-toggle')?.addEventListener('click', () => {
             mobileDrawMode = !mobileDrawMode;
             const wrap = document.getElementById('rd-stage-wrap');
@@ -704,9 +730,10 @@
                 wrap.classList.toggle('rd-stage-wrap--zoom', !mobileDrawMode);
                 wrap.classList.toggle('rd-stage-wrap--draw', mobileDrawMode);
             }
-            if (btn) {
-                btn.textContent = mobileDrawMode
-                    ? tf('rdModeDraw', null, 'Draw mode')
+            const modeLabel = btn?.querySelector('.rd-mode-toggle__label') || btn;
+            if (modeLabel) {
+                modeLabel.textContent = mobileDrawMode
+                    ? tf('rdModeDraw', null, 'Draw')
                     : tf('rdModeZoom', null, 'Zoom mode');
             }
         });
@@ -725,8 +752,10 @@
 
         const compressToggle = document.getElementById('rd-compress-toggle');
         const compressPortal = document.getElementById('rd-compress-portal');
+        const compressPortalWrap = document.getElementById('rd-compress-portal-wrap');
         const syncCompressUi = () => {
-            compressPortal?.classList.toggle('is-hidden', !compressToggle?.checked);
+            // The select stays visually hidden; the radio-row wrapper is what shows/hides.
+            (compressPortalWrap || compressPortal)?.classList.toggle('is-hidden', !compressToggle?.checked);
         };
         compressToggle?.addEventListener('change', syncCompressUi);
         syncCompressUi();
