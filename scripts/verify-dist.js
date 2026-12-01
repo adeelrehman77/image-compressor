@@ -187,6 +187,41 @@ if (!fs.existsSync(bgRemovalResources)) {
     throw new Error('verify-dist: missing vendor/bg-removal-data/resources.json — run npm install');
 }
 
+// Guard: dist/_headers CSP connect-src must include blob: (required for ONNX Runtime WASM / background removal)
+{
+    const headersPath = path.join(distDir, '_headers');
+    if (!fs.existsSync(headersPath)) {
+        throw new Error('verify-dist: missing dist/_headers');
+    }
+    const headersRaw = fs.readFileSync(headersPath, 'utf8');
+    const cspLines = headersRaw
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => /^Content-Security-Policy\s*:/i.test(line));
+    if (!cspLines.length) {
+        throw new Error('verify-dist: dist/_headers missing Content-Security-Policy header');
+    }
+    let connectSrcCount = 0;
+    for (const line of cspLines) {
+        const policy = line.replace(/^Content-Security-Policy\s*:/i, '');
+        const directives = policy.split(';').map((d) => d.trim()).filter(Boolean);
+        for (const directive of directives) {
+            if (/^connect-src\b/i.test(directive)) {
+                connectSrcCount++;
+                const sources = directive.split(/\s+/).slice(1);
+                if (!sources.includes('blob:')) {
+                    throw new Error(
+                        'verify-dist: dist/_headers Content-Security-Policy connect-src must include blob:'
+                    );
+                }
+            }
+        }
+    }
+    if (!connectSrcCount) {
+        throw new Error('verify-dist: dist/_headers Content-Security-Policy missing connect-src directive');
+    }
+}
+
 const assetlinks = path.join(distDir, '.well-known/assetlinks.json');
 if (!fs.existsSync(assetlinks)) {
     throw new Error('verify-dist: missing .well-known/assetlinks.json (required for TWA)');
