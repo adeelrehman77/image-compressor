@@ -528,16 +528,18 @@
         const btn = els.exportBtn;
         if (!btn) return;
         if (!blob) {
-            btn.textContent = tf('passportDownloadDigital', null, 'Download photo');
+            const label = tf('passportDownloadDigital', null, 'Download photo');
+            if (window.NexusTools.setMeasuredText) window.NexusTools.setMeasuredText(btn, label);
+            else btn.textContent = label;
             btn.classList.add('btn-primary');
             btn.classList.remove('btn-secondary');
             return;
         }
         const size = Math.round(blob.size / 1024);
-        btn.textContent =
-            ok === false
-                ? tf('passportDownloadAnyway', { size }, `Download anyway (${size} KB)`)
-                : tf('passportDownloadPhoto', { size }, `Download photo (${size} KB)`);
+        const key = ok === false ? 'passportDownloadAnyway' : 'passportDownloadPhoto';
+        const fallback =
+            ok === false ? `Download anyway (${size} KB)` : `Download photo (${size} KB)`;
+        window.NexusTools.renderText(btn, key, { size }, fallback);
         btn.classList.toggle('btn-primary', ok !== false);
         btn.classList.toggle('btn-secondary', ok === false);
     }

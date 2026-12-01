@@ -415,11 +415,13 @@
         document.querySelectorAll('[data-compress-spec]').forEach((el) => {
             const id = el.getAttribute('data-compress-spec');
             const preset = specs[id] || { id };
-            el.textContent = api.generateSpecLine(preset, {
+            const line = api.generateSpecLine(preset, {
                 t: tCopy,
                 balanced: id === 'balanced',
                 custom: id === 'custom',
             });
+            if (window.NexusTools?.setMeasuredText) window.NexusTools.setMeasuredText(el, line);
+            else el.textContent = line;
         });
     }
 
@@ -428,7 +430,7 @@
         const api = panelCopy();
         if (!el || !api.generateSummary) return;
         syncTargetSizeKbFieldOnly();
-        el.textContent = api.generateSummary(
+        const line = api.generateSummary(
             {
                 format: els.format?.value || 'auto',
                 qualityUi: els.quality?.value || '80',
@@ -437,6 +439,8 @@
             },
             { t: tCopy }
         );
+        if (window.NexusTools?.setMeasuredText) window.NexusTools.setMeasuredText(el, line);
+        else el.textContent = line;
     }
 
     function updateQualityHint() {
@@ -1598,9 +1602,24 @@
         const thumb = card.querySelector('.file-thumb-img');
         if (thumb) thumb.src = task.compressedUrl;
 
-        card.querySelector('.compressed-size').textContent = formatBytes(task.compressedSize);
+        const setM = window.NexusTools?.setMeasuredText;
+        const appendM = window.NexusTools?.appendMeasuredText;
+        const sizesEl = card.querySelector('.file-meta-sizes');
+        if (sizesEl) {
+            while (sizesEl.firstChild) sizesEl.removeChild(sizesEl.firstChild);
+            if (appendM) appendM(sizesEl, `${formatBytes(task.originalSize)} → `);
+            else sizesEl.appendChild(document.createTextNode(`${formatBytes(task.originalSize)} → `));
+            const strong = document.createElement('strong');
+            strong.className = 'compressed-size';
+            if (setM) setM(strong, formatBytes(task.compressedSize));
+            else strong.textContent = formatBytes(task.compressedSize);
+            sizesEl.appendChild(strong);
+        }
         const dimLine = card.querySelector('.dim-line');
-        if (dimLine) dimLine.textContent = task.dimensions;
+        if (dimLine) {
+            if (setM) setM(dimLine, task.dimensions);
+            else dimLine.textContent = task.dimensions;
+        }
 
         const statusBadge = card.querySelector('.status-badge');
         statusBadge?.classList.add('is-hidden');
@@ -1613,9 +1632,12 @@
             meta.appendChild(savingsBadge);
         }
         if (savingsBadge) {
-            savingsBadge.textContent = task.savedRatio < 0
-                ? `+${Math.abs(task.savedRatio).toFixed(0)}% larger`
-                : `${task.savedRatio.toFixed(0)}% saved`;
+            const savingsLine =
+                task.savedRatio < 0
+                    ? `+${Math.abs(task.savedRatio).toFixed(0)}% larger`
+                    : `${task.savedRatio.toFixed(0)}% saved`;
+            if (setM) setM(savingsBadge, savingsLine);
+            else savingsBadge.textContent = savingsLine;
         }
 
         const codecBadge = card.querySelector('.codec-badge');
@@ -1648,7 +1670,9 @@
         const resultSavingsBadge = card.querySelector('.result-savings-badge');
         if (resultSavingsBadge) {
             const pct = Math.round(task.savedRatio);
-            resultSavingsBadge.textContent = pct > 0 ? `−${pct}%` : `+${Math.abs(pct)}%`;
+            const pctLine = pct > 0 ? `−${pct}%` : `+${Math.abs(pct)}%`;
+            if (setM) setM(resultSavingsBadge, pctLine);
+            else resultSavingsBadge.textContent = pctLine;
             resultSavingsBadge.classList.toggle('is-minimal', pct < 5);
             resultSavingsBadge.classList.remove('is-hidden');
         }
@@ -1663,12 +1687,28 @@
         }
 
         if (row) {
-            row.querySelector('.dim-cell').textContent = task.dimensions;
-            row.querySelector('.out-cell').textContent = formatBytes(task.compressedSize);
-            row.querySelector('.saved-cell').textContent =
-                task.savedRatio < 0
-                    ? `+${Math.abs(task.savedRatio).toFixed(1)}%`
-                    : `${task.savedRatio.toFixed(1)}%`;
+            const dimCell = row.querySelector('.dim-cell');
+            const outCell = row.querySelector('.out-cell');
+            const savedCell = row.querySelector('.saved-cell');
+            if (setM) {
+                setM(dimCell, task.dimensions);
+                setM(outCell, formatBytes(task.compressedSize));
+                setM(
+                    savedCell,
+                    task.savedRatio < 0
+                        ? `+${Math.abs(task.savedRatio).toFixed(1)}%`
+                        : `${task.savedRatio.toFixed(1)}%`
+                );
+            } else {
+                if (dimCell) dimCell.textContent = task.dimensions;
+                if (outCell) outCell.textContent = formatBytes(task.compressedSize);
+                if (savedCell) {
+                    savedCell.textContent =
+                        task.savedRatio < 0
+                            ? `+${Math.abs(task.savedRatio).toFixed(1)}%`
+                            : `${task.savedRatio.toFixed(1)}%`;
+                }
+            }
             const dlRow = row.querySelector('.download-row');
             dlRow.href = task.compressedUrl;
             dlRow.download = task.newName;

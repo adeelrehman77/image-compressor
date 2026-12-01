@@ -1,5 +1,5 @@
 (function () {
-    const { toast, downloadBlob, requirePdfLib } = window.NexusTools;
+    const { toast, downloadBlob, requirePdfLib, buildFileListActions } = window.NexusTools;
     const files = [];
 
     function renderList() {
@@ -17,10 +17,7 @@
 
             const actions = document.createElement('span');
             actions.className = 'tool-file-actions';
-            actions.innerHTML = `
-                <button type="button" class="btn-ghost" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
-                <button type="button" class="btn-ghost" data-down="${i}" ${i === files.length - 1 ? 'disabled' : ''}>↓</button>
-                <button type="button" class="btn-ghost" data-rm="${i}">Remove</button>`;
+            buildFileListActions(actions, { index: i, total: files.length, name: file.name });
 
             li.appendChild(nameSpan);
             li.appendChild(actions);

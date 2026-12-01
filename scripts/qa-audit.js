@@ -837,6 +837,32 @@ async function main() {
             });
             if (!leak.length) pass('Phase 6 AR checker fixable has no English leak');
             else fail('Phase 6 AR checker English leak', leak.join(', '));
+
+            const measureLeak = await page.evaluate(() => {
+                const root = document.getElementById('pc-results-panel');
+                if (!root) return ['missing-panel'];
+                const re = /\d+\s?(KB|MB|px|mm|%)/;
+                const bad = [];
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) {
+                    const text = node.nodeValue || '';
+                    if (!re.test(text)) continue;
+                    let el = node.parentElement;
+                    let inBdi = false;
+                    while (el && el !== root) {
+                        if (el.tagName === 'BDI') {
+                            inBdi = true;
+                            break;
+                        }
+                        el = el.parentElement;
+                    }
+                    if (!inBdi) bad.push(text.trim().slice(0, 80));
+                }
+                return bad;
+            });
+            if (!measureLeak.length) pass('Phase 6c AR checker measures wrapped in bdi');
+            else fail('Phase 6c AR checker measure missing bdi', measureLeak.join(' | '));
         }
 
         // ── Console errors ──

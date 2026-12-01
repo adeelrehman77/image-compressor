@@ -20,23 +20,62 @@ window.NexusTools = (function () {
     }
 
     /**
+     * Match size / dimension / percentage tokens for LTR isolation in RTL UI.
+     * Examples: "200 KB", "1200 × 600 px", "35 × 45 mm", "−42%", "80%".
+     */
+    const MEASURE_TOKEN_RE =
+        /(?:[+\-−]?\d[\d.,]*\s*(?:KB|MB|GB|B|px|mm|in|%)|\d[\d.,]*\s*[×xX]\s*\d[\d.,]*(?:\s*(?:px|mm|in|بكسل))?|\d+\s*[–-]\s*\d+\s*%)/g;
+
+    function appendMeasuredText(parent, text) {
+        if (!parent) return;
+        const s = String(text ?? '');
+        if (!s) return;
+        let last = 0;
+        const re = new RegExp(MEASURE_TOKEN_RE.source, 'g');
+        let m;
+        while ((m = re.exec(s))) {
+            if (m.index > last) {
+                parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+            }
+            const bdi = document.createElement('bdi');
+            bdi.setAttribute('dir', 'ltr');
+            bdi.className = 'num';
+            bdi.textContent = m[0];
+            parent.appendChild(bdi);
+            last = m.index + m[0].length;
+        }
+        if (last < s.length) {
+            parent.appendChild(document.createTextNode(s.slice(last)));
+        }
+    }
+
+    /** Clear `el` and fill it with text, wrapping measurement tokens in <bdi dir="ltr">. */
+    function setMeasuredText(el, text) {
+        if (!el) return;
+        while (el.firstChild) el.removeChild(el.firstChild);
+        appendMeasuredText(el, text);
+    }
+
+    /**
      * Render an i18n template into `el` without assigning translated HTML.
-     * Placeholders `{name}` become text nodes. Pass `ltr: { name: true }` (or
-     * `vars.name = { ltr: true, value }`) to wrap that value in <bdi dir="ltr">.
+     * Placeholders `{name}` are substituted as plain text; measurement tokens
+     * in the resolved string are wrapped via setMeasuredText.
+     * Pass `ltr: { name: true }` (or `vars.name = { ltr: true, value }`) to force
+     * an entire placeholder value into one <bdi> before measure scanning.
      */
     function renderText(el, key, vars, fallback) {
         if (!el) return;
-        while (el.firstChild) el.removeChild(el.firstChild);
         let template = '';
         if (window.__NEXUS_TF) template = window.__NEXUS_TF(key) || '';
         if (!template) template = fallback || key || '';
         template = String(template);
         const ltrMap = (vars && vars.__ltr) || (vars && vars.ltr) || {};
         const parts = template.split(/(\{[\w]+\})/g);
+        const frag = document.createDocumentFragment();
         parts.forEach((part) => {
             const m = part.match(/^\{([\w]+)\}$/);
             if (!m) {
-                if (part) el.appendChild(document.createTextNode(part));
+                if (part) appendMeasuredText(frag, part);
                 return;
             }
             const name = m[1];
@@ -47,15 +86,53 @@ window.NexusTools = (function () {
                 value = value.value;
             }
             const text = value == null ? '' : String(value);
+            if (!text) return;
             if (forceLtr) {
                 const bdi = document.createElement('bdi');
                 bdi.setAttribute('dir', 'ltr');
+                bdi.className = 'num';
                 bdi.textContent = text;
-                el.appendChild(bdi);
+                frag.appendChild(bdi);
             } else {
-                el.appendChild(document.createTextNode(text));
+                appendMeasuredText(frag, text);
             }
         });
+        while (el.firstChild) el.removeChild(el.firstChild);
+        el.appendChild(frag);
+    }
+
+    /** Icon buttons for reorderable file lists (PDF merge, Images to PDF). */
+    function buildFileListActions(actionsEl, { index, total, name }) {
+        if (!actionsEl) return;
+        const tf = (k, vars, fb) => {
+            const s = window.__NEXUS_TF ? window.__NEXUS_TF(k, vars) : '';
+            return s || fb || k;
+        };
+        const mk = (iconId, attr, label, disabled) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-ghost tool-file-actions__btn';
+            btn.setAttribute(attr, String(index));
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+            if (disabled) btn.disabled = true;
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'icon');
+            svg.setAttribute('aria-hidden', 'true');
+            const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+            use.setAttribute('href', `/icons/sprite.svg#${iconId}`);
+            svg.appendChild(use);
+            btn.appendChild(svg);
+            return btn;
+        };
+        const fileName = name == null ? '' : String(name);
+        actionsEl.appendChild(mk('arrow-up', 'data-up', tf('fileMoveUp', null, 'Move up'), index === 0));
+        actionsEl.appendChild(
+            mk('arrow-down', 'data-down', tf('fileMoveDown', null, 'Move down'), index === total - 1)
+        );
+        actionsEl.appendChild(
+            mk('x', 'data-rm', tf('fileRemoveNamed', { name: fileName }, `Remove ${fileName}`), false)
+        );
     }
 
     function appVersion() {
@@ -665,10 +742,27 @@ window.NexusTools = (function () {
 
     runWhenReady(initSettingsCards);
 
+    /** Wrap measurement tokens in static (non-data-i18n) UI copy once at boot. */
+    function wrapStaticMeasures() {
+        document
+            .querySelectorAll(
+                '.passport-for-row__spec, #pc-req-size, #pc-req-filesize, #pc-req-format, .visual-choice-grid__spec'
+            )
+            .forEach((el) => {
+                if (el.dataset.i18n || el.dataset.measuresWrapped === '1') return;
+                setMeasuredText(el, el.textContent);
+                el.dataset.measuresWrapped = '1';
+            });
+    }
+    runWhenReady(wrapStaticMeasures);
+
     return {
         toast,
         formatBytes,
+        appendMeasuredText,
+        setMeasuredText,
         renderText,
+        buildFileListActions,
         track,
         trackDownload,
         downloadBlob,

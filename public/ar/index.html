@@ -705,7 +705,6 @@
                             </p>
                         </section>
                         <ul id="pdf-merge-list" class="tool-file-list"></ul>
-                        <p class="tool-empty-state" id="pdf-merge-empty" data-i18n="pdfMergeEmpty">أضف ملفين PDF على الأقل أعلاه، رتّب بـ ↑ ↓، ثم حمّل الملف المدمج.</p>
                     </div>
                     <div id="pdf-panel-split" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf-split-drop" tabindex="0" data-i18n="pdfSplitDropAria" data-i18n-attr="aria-label" aria-label="اسحب PDF للتقسيم">
@@ -782,7 +781,7 @@
                         </div>
                     </div>
                     <div id="pdf-sidebar-merge" class="tool-page__panel-stack">
-                        <p class="field-hint" data-i18n="pdfMergeReorderHint">أعد ترتيب الملفات بأزرار ↑ ↓ قبل الدمج.</p>
+                        <p class="field-hint" data-i18n="pdfMergeReorderHint">أعد ترتيب الملفات بأزرار الأعلى والأسفل قبل الدمج.</p>
                         <button type="button" id="pdf-merge-btn" class="btn-primary btn-block" disabled data-i18n="pdfDownloadMerged">تحميل PDF المدمج</button>
                     </div>
                     <div id="pdf-sidebar-split" class="tool-page__panel-stack is-hidden">
@@ -1208,7 +1207,16 @@
                     <p id="pc-status" class="tool-status" aria-live="polite"></p>
                     <div id="pc-manual-checklist" class="pc-manual-checklist is-hidden">
                         <h3 class="pc-manual-title" data-i18n="pcManualTitle">قائمة يدوية (إذا تعذّر الذكاء الاصطناعي)</h3>
-                        <ul class="pc-manual-list" data-i18n-html="pcManualListHtml"><li>وجه واحد، إضاءة جيدة، عيون مفتوحة</li><li>الوجه يملأ 55–85% من ارتفاع الإطار (مع الشعر)</li><li>الوجه في المنتصف أفقياً</li><li>رأس مستوٍ (ميل أقل من 5°)</li><li>JPEG تحت حد البوابة</li><li>يفضّل 600×800 بكسل أو أكبر</li><li>خلفية بيضاء أو بيضاء مائلة</li><li>بدون نظارات لـ ICA والهوية الإماراتية</li></ul>
+                        <ul class="pc-manual-list">
+                            <li data-i18n="pcManualLi1">وجه واحد، إضاءة جيدة، عيون مفتوحة</li>
+                            <li data-i18n="pcManualLi2">الوجه يملأ 55–85% من ارتفاع الإطار (مع الشعر)</li>
+                            <li data-i18n="pcManualLi3">الوجه في المنتصف أفقياً</li>
+                            <li data-i18n="pcManualLi4">رأس مستوٍ (ميل أقل من 5°)</li>
+                            <li data-i18n="pcManualLi5">صيغة JPEG تحت حد حجم البوابة</li>
+                            <li data-i18n="pcManualLi6">يفضّل 600×800 بكسل أو أكبر</li>
+                            <li data-i18n="pcManualLi7">خلفية بيضاء أو بيضاء مائلة</li>
+                            <li data-i18n="pcManualLi8">بدون نظارات لـ ICA والهوية الإماراتية</li>
+                        </ul>
                     </div>
                 </div>
                 <aside class="tool-page__panel pc-results-sidebar">
@@ -1230,10 +1238,10 @@
                         <div class="tool-page__panel-block">
                             <p class="tool-page__panel-heading" id="pc-portal-heading" data-i18n="pcPortalLabel">الفحص وفق</p>
                             <div id="pc-portal-list" class="radio-row-list" role="radiogroup" aria-labelledby="pc-portal-heading">
-                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">الهوية الإماراتية / ICA</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalEmiratesSpec">JPEG · أقل من 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">تأشيرة ICA</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalUaeVisaSpec">JPEG · أقل من 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">صورة عامل MOHRE</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalMohreWorkerSpec">JPEG · أقل من 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">مستند MOHRE</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalMohreDocSpec">JPEG · أقل من 500 KB</bdi></span></span></label>
+                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">الهوية الإماراتية / ICA</span><span class="radio-row__spec" data-i18n="pcPortalEmiratesSpec">JPEG · أقل من 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">تأشيرة ICA</span><span class="radio-row__spec" data-i18n="pcPortalUaeVisaSpec">JPEG · أقل من 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">صورة عامل MOHRE</span><span class="radio-row__spec" data-i18n="pcPortalMohreWorkerSpec">JPEG · أقل من 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">مستند MOHRE</span><span class="radio-row__spec" data-i18n="pcPortalMohreDocSpec">JPEG · أقل من 500 KB</span></span></label>
                             </div>
                             <select id="pc-portal-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                                 <option value="emirates-ica" selected data-i18n="pcPortalEmirates">الهوية الإماراتية / ICA (200 KB)</option>
@@ -1250,9 +1258,9 @@
                     <h2 id="pc-req-heading" class="tool-page__about-title" data-i18n="pcReqTitle">متطلبات صورة الهوية الإماراتية</h2>
                     <table class="pc-requirements-table">
                         <tbody>
-                            <tr><th scope="row" data-i18n="pcReqSize">الحجم</th><td id="pc-req-size"><bdi dir="ltr">35 × 45 mm</bdi></td></tr>
-                            <tr><th scope="row" data-i18n="pcReqFormat">الصيغة</th><td id="pc-req-format"><bdi dir="ltr">JPEG</bdi></td></tr>
-                            <tr><th scope="row" data-i18n="pcReqFileSize">حد حجم الملف</th><td id="pc-req-filesize"><bdi dir="ltr">200 KB</bdi></td></tr>
+                            <tr><th scope="row" data-i18n="pcReqSize">الحجم</th><td id="pc-req-size">35 × 45 mm</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFormat">الصيغة</th><td id="pc-req-format">JPEG</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFileSize">حد حجم الملف</th><td id="pc-req-filesize">200 KB</td></tr>
                             <tr><th scope="row" data-i18n="pcReqBg">الخلفية</th><td id="pc-req-bg" data-i18n="pcReqBgValue">أبيض صافٍ</td></tr>
                             <tr><th scope="row" data-i18n="pcReqHead">حجم الرأس</th><td id="pc-req-head">70–80%</td></tr>
                         </tbody>
@@ -1909,7 +1917,7 @@
                         </div>
                     </div>
                     <p class="tool-secondary-actions">
-                        <button type="button" id="collage-clear-btn" class="btn-link btn-link--danger" data-i18n="collageClearAll">مسح كل الصور</button>
+                        <button type="button" id="collage-clear-btn" class="btn-link btn-link--danger is-hidden" data-i18n="collageClearAll">مسح كل الصور</button>
                     </p>
                     <div id="collage-slot-controls" class="collage-slot-controls is-hidden">
                         <p class="tool-page__panel-heading" id="collage-slot-settings-title" data-i18n="collageSlotSettingsTitle">الصورة المحددة</p>
@@ -1974,48 +1982,30 @@
 
                     <div class="tool-page__panel-block">
                         <p class="tool-page__panel-heading" id="collage-size-heading" data-i18n="collageCanvasSize">حجم اللوحة</p>
-                        <div class="radio-row-list" id="collage-canvas-preset" role="radiogroup" aria-labelledby="collage-size-heading">
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1200x600" checked>
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameLandscape">أفقي</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1200 × 600 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1080x1080">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameSquare">مربع (إنستغرام)</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1080 × 1080 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1200x628">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameFacebook">فيسبوك / OG</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1200 × 628 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1080x1920">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameStory">ستوري</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1080 × 1920 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1920x1080">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameWidescreen">عريض</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1920 × 1080 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="custom">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameCustom">حجم مخصص</span>
-                                </span>
-                            </label>
+                        <div class="visual-choice-grid visual-choice-grid--2 collage-size-grid" id="collage-canvas-preset" role="radiogroup" aria-labelledby="collage-size-heading">
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="true" data-size="1200x600" aria-label="أفقي" data-i18n="collagePresetNameLandscape" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameLandscape">أفقي</span>
+                                <span class="visual-choice-grid__spec">1200 × 600 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="1080x1080" aria-label="مربع (إنستغرام)" data-i18n="collagePresetNameSquare" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameSquare">مربع (إنستغرام)</span>
+                                <span class="visual-choice-grid__spec">1080 × 1080 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="1200x628" aria-label="فيسبوك / OG" data-i18n="collagePresetNameFacebook" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameFacebook">فيسبوك / OG</span>
+                                <span class="visual-choice-grid__spec">1200 × 628 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="1080x1920" aria-label="ستوري" data-i18n="collagePresetNameStory" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameStory">ستوري</span>
+                                <span class="visual-choice-grid__spec">1080 × 1920 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="1920x1080" aria-label="عريض" data-i18n="collagePresetNameWidescreen" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameWidescreen">عريض</span>
+                                <span class="visual-choice-grid__spec">1920 × 1080 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="custom" aria-label="حجم مخصص" data-i18n="collagePresetNameCustom" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameCustom">حجم مخصص</span>
+                            </button>
                         </div>
                         <div id="collage-custom-size-row" class="collage-custom-size collage-two-col is-hidden">
                             <div>

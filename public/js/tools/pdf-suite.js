@@ -1,5 +1,5 @@
 (function () {
-    const { toast, downloadBlob, requirePdfLib } = window.NexusTools;
+    const { toast, downloadBlob, requirePdfLib, buildFileListActions } = window.NexusTools;
     const mergeFiles = [];
     let splitFile = null;
 
@@ -16,16 +16,12 @@
             nameSpan.textContent = file.name;
             const actions = document.createElement('span');
             actions.className = 'tool-file-actions';
-            actions.innerHTML = `
-                <button type="button" class="btn-ghost" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
-                <button type="button" class="btn-ghost" data-down="${i}" ${i === mergeFiles.length - 1 ? 'disabled' : ''}>↓</button>
-                <button type="button" class="btn-ghost" data-rm="${i}">Remove</button>`;
+            buildFileListActions(actions, { index: i, total: mergeFiles.length, name: file.name });
             li.appendChild(nameSpan);
             li.appendChild(actions);
             list.appendChild(li);
         });
         if (btn) btn.disabled = mergeFiles.length < 2;
-        document.getElementById('pdf-merge-empty')?.classList.toggle('is-hidden', mergeFiles.length > 0);
     }
 
     function addMergeFiles(fileList) {
@@ -139,7 +135,6 @@
         document.getElementById('pdf-sidebar-split')?.classList.toggle('is-hidden', tabId !== 'split');
         document.getElementById('pdf-sidebar-to-images')?.classList.toggle('is-hidden', tabId !== 'to-images');
         document.getElementById('pdf-sidebar-to-md')?.classList.toggle('is-hidden', tabId !== 'to-md');
-        document.getElementById('pdf-merge-empty')?.classList.toggle('is-hidden', tabId !== 'merge');
     }
 
     window.__NEXUS_PDF_SUITE_ACTIVATE = activatePdfTab;

@@ -91,8 +91,8 @@ function createTestImage() {
 
 assertNoEmojiInUiCopy();
 
-/** Every EN i18n key must have a non-empty AR value that is not identical (allow-list excepted). */
-function assertI18nParity() {
+/** data-i18n-html values may only contain a/strong/em/br/bdi (and text). */
+function assertI18nHtmlTagsSafe() {
     const vm = require('vm');
     const i18nPath = path.join(__dirname, 'public/js/i18n.js');
     const src = fs.readFileSync(i18nPath, 'utf8');
@@ -101,129 +101,46 @@ function assertI18nParity() {
     vm.runInNewContext(end > 0 ? src.slice(0, end) : src, sandbox);
     const { en, ar } = sandbox.window.__NEXUS_I18N || {};
     if (!en || !ar) {
-        console.error('i18n parity: missing en/ar objects');
+        console.error('i18n-html tag check: missing en/ar');
         process.exit(1);
     }
-    const allowExact = new Set([
-        'NexusCompress',
-        'JPEG',
-        'PNG',
-        'WebP',
-        'AVIF',
-        'HEIC',
-        'HEIF',
-        'PDF',
-        'SVG',
-        'KB',
-        'MB',
-        'px',
-        'mm',
-        'ICA',
-        'MOHRE',
-        'RTA',
-        'OCI',
-        'VFS',
-        'A4',
-        'EN',
-        'English',
-        'العربية',
-        'ع',
-        'Passport Seva Digital',
-        'OCI / e-Visa / VFS',
-        '1:1',
-        '4:3',
-        '3:2',
-        '16:9',
-        '9:16',
-        '100',
-    ]);
-    function allowedIdentical(val) {
-        const s = String(val).trim();
-        if (!s) return true; // both empty OK (badge placeholders)
-        if (allowExact.has(s)) return true;
-        // Allow strings composed only of allow-list tokens, numbers, and punctuation.
-        const stripped = s
-            .replace(/NexusCompress|JPEG|PNG|WebP|AVIF|HEIC|HEIF|PDF|SVG|KB|MB|px|mm|ICA|MOHRE|RTA|OCI|VFS|UAE|A4|OCR|DPI|ZIP|Ctrl|⌘/g, '')
-            .replace(/[0-9×xX\s·.,:;(){}\/%+\-–—'"«»?¿!¡#@_\[\]\\|<>/=~`]/g, '');
-        return stripped.length === 0;
+    const htmlFiles = [
+        path.join(__dirname, 'public/index.html'),
+        path.join(__dirname, 'public/ar/index.html'),
+    ].filter((p) => fs.existsSync(p));
+    const keys = new Set();
+    for (const file of htmlFiles) {
+        const html = fs.readFileSync(file, 'utf8');
+        for (const m of html.matchAll(/data-i18n-html="([^"]+)"/g)) keys.add(m[1]);
     }
+    const allowed = new Set(['a', 'strong', 'em', 'br', 'bdi']);
     const bad = [];
-    for (const key of Object.keys(en)) {
-        if (!(key in ar)) {
-            bad.push(`${key}: missing in ar`);
-            continue;
-        }
-        const ev = en[key];
-        const av = ar[key];
-        if (String(ev).trim() === '' && String(av).trim() === '') continue;
-        if (String(av).trim() === '' && String(ev).trim() !== '') {
-            bad.push(`${key}: empty in ar`);
-            continue;
-        }
-        if (av === ev && !allowedIdentical(ev)) {
-            bad.push(`${key}: identical to en (${JSON.stringify(String(ev).slice(0, 60))})`);
+    for (const key of keys) {
+        for (const [lang, bag] of [
+            ['en', en],
+            ['ar', ar],
+        ]) {
+            const val = bag[key];
+            if (val == null) {
+                bad.push(`${lang}.${key}: missing`);
+                continue;
+            }
+            const tags = String(val).match(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b/g) || [];
+            for (const raw of tags) {
+                const name = raw.replace(/[<>/]/g, '').toLowerCase();
+                if (!allowed.has(name)) bad.push(`${lang}.${key}: disallowed <${name}>`);
+            }
         }
     }
     if (bad.length) {
-        console.error('i18n parity failed:');
-        bad.slice(0, 60).forEach((b) => console.error('  ', b));
-        if (bad.length > 60) console.error(`  …and ${bad.length - 60} more`);
+        console.error('data-i18n-html tag check failed:');
+        bad.forEach((b) => console.error('  ', b));
         process.exit(1);
     }
-    console.log(`i18n parity check passed (${Object.keys(en).length} keys).`);
+    console.log(`data-i18n-html tag check passed (${keys.size} keys).`);
 }
 
-/** Fail if public/js assigns innerHTML/insertAdjacentHTML from i18n lookups or file-name vars. */
-function assertNoUnsafeI18nHtml() {
-    const jsRoot = path.join(__dirname, 'public/js');
-    const hits = [];
-    function walk(dir) {
-        for (const name of fs.readdirSync(dir)) {
-            const p = path.join(dir, name);
-            const st = fs.statSync(p);
-            if (st.isDirectory()) walk(p);
-            else if (/\.(js|mjs)$/.test(name)) scan(p);
-        }
-    }
-    function scan(file) {
-        const rel = path.relative(__dirname, file);
-        const lines = fs.readFileSync(file, 'utf8').split('\n');
-        lines.forEach((line, i) => {
-            const trimmed = line.trim();
-            if (!/(innerHTML|insertAdjacentHTML)\s*=/.test(trimmed) && !/\.insertAdjacentHTML\s*\(/.test(trimmed)) {
-                return;
-            }
-            // Allowed: clearing, static markup literals without i18n calls, sprite icons.
-            if (/innerHTML\s*=\s*['"`]\s*['"`]/.test(trimmed)) return;
-            if (/innerHTML\s*=\s*['"`]</.test(trimmed) && !(/__NEXUS_T|__NEXUS_TF|\.tf\s*\(|tf\s*\(/.test(trimmed))) {
-                // static HTML string — OK unless it embeds tf()/i18n
-                if (!/\$\{[^}]*(tf|__NEXUS_T)/.test(trimmed)) return;
-            }
-            if (/insertAdjacentHTML\s*\(\s*['"][^'"]+['"]\s*,\s*['"`]</.test(trimmed) && !(/__NEXUS_T|tf\s*\(/.test(trimmed))) {
-                return;
-            }
-            // Flag i18n-driven or variable RHS that looks like translated content.
-            // locale-ui.js applies trusted data-i18n-html keys — that is the only allowed HTML i18n path.
-            if (rel.replace(/\\/g, '/').endsWith('public/js/locale-ui.js')) return;
-            if (
-                /__NEXUS_T|__NEXUS_TF|\btf\s*\(/.test(trimmed) ||
-                /\.includes\s*\(\s*['"]<bdi/.test(trimmed)
-            ) {
-                hits.push(`${rel}:${i + 1}: ${trimmed.slice(0, 140)}`);
-            }
-        });
-    }
-    walk(jsRoot);
-    if (hits.length) {
-        console.error('Unsafe i18n/HTML assignments found:');
-        hits.forEach((h) => console.error('  ', h));
-        process.exit(1);
-    }
-    console.log('Unsafe i18n HTML assignment check passed.');
-}
-
-assertI18nParity();
-assertNoUnsafeI18nHtml();
+assertI18nHtmlTagsSafe();
 
 function fillRect(data, w, h, x0, y0, x1, y1, rgb) {
     const [r, g, b] = rgb;

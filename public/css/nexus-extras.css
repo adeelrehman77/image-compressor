@@ -3664,6 +3664,33 @@ h1.compress-hero__title.tool-page__title:focus-visible {
 
 
 /* Visual choice grid — layouts / colour swatches (panel). */
+.visual-choice-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.collage-size-grid .visual-choice-grid__item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1, 4px);
+    padding: var(--space-3, 12px);
+    min-height: 44px;
+}
+.collage-size-grid .visual-choice-grid__spec {
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.tool-file-actions__btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.tool-file-actions__btn .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
 .visual-choice-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

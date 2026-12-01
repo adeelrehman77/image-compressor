@@ -256,6 +256,64 @@ async function main() {
         await goto('/ar/tools/document-redactor/', 'light');
         await shot(page, 'document-redactor-empty-1440x900-ar');
 
+        // Phase 6c: file lists with 3 items (en + ar), collage empty ar, exif viewer
+        await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+        for (const [pathUrl, name] of [
+            ['/tools/pdf-merge/', 'pdf-merge-3files-1440x900'],
+            ['/ar/tools/pdf-merge/', 'pdf-merge-3files-1440x900-ar'],
+        ]) {
+            await goto(pathUrl, 'light');
+            await page.waitForSelector('#pdf-merge-input', { timeout: 15000 });
+            const mergeInput = await page.$('#pdf-merge-input');
+            if (mergeInput && fixtures.pdf1 && fixtures.pdf2) {
+                await mergeInput.uploadFile(fixtures.pdf1, fixtures.pdf2, fixtures.pdf1);
+                await page
+                    .waitForFunction(
+                        () => document.querySelectorAll('#pdf-merge-list .tool-file-item').length >= 3,
+                        { timeout: 10000 }
+                    )
+                    .catch(() => {});
+                await shot(page, name);
+            }
+        }
+        for (const [pathUrl, name] of [
+            ['/tools/images-to-pdf/', 'images-to-pdf-3files-1440x900'],
+            ['/ar/tools/images-to-pdf/', 'images-to-pdf-3files-1440x900-ar'],
+        ]) {
+            await goto(pathUrl, 'light');
+            await page.waitForSelector('#itp-input', { timeout: 15000 });
+            const input = await page.$('#itp-input');
+            if (input) {
+                await input.uploadFile(fixtures.portrait, fixtures.portrait, fixtures.portrait);
+                await page
+                    .waitForFunction(
+                        () => document.querySelectorAll('#itp-list .tool-file-item').length >= 3,
+                        { timeout: 10000 }
+                    )
+                    .catch(() => {});
+                await shot(page, name);
+            }
+        }
+
+        await goto('/tools/collage-maker/', 'light');
+        await shot(page, 'collage-maker-empty-1440x900');
+        await goto('/ar/tools/collage-maker/', 'light');
+        await shot(page, 'collage-maker-empty-1440x900-ar');
+
+        await goto('/', 'light');
+        await page.waitForSelector('#file-input', { timeout: 15000 });
+        {
+            const fileInput = await page.$('#file-input');
+            if (fileInput) {
+                await fileInput.uploadFile(fixtures.portrait);
+                await page.waitForSelector('.exif-info-btn', { timeout: 20000 }).catch(() => {});
+                await page.evaluate(() => document.querySelector('.exif-info-btn')?.click());
+                await page.waitForSelector('#exif-modal:not(.is-hidden)', { timeout: 15000 }).catch(() => {});
+                await new Promise((r) => setTimeout(r, 800));
+                await shot(page, 'exif-viewer-1440x900');
+            }
+        }
+
         console.log('Done.');
     } finally {
         fixtures.cleanup();

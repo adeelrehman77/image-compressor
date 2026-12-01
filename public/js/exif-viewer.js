@@ -4,6 +4,11 @@
     let exifrReady = false;
     let exifrPromise = null;
 
+    function tf(key, vars, fallback) {
+        const s = window.__NEXUS_TF ? window.__NEXUS_TF(key, vars) : '';
+        return s || fallback || key;
+    }
+
     function loadExifr() {
         if (exifrReady && typeof exifr !== 'undefined') return Promise.resolve();
         if (exifrPromise) return exifrPromise;
@@ -11,7 +16,10 @@
             const s = document.createElement('script');
             s.src = 'https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js';
             s.crossOrigin = 'anonymous';
-            s.onload = () => { exifrReady = true; resolve(); };
+            s.onload = () => {
+                exifrReady = true;
+                resolve();
+            };
             s.onerror = () => reject(new Error('Could not load EXIF library'));
             document.head.appendChild(s);
         });
@@ -19,9 +27,15 @@
     }
 
     function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, (c) => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-        }[c]));
+        return String(str).replace(/[&<>"']/g, (c) =>
+            ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+            }[c])
+        );
     }
 
     function formatValue(key, val) {
@@ -69,20 +83,60 @@
 
     // Fields that will be stripped after compression
     const STRIPPED_FIELDS = new Set([
-        'GPSLatitude', 'GPSLongitude', 'GPSAltitude',
-        'Make', 'Model', 'DateTime', 'DateTimeOriginal',
-        'Software', 'Artist', 'Copyright', 'Flash',
-        'ISO', 'ExposureTime', 'FNumber', 'FocalLength',
-        'Orientation', 'WhiteBalance',
+        'GPSLatitude',
+        'GPSLongitude',
+        'GPSAltitude',
+        'Make',
+        'Model',
+        'DateTime',
+        'DateTimeOriginal',
+        'Software',
+        'Artist',
+        'Copyright',
+        'Flash',
+        'ISO',
+        'ExposureTime',
+        'FNumber',
+        'FocalLength',
+        'Orientation',
+        'WhiteBalance',
     ]);
 
     const PRIORITY_KEYS = [
-        'Make', 'Model', 'DateTimeOriginal', 'DateTime',
-        'ImageWidth', 'ImageHeight', 'ExposureTime', 'FNumber',
-        'ISO', 'FocalLength', 'GPSLatitude', 'GPSLongitude',
-        'GPSAltitude', 'ColorSpace', 'Flash', 'Orientation',
-        'WhiteBalance', 'Software', 'Artist', 'Copyright',
+        'Make',
+        'Model',
+        'DateTimeOriginal',
+        'DateTime',
+        'ImageWidth',
+        'ImageHeight',
+        'ExposureTime',
+        'FNumber',
+        'ISO',
+        'FocalLength',
+        'GPSLatitude',
+        'GPSLongitude',
+        'GPSAltitude',
+        'ColorSpace',
+        'Flash',
+        'Orientation',
+        'WhiteBalance',
+        'Software',
+        'Artist',
+        'Copyright',
     ];
+
+    function setBodyMessage(bodyEl, className, key, vars, fallback) {
+        if (!bodyEl) return;
+        bodyEl.innerHTML = '';
+        const p = document.createElement('p');
+        p.className = className;
+        if (window.NexusTools?.renderText) {
+            window.NexusTools.renderText(p, key, vars, fallback);
+        } else {
+            p.textContent = tf(key, vars, fallback);
+        }
+        bodyEl.appendChild(p);
+    }
 
     async function showExif(file) {
         const modal = document.getElementById('exif-modal');
@@ -93,21 +147,31 @@
         document.body.classList.add('compare-modal-open');
 
         const titleEl = document.getElementById('exif-modal-title');
-        const bodyEl  = document.getElementById('exif-modal-body');
+        const bodyEl = document.getElementById('exif-modal-body');
         if (titleEl) titleEl.textContent = file.name;
-        if (bodyEl)  bodyEl.innerHTML = '<p class="exif-loading">Reading metadata…</p>';
+        setBodyMessage(bodyEl, 'exif-loading', 'exifReading', null, 'Reading metadata…');
 
         try {
             await loadExifr();
 
             const tags = await exifr.parse(file, {
-                tiff: true, exif: true, gps: true,
-                xmp: false, iptc: false, icc: false,
+                tiff: true,
+                exif: true,
+                gps: true,
+                xmp: false,
+                iptc: false,
+                icc: false,
                 mergeOutput: true,
             });
 
             if (!tags || !Object.keys(tags).length) {
-                if (bodyEl) bodyEl.innerHTML = '<p class="exif-empty">No metadata found in this image.</p>';
+                setBodyMessage(
+                    bodyEl,
+                    'exif-empty',
+                    'exifNoneFound',
+                    null,
+                    'No metadata found in this image.'
+                );
                 return;
             }
 
@@ -125,7 +189,13 @@
             }
 
             if (!rows.length) {
-                if (bodyEl) bodyEl.innerHTML = '<p class="exif-empty">No standard metadata found.</p>';
+                setBodyMessage(
+                    bodyEl,
+                    'exif-empty',
+                    'exifNoneFound',
+                    null,
+                    'No metadata found in this image.'
+                );
                 return;
             }
 
@@ -140,7 +210,13 @@
                 `;
             }
         } catch (err) {
-            if (bodyEl) bodyEl.innerHTML = `<p class="exif-empty">Could not read metadata: ${escapeHtml(err.message)}</p>`;
+            setBodyMessage(
+                bodyEl,
+                'exif-empty',
+                'exifReadError',
+                { error: err && err.message ? String(err.message) : String(err) },
+                `Could not read metadata: ${err && err.message ? err.message : err}`
+            );
         }
     }
 

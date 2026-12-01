@@ -706,7 +706,6 @@
                             </p>
                         </section>
                         <ul id="pdf-merge-list" class="tool-file-list"></ul>
-                        <p class="tool-empty-state" id="pdf-merge-empty" data-i18n="pdfMergeEmpty">Add at least two PDFs above, reorder with ↑ ↓, then download the merged file.</p>
                     </div>
                     <div id="pdf-panel-split" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf-split-drop" tabindex="0" data-i18n="pdfSplitDropAria" data-i18n-attr="aria-label" aria-label="Drop a PDF to split">
@@ -783,7 +782,7 @@
                         </div>
                     </div>
                     <div id="pdf-sidebar-merge" class="tool-page__panel-stack">
-                        <p class="field-hint" data-i18n="pdfMergeReorderHint">Reorder files with the arrow buttons before merging.</p>
+                        <p class="field-hint" data-i18n="pdfMergeReorderHint">Reorder files with the up and down buttons before merging.</p>
                         <button type="button" id="pdf-merge-btn" class="btn-primary btn-block" disabled data-i18n="pdfDownloadMerged">Download merged PDF</button>
                     </div>
                     <div id="pdf-sidebar-split" class="tool-page__panel-stack is-hidden">
@@ -1209,7 +1208,16 @@
                     <p id="pc-status" class="tool-status" aria-live="polite"></p>
                     <div id="pc-manual-checklist" class="pc-manual-checklist is-hidden">
                         <h3 class="pc-manual-title" data-i18n="pcManualTitle">Manual checklist (if AI unavailable)</h3>
-                        <ul class="pc-manual-list" data-i18n-html="pcManualListHtml"></ul>
+                        <ul class="pc-manual-list">
+                            <li data-i18n="pcManualLi1">One face, well lit, eyes open</li>
+                            <li data-i18n="pcManualLi2">Face fills 55–85% of frame height (with hair)</li>
+                            <li data-i18n="pcManualLi3">Face centred horizontally</li>
+                            <li data-i18n="pcManualLi4">Head level (tilt under 5°)</li>
+                            <li data-i18n="pcManualLi5">JPEG format under portal size limit</li>
+                            <li data-i18n="pcManualLi6">At least 600×800 px recommended</li>
+                            <li data-i18n="pcManualLi7">Plain white or off-white background</li>
+                            <li data-i18n="pcManualLi8">No glasses for ICA / Emirates ID</li>
+                        </ul>
                     </div>
                 </div>
                 <aside class="tool-page__panel pc-results-sidebar">
@@ -1231,10 +1239,10 @@
                         <div class="tool-page__panel-block">
                             <p class="tool-page__panel-heading" id="pc-portal-heading" data-i18n="pcPortalLabel">Check against</p>
                             <div id="pc-portal-list" class="radio-row-list" role="radiogroup" aria-labelledby="pc-portal-heading">
-                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">Emirates ID / ICA</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalEmiratesSpec">JPEG · under 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">ICA visa</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalUaeVisaSpec">JPEG · under 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">MOHRE worker photo</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalMohreWorkerSpec">JPEG · under 200 KB</bdi></span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">MOHRE document</span><span class="radio-row__spec"><bdi dir="ltr" data-i18n="pcPortalMohreDocSpec">JPEG · under 500 KB</bdi></span></span></label>
+                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">Emirates ID / ICA</span><span class="radio-row__spec" data-i18n="pcPortalEmiratesSpec">JPEG · under 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">ICA visa</span><span class="radio-row__spec" data-i18n="pcPortalUaeVisaSpec">JPEG · under 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">MOHRE worker photo</span><span class="radio-row__spec" data-i18n="pcPortalMohreWorkerSpec">JPEG · under 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">MOHRE document</span><span class="radio-row__spec" data-i18n="pcPortalMohreDocSpec">JPEG · under 500 KB</span></span></label>
                             </div>
                             <select id="pc-portal-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                                 <option value="emirates-ica" selected data-i18n="pcPortalEmirates">Emirates ID / ICA (200 KB)</option>
@@ -1251,9 +1259,9 @@
                     <h2 id="pc-req-heading" class="tool-page__about-title" data-i18n="pcReqTitle">Emirates ID photo requirements</h2>
                     <table class="pc-requirements-table">
                         <tbody>
-                            <tr><th scope="row" data-i18n="pcReqSize">Size</th><td id="pc-req-size"><bdi dir="ltr">35 × 45 mm</bdi></td></tr>
-                            <tr><th scope="row" data-i18n="pcReqFormat">Format</th><td id="pc-req-format"><bdi dir="ltr">JPEG</bdi></td></tr>
-                            <tr><th scope="row" data-i18n="pcReqFileSize">File size limit</th><td id="pc-req-filesize"><bdi dir="ltr">200 KB</bdi></td></tr>
+                            <tr><th scope="row" data-i18n="pcReqSize">Size</th><td id="pc-req-size">35 × 45 mm</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFormat">Format</th><td id="pc-req-format">JPEG</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFileSize">File size limit</th><td id="pc-req-filesize">200 KB</td></tr>
                             <tr><th scope="row" data-i18n="pcReqBg">Background</th><td id="pc-req-bg" data-i18n="pcReqBgValue">Plain white</td></tr>
                             <tr><th scope="row" data-i18n="pcReqHead">Head size</th><td id="pc-req-head">70–80%</td></tr>
                         </tbody>
@@ -1910,7 +1918,7 @@
                         </div>
                     </div>
                     <p class="tool-secondary-actions">
-                        <button type="button" id="collage-clear-btn" class="btn-link btn-link--danger" data-i18n="collageClearAll">Clear all photos</button>
+                        <button type="button" id="collage-clear-btn" class="btn-link btn-link--danger is-hidden" data-i18n="collageClearAll">Clear all photos</button>
                     </p>
                     <div id="collage-slot-controls" class="collage-slot-controls is-hidden">
                         <p class="tool-page__panel-heading" id="collage-slot-settings-title" data-i18n="collageSlotSettingsTitle">Selected photo</p>
@@ -1975,48 +1983,30 @@
 
                     <div class="tool-page__panel-block">
                         <p class="tool-page__panel-heading" id="collage-size-heading" data-i18n="collageCanvasSize">Canvas size</p>
-                        <div class="radio-row-list" id="collage-canvas-preset" role="radiogroup" aria-labelledby="collage-size-heading">
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1200x600" checked>
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameLandscape">Landscape</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1200 × 600 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1080x1080">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameSquare">Square (Instagram)</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1080 × 1080 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1200x628">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameFacebook">Facebook / OG</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1200 × 628 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1080x1920">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameStory">Story</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1080 × 1920 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="1920x1080">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameWidescreen">Widescreen</span>
-                                    <span class="radio-row__spec"><bdi dir="ltr">1920 × 1080 px</bdi></span>
-                                </span>
-                            </label>
-                            <label class="radio-row">
-                                <input type="radio" name="collage-canvas-preset" value="custom">
-                                <span class="radio-row__text">
-                                    <span class="radio-row__name" data-i18n="collagePresetNameCustom">Custom size</span>
-                                </span>
-                            </label>
+                        <div class="visual-choice-grid visual-choice-grid--2 collage-size-grid" id="collage-canvas-preset" role="radiogroup" aria-labelledby="collage-size-heading">
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="true" data-size="1200x600" aria-label="Landscape" data-i18n="collagePresetNameLandscape" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameLandscape">Landscape</span>
+                                <span class="visual-choice-grid__spec">1200 × 600 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="1080x1080" aria-label="Square (Instagram)" data-i18n="collagePresetNameSquare" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameSquare">Square (Instagram)</span>
+                                <span class="visual-choice-grid__spec">1080 × 1080 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="1200x628" aria-label="Facebook / OG" data-i18n="collagePresetNameFacebook" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameFacebook">Facebook / OG</span>
+                                <span class="visual-choice-grid__spec">1200 × 628 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="1080x1920" aria-label="Story" data-i18n="collagePresetNameStory" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameStory">Story</span>
+                                <span class="visual-choice-grid__spec">1080 × 1920 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="1920x1080" aria-label="Widescreen" data-i18n="collagePresetNameWidescreen" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameWidescreen">Widescreen</span>
+                                <span class="visual-choice-grid__spec">1920 × 1080 px</span>
+                            </button>
+                            <button type="button" class="visual-choice-grid__item" role="radio" aria-checked="false" data-size="custom" aria-label="Custom size" data-i18n="collagePresetNameCustom" data-i18n-attr="aria-label">
+                                <span class="visual-choice-grid__label" data-i18n="collagePresetNameCustom">Custom size</span>
+                            </button>
                         </div>
                         <div id="collage-custom-size-row" class="collage-custom-size collage-two-col is-hidden">
                             <div>
