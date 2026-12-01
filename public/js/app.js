@@ -523,7 +523,8 @@
         });
         els['compress-preview-download']?.addEventListener('click', () => {
             const dl = els['compress-preview-download'];
-            if (dl?.download) window.NexusTools?.trackDownload?.(dl.download, 'compress');
+            const task = state.selectedTaskId ? state.tasks.get(state.selectedTaskId) : null;
+            if (dl?.download) window.NexusTools?.trackDownload?.(dl.download, 'compress', task?.compressedSize);
         });
         els['view-cards'].addEventListener('click', () => setViewMode('cards'));
         els['view-table'].addEventListener('click', () => setViewMode('table'));
@@ -532,7 +533,10 @@
         document.getElementById('results-container')?.addEventListener('click', (e) => {
             const link = e.target.closest('.download-btn, .download-row');
             if (link?.download) {
-                window.NexusTools?.trackDownload?.(link.download, 'compress');
+                const card = link.closest('[data-task-id], .result-card, tr');
+                const id = card?.dataset?.taskId || card?.getAttribute('data-id');
+                const task = id ? state.tasks.get(id) : null;
+                window.NexusTools?.trackDownload?.(link.download, 'compress', task?.compressedSize);
             }
         });
 
@@ -1209,7 +1213,7 @@
         card.querySelector('.download-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
             const dl = e.currentTarget;
-            if (dl?.download) window.NexusTools?.trackDownload?.(dl.download, 'compress');
+            if (dl?.download) window.NexusTools?.trackDownload?.(dl.download, 'compress', task?.compressedSize);
         });
         card.querySelector('.print-btn')?.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -2000,7 +2004,7 @@
             if (zipLabel) zipLabel.textContent = tf('zipDone', null, 'Done — starting download');
 
             const url = URL.createObjectURL(content);
-            triggerDownload(url, 'funadventure-batch.zip', 'compress');
+            triggerDownload(url, 'funadventure-batch.zip', 'compress', content?.size);
             URL.revokeObjectURL(url);
             toast('ZIP downloaded', 'success');
         } catch (err) {
@@ -2017,8 +2021,8 @@
         }
     }
 
-    function triggerDownload(url, name, toolName = 'compress') {
-        window.NexusTools?.trackDownload?.(name, toolName);
+    function triggerDownload(url, name, toolId = 'compress', byteSize) {
+        window.NexusTools?.trackDownload?.(name, toolId, byteSize);
         const a = document.createElement('a');
         a.href = url;
         a.download = name;

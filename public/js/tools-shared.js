@@ -44,15 +44,72 @@ window.NexusTools = (function () {
         return `${resolved}?v=${appVersion()}`;
     }
 
-    function trackDownload(filename, toolName = 'unknown') {
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-            event: 'tool_conversion',
-            event_category: 'engagement',
-            event_label: 'file_downloaded',
-            file_name: filename,
-            tool_name: toolName,
-        });
+    const TRACK_ALLOWED_KEYS = {
+        tool_id: 1,
+        preset: 1,
+        verdict: 1,
+        failed_checks: 1,
+        unverified_checks: 1,
+        source: 1,
+        file_ext: 1,
+        size_bucket: 1,
+        ui_lang: 1,
+    };
+
+    function uiLang() {
+        const lang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
+        return lang.startsWith('ar') ? 'ar' : 'en';
+    }
+
+    function truncateParam(value) {
+        const s = String(value == null ? '' : value);
+        return s.length > 100 ? s.slice(0, 100) : s;
+    }
+
+    function fileExtFromName(filename) {
+        const name = String(filename || '');
+        const m = name.match(/\.([a-z0-9]+)$/i);
+        return m ? m[1].toLowerCase() : '';
+    }
+
+    function sizeBucket(bytes) {
+        const n = Number(bytes);
+        if (!Number.isFinite(n) || n < 0) return '';
+        if (n < 100 * 1024) return '<100KB';
+        if (n < 200 * 1024) return '100-200KB';
+        if (n < 500 * 1024) return '200-500KB';
+        if (n < 1024 * 1024) return '500KB-1MB';
+        if (n < 5 * 1024 * 1024) return '1-5MB';
+        return '>5MB';
+    }
+
+    /** Privacy-safe GTM dataLayer push — only allowlisted keys; never file names or image data. */
+    function track(eventName, params) {
+        try {
+            if (!eventName) return;
+            const out = { event: String(eventName), ui_lang: uiLang() };
+            const src = params && typeof params === 'object' ? params : {};
+            Object.keys(src).forEach((key) => {
+                if (!TRACK_ALLOWED_KEYS[key] || key === 'ui_lang') return;
+                const val = src[key];
+                if (val == null || val === '') return;
+                out[key] = truncateParam(val);
+            });
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push(out);
+        } catch (_) {
+            /* tracking must never break a tool */
+        }
+    }
+
+    function trackDownload(filename, toolId = 'unknown', byteSize) {
+        const params = {
+            tool_id: toolId || 'unknown',
+            file_ext: fileExtFromName(filename),
+        };
+        const bucket = sizeBucket(byteSize);
+        if (bucket) params.size_bucket = bucket;
+        track('tool_conversion', params);
         try {
             window.__nexusShowPwaPrompt?.();
         } catch (_) {
@@ -60,8 +117,8 @@ window.NexusTools = (function () {
         }
     }
 
-    function downloadBlob(blob, filename, toolName = 'unknown') {
-        trackDownload(filename, toolName);
+    function downloadBlob(blob, filename, toolId = 'unknown') {
+        trackDownload(filename, toolId, blob && blob.size);
 
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -563,8 +620,11 @@ window.NexusTools = (function () {
     return {
         toast,
         formatBytes,
+        track,
         trackDownload,
         downloadBlob,
+        fileExtFromName,
+        sizeBucket,
         appVersion,
         assetUrl,
         resolveAsset,

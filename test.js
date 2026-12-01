@@ -199,6 +199,72 @@ createTestImage().then(() => {
             }
             console.log('Mobile compression settings collapse test passed.');
 
+            // Photo Checker privacy-safe dataLayer funnel events
+            await page.setViewport({ width: 1280, height: 900, isMobile: false, hasTouch: false });
+            await page.goto(`http://localhost:${PORT}/tools/photo-checker/`, {
+                waitUntil: 'domcontentloaded',
+                timeout: 30000,
+            });
+            await page.waitForSelector('#tool-panel-photo-checker:not(.is-hidden)', { timeout: 10000 });
+            const dlMark = await page.evaluate(() => {
+                window.dataLayer = window.dataLayer || [];
+                window.__NEXUS_TEST_DL_MARK = window.dataLayer.length;
+                return window.__NEXUS_TEST_DL_MARK;
+            });
+            const pcInput = await page.$('#pc-file-input');
+            if (!pcInput) throw new Error('Photo Checker file input missing');
+            await pcInput.uploadFile(TEST_IMAGE);
+            await page.waitForFunction(
+                () => {
+                    const dl = window.dataLayer || [];
+                    const mark = window.__NEXUS_TEST_DL_MARK || 0;
+                    const slice = dl.slice(mark);
+                    const started = slice.some((e) => e && e.event === 'photo_check_started');
+                    const result = slice.some((e) => e && e.event === 'photo_check_result');
+                    return started && result;
+                },
+                { timeout: 45000 }
+            );
+            const fixtureName = path.basename(TEST_IMAGE);
+            const dlAudit = await page.evaluate(
+                (mark, bannedName) => {
+                    const dl = window.dataLayer || [];
+                    const slice = dl.slice(mark || 0);
+                    const started = slice.find((e) => e && e.event === 'photo_check_started');
+                    const result = slice.find((e) => e && e.event === 'photo_check_result');
+                    const hasFileNameKey = dl.some(
+                        (e) => e && typeof e === 'object' && Object.prototype.hasOwnProperty.call(e, 'file_name')
+                    );
+                    const hasFixtureName = dl.some((e) => {
+                        if (!e || typeof e !== 'object') return false;
+                        return Object.values(e).some((v) => v === bannedName);
+                    });
+                    return {
+                        started: Boolean(started),
+                        result: Boolean(result),
+                        startedPreset: started?.preset || '',
+                        resultVerdict: result?.verdict || '',
+                        hasFileNameKey,
+                        hasFixtureName,
+                    };
+                },
+                dlMark,
+                fixtureName
+            );
+            if (!dlAudit.started || !dlAudit.result) {
+                throw new Error(`Photo Checker dataLayer events missing: ${JSON.stringify(dlAudit)}`);
+            }
+            if (dlAudit.hasFileNameKey) {
+                throw new Error('dataLayer must not contain file_name keys');
+            }
+            if (dlAudit.hasFixtureName) {
+                throw new Error(`dataLayer must not contain fixture file name ${fixtureName}`);
+            }
+            console.log('Photo Checker dataLayer funnel test passed.', {
+                preset: dlAudit.startedPreset,
+                verdict: dlAudit.resultVerdict,
+            });
+
             const hasBuiltCss = fs.existsSync(path.join(DIST, 'css', 'app.css'));
             if (!hasBuiltCss) {
                 console.error('Missing dist/css/app.css');

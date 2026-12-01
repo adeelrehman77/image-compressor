@@ -259,6 +259,9 @@ When adding new tools or guides, add entries with:
 - Photo sheet: inside `#passport-sidebar-export` in `index.html` — layout selector `#passport-print-layout`, crop marks `#passport-crop-marks`, print button `#passport-print-window` — handled in `passport-studio.js::printPhotoSheet()`
 - Print CSS: `@media print` block + `.btn-print` in `nexus-extras.css`
 
+## Analytics
+- Privacy-safe events: `NexusTools.track(eventName, params)` in `tools-shared.js` → `window.dataLayer` (GTM only). Allowed keys only (`tool_id`, `preset`, `verdict`, `failed_checks`, `unverified_checks`, `source`, `file_ext`, `size_bucket`, `ui_lang`). **Never** send file names or image/face data. See `GOOGLE_TAGS.md` → Custom events.
+
 ## UX Polish
 - Savings badge: `.result-savings-badge` on result cards in `app.js` — prominent `−{n}%` shown on completion; `is-minimal` class when < 5%
 - Empty states: `.empty-state-friendly` used in `#compress-preview-empty`, `#pc-results-empty`. The redundant `#rd-empty-state` (Redactor) and `#up-empty-state` (AI Upscaler) were removed 2026-08-16 — those tools rely on their drop zone alone.

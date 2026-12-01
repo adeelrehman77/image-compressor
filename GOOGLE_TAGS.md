@@ -76,6 +76,31 @@ Stream warning *"Data collection isn't active"* can take **24–48 hours** to cl
 
 ---
 
+## Custom events (dataLayer)
+
+All custom events go through **`NexusTools.track(eventName, params)`** in `public/js/tools-shared.js`, which pushes to `window.dataLayer` for GTM container **GTM-K59TSM95**.
+
+### Privacy rules
+
+- **Never** send file names, file contents, image/face data, EXIF, or user-typed text.
+- Only these parameter keys are kept (anything else is dropped silently):  
+  `tool_id`, `preset`, `verdict`, `failed_checks`, `unverified_checks`, `source`, `file_ext`, `size_bucket`, `ui_lang`
+- String values are truncated to 100 characters.
+- `ui_lang` is added automatically (`en` or `ar` from `<html lang>`).
+
+### Events
+
+| Event | When | Parameters |
+|-------|------|------------|
+| `tool_conversion` | Successful download (any tool) | `tool_id`, `file_ext`, `size_bucket` (`<100KB`, `100-200KB`, `200-500KB`, `500KB-1MB`, `1-5MB`, `>5MB`) |
+| `photo_check_started` | Photo Checker check begins | `tool_id=photo-checker`, `preset` (e.g. `emirates-ica`), `source` (`file` / `camera` / `drop` / `paste`), `file_ext`, `size_bucket` |
+| `photo_check_result` | Photo Checker check finishes | `tool_id=photo-checker`, `preset`, `verdict` (`pass` / `fixable` / `fail` / `incomplete`), `failed_checks` (comma-separated internal ids), `unverified_checks` (comma-separated skip ids) |
+| `photo_fix_clicked` | “Fix in ID Photo Studio” CTA | `tool_id=photo-checker`, `preset`, `failed_checks` |
+
+Wire these as GA4 Event tags in GTM (Custom Event triggers). Do **not** add a second GTM snippet or `gtag.js` in site code.
+
+---
+
 ## Changing IDs later
 
 | Change | Action |

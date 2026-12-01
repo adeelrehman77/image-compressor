@@ -61,6 +61,36 @@
     let analysisCanvas = null;
     /** Bumped on reset/new photo so in-flight runCheck() exits cleanly. */
     let checkGen = 0;
+    let lastInputSource = 'file';
+    let lastFailedChecks = '';
+    let lastPresetId = 'emirates-ica';
+
+    function trackPc(eventName, params) {
+        try {
+            window.NexusTools?.track?.(eventName, { tool_id: 'photo-checker', ...params });
+        } catch (_) {
+            /* ignore */
+        }
+    }
+
+    function analyticsVerdict(verdict) {
+        if (verdict === 'review') return 'fixable';
+        return verdict;
+    }
+
+    function checksCsv(checks, status) {
+        return checks
+            .filter((c) => c.status === status)
+            .map((c) => c.id)
+            .join(',');
+    }
+
+    function fileMeta(file) {
+        return {
+            file_ext: window.NexusTools?.fileExtFromName?.(file?.name) || '',
+            size_bucket: window.NexusTools?.sizeBucket?.(file?.size) || '',
+        };
+    }
 
     function tf(key, vars, fallback) {
         const s = window.__NEXUS_TF ? window.__NEXUS_TF(key, vars) : '';
@@ -236,7 +266,8 @@
         document.getElementById('pc-score').textContent = '';
     }
 
-    async function loadPhotoFile(file) {
+    async function loadPhotoFile(file, source) {
+        if (source) lastInputSource = source;
         const isHeic = file && (file.type === 'image/heic' || file.type === 'image/heif' || /\.(heic|heif)$/i.test(file.name || ''));
         if (isHeic) {
             try {
@@ -765,6 +796,9 @@
             const verdict = computeVerdict(checks);
             const fixCount = checks.filter((c) => c.status === 'fail' || c.status === 'warn').length;
             const skipCount = checks.filter((c) => c.status === 'skip').length;
+            const failedIds = checksCsv(checks, 'fail');
+            const unverifiedIds = checksCsv(checks, 'skip');
+            lastFailedChecks = failedIds;
             if (verdict === 'fail') {
                 badge.textContent = `❌ ${tf('pcFail', null, 'FAIL')}`;
                 badge.classList.add('pc-verdict-badge--fail');
@@ -790,6 +824,12 @@
                 score.textContent = tf('pcScorePass', { passed, total }, 'Ready to upload');
                 score.classList.add('pc-score--pass');
             }
+            trackPc('photo_check_result', {
+                preset: lastPresetId,
+                verdict: analyticsVerdict(verdict),
+                failed_checks: failedIds,
+                unverified_checks: unverifiedIds,
+            });
             updateCta(checks, verdict);
             scrollToResults();
         }, summaryDelay);
@@ -880,6 +920,15 @@
             return;
         }
 
+        lastPresetId = portalId;
+        const meta = fileMeta(file);
+        trackPc('photo_check_started', {
+            preset: portalId,
+            source: lastInputSource || 'file',
+            file_ext: meta.file_ext,
+            size_bucket: meta.size_bucket,
+        });
+
         setScanActive(true);
         let detection = null;
         const modelsOk = modelsReady || (await loadModels());
@@ -940,6 +989,10 @@
 
     async function sendToPassportStudio() {
         if (!currentFile) return;
+        trackPc('photo_fix_clicked', {
+            preset: lastPresetId || document.getElementById('pc-portal-select')?.value || 'emirates-ica',
+            failed_checks: lastFailedChecks,
+        });
         try {
             await window.NexusTools.ensureTool('passport-studio');
             if (window.__NEXUS_NAVIGATE_TOOL) await window.__NEXUS_NAVIGATE_TOOL('passport-studio');
@@ -980,8 +1033,8 @@
         if (runBtn) runBtn.disabled = true;
     }
 
-    function handleIncomingFile(file) {
-        if (file) loadPhotoFile(file);
+    function handleIncomingFile(file, source) {
+        if (file) loadPhotoFile(file, source);
     }
 
     runWhenReady(() => {
@@ -993,17 +1046,17 @@
         bindDropZone(dropZone, fileInput, (files) => {
             const list = [...files];
             const f = list.find(isJpegOrPng) || list.find((x) => x && (x.type === 'image/heic' || x.type === 'image/heif' || /\.(heic|heif)$/i.test(x.name || '')));
-            if (f) loadPhotoFile(f);
+            if (f) loadPhotoFile(f, 'drop');
             else toast(tf('pcNeedJpegPng', null, 'Please use a JPEG or PNG photo.'), 'warn');
         });
 
         fileInput?.addEventListener('change', () => {
-            handleIncomingFile(fileInput.files?.[0]);
+            handleIncomingFile(fileInput.files?.[0], 'file');
             fileInput.value = '';
         });
 
         cameraInput?.addEventListener('change', () => {
-            handleIncomingFile(cameraInput.files?.[0]);
+            handleIncomingFile(cameraInput.files?.[0], 'camera');
             cameraInput.value = '';
         });
 
@@ -1024,5 +1077,7 @@
         });
     });
 
-    window.__NEXUS_PHOTO_CHECKER_LOAD_FILE = loadPhotoFile;
+    window.__NEXUS_PHOTO_CHECKER_LOAD_FILE = function (file) {
+        return loadPhotoFile(file, 'paste');
+    };
 })();
