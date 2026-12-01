@@ -27,16 +27,14 @@ const AR_HERO_SUB =
     'JPEG وPNG وWebP وAVIF. ملفاتك لا تغادر هذا الجهاز أبداً.';
 
 function up(ref) {
+    /* Prefer root-absolute URLs from source. Only lift leftover relatives for /ar/. */
     return ref
-        .replace(/href="css\//g, 'href="../css/')
-        .replace(/href="icons\//g, 'href="../icons/')
-        .replace(/href="guides\//g, 'href="../guides/')
-        .replace(/href="privacy"/g, 'href="../privacy"')
-        .replace(/href="terms"/g, 'href="../terms"')
-        .replace(/href="docs"/g, 'href="../docs"')
-        .replace(/href="contact"/g, 'href="../contact"')
-        .replace(/href="manifest\.json"/g, 'href="../manifest.json"')
-        .replace(/src="js\//g, 'src="../js/');
+        .replace(/href="(?!\/|https?:|#|mailto:)(css\/)/g, 'href="/$1')
+        .replace(/href="(?!\/|https?:|#|mailto:)(icons\/)/g, 'href="/$1')
+        .replace(/href="(?!\/|https?:|#|mailto:)(guides\/)/g, 'href="/$1')
+        .replace(/href="(?!\/|https?:|#|mailto:)(privacy|terms|docs|contact|about)"/g, 'href="/$1"')
+        .replace(/href="(?!\/)manifest\.json"/g, 'href="/manifest.json"')
+        .replace(/src="(?!\/|https?:)(js\/)/g, 'src="/$1');
 }
 
 const AR_FAQ_SCHEMA = [
@@ -83,7 +81,9 @@ function buildArIndex(opts = {}) {
     let html = fs.readFileSync(src, 'utf8');
 
     html = up(html);
-    html = html.replace(/data-locale-href-en="guides\//g, 'data-locale-href-en="../guides/');
+    html = html.replace(/data-locale-href-en="(?!\/)guides\//g, 'data-locale-href-en="/guides/');
+    html = html.replace(/data-locale-href-ar="\.\.\/guides\//g, 'data-locale-href-ar="/guides/');
+    html = html.replace(/data-locale-href-ar="(?!\/)guides\//g, 'data-locale-href-ar="/guides/');
 
     html = html.replace(/<html lang="en"([^>]*)>/, '<html lang="ar" dir="rtl"$1>');
 

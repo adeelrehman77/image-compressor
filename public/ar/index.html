@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light" data-app-version="20260626.1936">
 <head>
     <meta charset="UTF-8">
-    <script src="../js/sentry-init.js?v=20260626.1936" defer></script>
+    <script src="/js/sentry-init.js?v=20260626.1936" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="NexusCompress — ضاغط صور مجاني. تصغير JPEG وPNG وWebP وAVIF في متصفحك — بدون رفع، 100% خاص.">
     <meta name="application-name" content="NexusCompress">
@@ -13,9 +13,9 @@
     <link rel="alternate" hreflang="en" href="https://compress.funadventure.ae/">
     <link rel="alternate" hreflang="ar-AE" href="https://compress.funadventure.ae/ar/">
     <link rel="alternate" hreflang="x-default" href="https://compress.funadventure.ae/">
-    <link rel="preload" href="../css/app.css?v=20260626.1936" as="style">
-    <link rel="preload" href="../css/files/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="../css/files/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/css/app.css?v=20260626.1936" as="style">
+    <link rel="preload" href="/css/files/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/css/files/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
     <meta property="og:url" content="https://compress.funadventure.ae/ar/">
     <meta property="og:site_name" content="NexusCompress">
     <meta property="og:title" content="ضاغط صور مجاني | NexusCompress">
@@ -35,11 +35,11 @@
     <!-- Google Search Console: add verification meta tag from Search Console > Settings > Ownership verification -->
     <title>ضاغط صور مجاني | NexusCompress</title>
     <!-- locale.js stays sync: sets lang/dir/__NEXUS_LOCALE before paint (critical for /ar/ RTL) -->
-    <script src="../js/locale.js?v=20260626.1936"></script>
-    <script src="../js/i18n.js?v=20260626.1936" defer></script>
-    <script src="../js/tool-meta.js?v=20260626.1936" defer></script>
-    <script src="../js/tool-routes.js?v=20260626.1936" defer></script>
-    <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="/js/locale.js?v=20260626.1936"></script>
+    <script src="/js/i18n.js?v=20260626.1936" defer></script>
+    <script src="/js/tool-meta.js?v=20260626.1936" defer></script>
+    <script src="/js/tool-routes.js?v=20260626.1936" defer></script>
+    <script src="/js/site-header.js?v=20260626.1936" defer></script>
     <!-- SEO: #hash tools share this URL — never add FAQPage JSON-LD here (see scripts/seo-faq-policy.js). -->
     <script type="application/ld+json">
     {
@@ -90,14 +90,14 @@
       ]
     }
     </script>
-    <link rel="manifest" href="../manifest.json">
-    <link rel="icon" href="../icons/icon-192.png" type="image/png">
-    <link rel="apple-touch-icon" href="../icons/icon-192.png">
-    <link rel="stylesheet" href="../css/app.css?v=20260626.1936">
-    <link rel="stylesheet" href="../css/tokens.css?v=20260626.1936">
-    <link rel="stylesheet" href="../css/nexus-extras.css?v=20260626.1936">
-    <script src="../js/ga-config.js?v=20260626.1936" defer></script>
-    <script src="../js/gtm.js?v=20260626.1936" defer></script>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="stylesheet" href="/css/app.css?v=20260626.1936">
+    <link rel="stylesheet" href="/css/tokens.css?v=20260626.1936">
+    <link rel="stylesheet" href="/css/nexus-extras.css?v=20260626.1936">
+    <script src="/js/ga-config.js?v=20260626.1936" defer></script>
+    <script src="/js/gtm.js?v=20260626.1936" defer></script>
 </head>
 <body class="app-body">
 
@@ -106,7 +106,7 @@
     <div id="toast-root" class="toast-root" role="region" aria-live="polite" aria-label="Notifications"></div>
 
     <header class="site-header">
-        <div class="site-header__inner max-width-wrap">
+        <div class="site-header__inner">
             <a href="/" class="site-logo" data-tool="compress" data-tool-home data-locale-home>
                 <svg class="brand-mark" width="16" height="20" viewBox="0 0 16 20" aria-hidden="true" focusable="false">
                     <rect class="brand-mark__frame" x="1" y="1" width="14" height="18" fill="none" stroke-width="1.5"/>
@@ -210,32 +210,13 @@
         </header>
 
         <div class="app-grid compress-app-grid">
-            <nav class="workflow-steps workflow-steps--redesign compress-workflow-strip" aria-label="How it works">
-                <div class="workflow-steps__list">
-                    <div class="workflow-steps__item is-active" data-step="upload">
-                        <span class="workflow-steps__num" aria-hidden="true">1</span>
-                        <span class="workflow-steps__label"><strong data-i18n="stepAdd">إضافة ملفات</strong></span>
-                    </div>
-                    <span class="workflow-steps__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#arrow-right"></use></svg></span>
-                    <div class="workflow-steps__item" data-step="settings">
-                        <span class="workflow-steps__num" aria-hidden="true">2</span>
-                        <span class="workflow-steps__label"><strong data-i18n="stepConfigure">الإعدادات</strong></span>
-                    </div>
-                    <span class="workflow-steps__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#arrow-right"></use></svg></span>
-                    <div class="workflow-steps__item" data-step="download">
-                        <span class="workflow-steps__num" aria-hidden="true">3</span>
-                        <span class="workflow-steps__label"><strong data-i18n="stepReview">مراجعة وتصدير</strong></span>
-                    </div>
-                </div>
-            </nav>
-
             <div class="main-col compress-main-col">
                 <section id="drop-zone" class="drop-zone" tabindex="0" aria-label="Drop images here or browse files">
                     <div class="drop-zone-icon" aria-hidden="true">
-                        <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                        <svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg>
                     </div>
                     <p class="drop-zone-title" data-i18n="dropTitle">اسحب صورك هنا</p>
-                    <p class="drop-zone-subtitle" data-i18n="dropSub">أضف الملفات · اضبط إعدادات الضغط · ثم ابدأ عندما تكون جاهزاً</p>
+                    <p class="drop-zone-subtitle" data-i18n="dropSub">اسحب الصور هنا أو اخترها من الأسفل.</p>
                     <div class="drop-zone-formats" aria-hidden="true">
                         <span class="drop-zone-format-tag">JPEG</span>
                         <span class="drop-zone-format-tag">PNG</span>
@@ -575,9 +556,7 @@
     <div id="tool-panel-images-to-pdf" class="tool-panel is-hidden" data-tool-panel="images-to-pdf" role="tabpanel" aria-labelledby="tab-images-to-pdf" aria-hidden="true" tabindex="-1">
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#files"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroItpTitle">صور إلى PDF</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroItpTitle">صور إلى PDF</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroItpSub">دمج مسوح JPEG/PNG في ملف PDF واحد لبوابات الإمارات — يعمل محلياً في متصفحك.</p>
             </div>
@@ -625,9 +604,7 @@
     <div id="tool-panel-pdf-suite" class="tool-panel is-hidden" data-tool-panel="pdf-suite" role="tabpanel" aria-labelledby="tab-pdf-suite" aria-hidden="true" tabindex="-1">
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#merge"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroPdfTitle">دمج وتقسيم PDF</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPdfTitle">دمج وتقسيم PDF</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPdfSub">دمج ملفات PDF أو استخراج الصفحات — خاص بالكامل في متصفحك.</p>
             </div>
@@ -814,9 +791,7 @@
     <div id="tool-panel-svg" class="tool-panel is-hidden" data-tool-panel="svg" role="tabpanel" aria-labelledby="tab-svg" aria-hidden="true" tabindex="-1">
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#file-type"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroSvgTitle">تحسين SVG</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroSvgTitle">تحسين SVG</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroSvgSub">إزالة البيانات الوصفية والزوائد من ملفات SVG قبل النشر.</p>
             </div>
@@ -865,9 +840,7 @@
     <div id="tool-panel-passport-studio" class="tool-panel is-hidden" data-tool-panel="passport-studio" role="tabpanel" aria-labelledby="tab-passport-studio" aria-hidden="true" tabindex="-1">
         <div id="passport-studio-workspace" class="tool-workspace passport-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroPassportTitle">استوديو صور الهوية</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPassportTitle">استوديو صور الهوية</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPassportSub">إعدادات بوابات الإمارات، قص الهوية الإماراتية، جواز الهند، OCI، وورق VFS — أدوات الصور الحكومية في استوديو واحد.</p>
             </div>
@@ -917,7 +890,6 @@
                             <span class="settings-card__header-left">
                                 <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
                                 <span data-i18n="uaePresets">إعدادات بوابات الإمارات</span>
-                                <span class="uae-label" data-i18n="popular">الأكثر استخداماً</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
                         </button>
@@ -1026,13 +998,8 @@
 
     <div id="tool-panel-photo-checker" class="tool-panel is-hidden" data-tool-panel="photo-checker" role="tabpanel" aria-labelledby="tab-photo-checker" aria-hidden="true" tabindex="-1">
         <div class="tool-workspace photo-checker-workspace max-width-wrap">
-            <div class="pc-privacy-banner chip chip-success" role="status">
-                <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="pcPrivacyBanner">تحليل الصور يتم بالكامل في متصفحك — لا يتم رفع أي شيء</span>
-            </div>
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg>
                     <h2 class="tool-heading" data-i18n="pcPageH1">فاحص صور الهوية الإماراتية والتأشيرة</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPhotoCheckerSub">10 فحوصات آلية لصور ICA والهوية الإماراتية وMOHRE — بالكامل في متصفحك، دون رفع.</p>
@@ -1067,6 +1034,10 @@
                             <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">اختر صورة</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
                             <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">التقاط صورة</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
                         </div>
+                        <p class="pc-privacy-note" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="pcPrivacyBanner">صورتك تبقى على هذا الجهاز.</span>
+                        </p>
                     </section>
                     <div id="pc-preview-wrap" class="pc-preview-wrap is-hidden">
                         <p class="pc-bio-label-outside pc-bio-label-outside--hair" data-i18n="pcBioHairOutside">↑ أعلى الشعر</p>
@@ -1143,7 +1114,7 @@
                     <summary data-i18n="pcFaq5Q">ماذا يعني «تعذّر التحقق»؟</summary>
                     <div class="faq-answer"><p data-i18n="pcFaq5A">لم يستطع الذكاء الاصطناعي إيجاد وجه بوضوح كافٍ لقياس ذلك العنصر. استخدم صورة بإضاءة جيدة ومواجهة للكاميرا ثم أعد المحاولة.</p></div>
                 </details>
-                <p class="guide-related"><a href="guides/uae-photo-compliance-checker-ar" data-locale-href-en="../guides/uae-photo-compliance-checker" data-locale-href-ar="guides/uae-photo-compliance-checker-ar" data-i18n="pcSeoGuideLink">دليل متطلبات صورة الهوية الإماراتية</a></p>
+                <p class="guide-related"><a href="/guides/uae-photo-compliance-checker-ar" data-locale-href-en="/guides/uae-photo-compliance-checker" data-locale-href-ar="/guides/uae-photo-compliance-checker-ar" data-i18n="pcSeoGuideLink">دليل متطلبات صورة الهوية الإماراتية</a></p>
             </section>
             <details class="seo-block seo-tool-panel-block">
             <summary data-i18n="seoBlockToggle">حول هذه الأداة</summary>
@@ -1166,9 +1137,7 @@
                 <span data-i18n="rdPrivacyBanner">مستندك لا يغادر جهازك أبداً — كل التعتيم يتم في متصفحك</span>
             </div>
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#eraser"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroRedactorTitle">تعتيم المستندات الآمن</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroRedactorTitle">تعتيم المستندات الآمن</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroRedactorSub">اعتِم أرقام الجواز والهوية وخطوط MRZ وبيانات البنك قبل المشاركة مع جهات العمل أو الوسطاء.</p>
             </div>
@@ -1282,7 +1251,7 @@
                 <p>Black fill is more secure than blur. Blurred text can sometimes be partially recovered using image processing techniques. For maximum security, always use black fill over passport numbers, ID numbers, and MRZ lines.</p>
                 <h3>Does this tool upload my documents?</h3>
                 <p>No. All redaction is performed entirely inside your browser using the HTML5 Canvas API. Your documents are never sent to any server, stored anywhere, or seen by anyone. The tool works even without an internet connection once the page has loaded.</p>
-                <p class="guide-related"><a href="guides/redact-emirates-id-documents-ar" data-locale-href-en="../guides/redact-emirates-id-documents" data-locale-href-ar="guides/redact-emirates-id-documents-ar" data-i18n="rdSeoGuideLink">كيفية تعتيم مستندات الهوية</a></p>
+                <p class="guide-related"><a href="/guides/redact-emirates-id-documents-ar" data-locale-href-en="/guides/redact-emirates-id-documents" data-locale-href-ar="/guides/redact-emirates-id-documents-ar" data-i18n="rdSeoGuideLink">كيفية تعتيم مستندات الهوية</a></p>
             </section>
             </details>
         </div>
@@ -1308,9 +1277,7 @@
                 <span data-i18n="upPrivacyBanner">صورتك لا تغادر هذا الجهاز — التكبير بالذكاء الاصطناعي يعمل بالكامل في متصفحك</span>
             </div>
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#maximize-2"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroUpscalerTitle">تكبير الصور بالذكاء الاصطناعي</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroUpscalerTitle">تكبير الصور بالذكاء الاصطناعي</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroUpscalerSub">كبّر الصور ٢× أو ٤× باستخدام Real-ESRGAN — تفاصيل أوضح، بدون رفع، يعمل على جهازك.</p>
             </div>
@@ -1440,7 +1407,7 @@
                 <p>AI upscaling works best on photos, portraits, and natural images. It is particularly effective for rescuing old low-resolution photos, upscaling AI-generated images for print, enhancing product photos from suppliers, and improving scanned document clarity before portal uploads.</p>
                 <h3>Does the upscaler work offline?</h3>
                 <p>Once the AI model has been downloaded on first use (~5 MB), it is cached in your browser. All subsequent upscaling runs entirely offline — no internet connection is needed.</p>
-                <p class="guide-related"><a href="guides/ai-image-upscaler-browser-ar" data-locale-href-en="../guides/ai-image-upscaler-browser" data-locale-href-ar="guides/ai-image-upscaler-browser-ar" data-i18n="upSeoGuideLink">دليل تكبير الصور بالذكاء الاصطناعي</a></p>
+                <p class="guide-related"><a href="/guides/ai-image-upscaler-browser-ar" data-locale-href-en="/guides/ai-image-upscaler-browser" data-locale-href-ar="/guides/ai-image-upscaler-browser-ar" data-i18n="upSeoGuideLink">دليل تكبير الصور بالذكاء الاصطناعي</a></p>
             </section>
             </details>
         </div>
@@ -1449,9 +1416,7 @@
     <div id="tool-panel-heic-converter" class="tool-panel is-hidden" data-tool-panel="heic-converter" role="tabpanel" aria-labelledby="tab-heic-converter" aria-hidden="true" tabindex="-1">
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#file-image"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroHeicTitle">محوّل HEIC</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroHeicTitle">محوّل HEIC</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroHeicSub">حوّل صور iPhone بصيغة HEIC وHEIF إلى JPEG أو PNG أو WebP — بالكامل في متصفحك، بدون رفع.</p>
             </div>
@@ -1516,9 +1481,7 @@
     <div id="tool-panel-format-converter" class="tool-panel is-hidden" data-tool-panel="format-converter" role="tabpanel" aria-labelledby="tab-format-converter" aria-hidden="true" tabindex="-1">
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#rotate-cw"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroFmtTitle">محوّل الصيغ</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroFmtTitle">محوّل الصيغ</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroFmtSub">حوّل JPEG وPNG وWebP وAVIF وGIF إلى أي صيغة حديثة — دفعات، في المتصفح، بدون رفع.</p>
             </div>
@@ -1589,9 +1552,7 @@
     <div id="tool-panel-image-cropper" class="tool-panel is-hidden" data-tool-panel="image-cropper" role="tabpanel" aria-labelledby="tab-image-cropper" aria-hidden="true" tabindex="-1">
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroCropperTitle">مقص الصور</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroCropperTitle">مقص الصور</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroCropperSub">قص وتدوير وقلب الصور في متصفحك — ثم حمّل أو أرسل إلى الضاغط.</p>
             </div>
@@ -1686,9 +1647,7 @@
     <div id="tool-panel-collage-maker" class="tool-panel is-hidden" data-tool-panel="collage-maker" role="tabpanel" aria-labelledby="tab-collage-maker" aria-hidden="true" tabindex="-1">
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#grid"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroCollageTitle">صانع كولاج الصور</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroCollageTitle">صانع كولاج الصور</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroCollageSub">اجمع عدة صور في صورة واحدة — بدون رفع، يعمل في متصفحك.</p>
             </div>
@@ -1877,9 +1836,7 @@
                 <span data-i18n="rbgPrivacyBanner">صورتك لا تغادر جهازك — الذكاء الاصطناعي يعمل محلياً في متصفحك</span>
             </div>
             <div class="tool-header">
-                <div class="tool-header-title">
-                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#wand-2"></use></svg>
-                    <h2 class="tool-heading" data-i18n="heroRemoveBgTitle">إزالة الخلفية</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroRemoveBgTitle">إزالة الخلفية</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroRemoveBgSub">امسح خلفية الصور بالذكاء الاصطناعي محلياً — حمّل PNG شفاف بدون رفع.</p>
             </div>
@@ -2067,20 +2024,20 @@
             <p data-i18n-html="seoBatchBody">غيّر الحجم <strong>بالنسبة المئوية</strong> أو اقص إلى <strong>16:9 أو 4:3 أو مربع</strong>. أضف <strong>علامة مائية نصية أو شعار</strong> لدفعة كاملة ثم حمّل ZIP مع شريط تقدم.</p>
             <h2 class="seo-subheading" data-i18n="seoGuidesHeading">أدلة الضغط</h2>
             <ul class="seo-list guide-links">
-                <li><a href="../guides/uae-portal-compression-ar" data-locale-href-en="../guides/uae-portal-compression" data-locale-href-ar="../guides/uae-portal-compression-ar" data-i18n="seoGuideUae">ضغط صور بوابات الإمارات (200/500 ك.ب)</a></li>
-                <li><a href="../guides/compress-image-to-200kb-ar" data-locale-href-en="../guides/compress-image-to-200kb" data-locale-href-ar="../guides/compress-image-to-200kb-ar">Compress image to 200 KB (Emirates ID / ICA)</a></li>
-                <li><a href="../guides/compress-image-to-500kb-ar" data-locale-href-en="../guides/compress-image-to-500kb" data-locale-href-ar="../guides/compress-image-to-500kb-ar">Compress image to 500 KB (MOHRE)</a></li>
-                <li><a href="../guides/best-image-format-uae-government-portals-ar" data-locale-href-en="../guides/best-image-format-uae-government-portals" data-locale-href-ar="../guides/best-image-format-uae-government-portals-ar" data-i18n="seoGuideUaeFormat">أفضل صيغة صورة لبوابات حكومة الإمارات</a></li>
-                <li><a href="../guides/resize-photo-uae-visa-application-ar" data-locale-href-en="../guides/resize-photo-uae-visa-application" data-locale-href-ar="../guides/resize-photo-uae-visa-application-ar" data-i18n="seoGuideUaeVisa">تغيير حجم صورة تأشيرة الإمارات (ICA)</a></li>
-                <li><a href="../guides/compress-image-for-mohre-portal-ar" data-locale-href-en="../guides/compress-image-for-mohre-portal" data-locale-href-ar="../guides/compress-image-for-mohre-portal-ar" data-i18n="seoGuideMohre">ضغط صورة لبوابة MOHRE / العمل</a></li>
-                <li><a href="../guides/compress-image-for-whatsapp" data-i18n="seoGuideWhatsapp">ضغط صورة لواتساب</a></li>
-                <li><a href="../guides/reduce-image-size-email-attachments" data-i18n="seoGuideEmail">تصغير صورة لمرفقات البريد</a></li>
-                <li><a href="../guides/compress-images-real-estate-listings" data-i18n="seoGuideRealEstate">صور عقارات (بيوت، دوبيزل)</a></li>
-                <li><a href="../guides/reduce-image-size-for-wordpress" data-i18n="seoGuideWordpress">تصغير صورة لمواقع WordPress</a></li>
-                <li><a href="../guides/compress-jpeg-without-losing-quality" data-i18n="seoGuideJpeg">ضغط JPEG دون فقدان الجودة</a></li>
-                <li><a href="../guides/jpeg-vs-webp" data-i18n="seoGuideJpegWebp">JPEG مقابل WebP — أيهما تختار؟</a></li>
-                <li><a href="../guides/resize-images-for-instagram" data-i18n="seoGuideInstagram">تغيير حجم صور إنستغرام</a></li>
-                <li><a href="../guides/" data-i18n="seoGuideViewAll">جميع الأدلة</a></li>
+                <li><a href="/guides/uae-portal-compression-ar" data-locale-href-en="/guides/uae-portal-compression" data-locale-href-ar="/guides/uae-portal-compression-ar" data-i18n="seoGuideUae">ضغط صور بوابات الإمارات (200/500 ك.ب)</a></li>
+                <li><a href="/guides/compress-image-to-200kb-ar" data-locale-href-en="/guides/compress-image-to-200kb" data-locale-href-ar="/guides/compress-image-to-200kb-ar">Compress image to 200 KB (Emirates ID / ICA)</a></li>
+                <li><a href="/guides/compress-image-to-500kb-ar" data-locale-href-en="/guides/compress-image-to-500kb" data-locale-href-ar="/guides/compress-image-to-500kb-ar">Compress image to 500 KB (MOHRE)</a></li>
+                <li><a href="/guides/best-image-format-uae-government-portals-ar" data-locale-href-en="/guides/best-image-format-uae-government-portals" data-locale-href-ar="/guides/best-image-format-uae-government-portals-ar" data-i18n="seoGuideUaeFormat">أفضل صيغة صورة لبوابات حكومة الإمارات</a></li>
+                <li><a href="/guides/resize-photo-uae-visa-application-ar" data-locale-href-en="/guides/resize-photo-uae-visa-application" data-locale-href-ar="/guides/resize-photo-uae-visa-application-ar" data-i18n="seoGuideUaeVisa">تغيير حجم صورة تأشيرة الإمارات (ICA)</a></li>
+                <li><a href="/guides/compress-image-for-mohre-portal-ar" data-locale-href-en="/guides/compress-image-for-mohre-portal" data-locale-href-ar="/guides/compress-image-for-mohre-portal-ar" data-i18n="seoGuideMohre">ضغط صورة لبوابة MOHRE / العمل</a></li>
+                <li><a href="/guides/compress-image-for-whatsapp" data-i18n="seoGuideWhatsapp">ضغط صورة لواتساب</a></li>
+                <li><a href="/guides/reduce-image-size-email-attachments" data-i18n="seoGuideEmail">تصغير صورة لمرفقات البريد</a></li>
+                <li><a href="/guides/compress-images-real-estate-listings" data-i18n="seoGuideRealEstate">صور عقارات (بيوت، دوبيزل)</a></li>
+                <li><a href="/guides/reduce-image-size-for-wordpress" data-i18n="seoGuideWordpress">تصغير صورة لمواقع WordPress</a></li>
+                <li><a href="/guides/compress-jpeg-without-losing-quality" data-i18n="seoGuideJpeg">ضغط JPEG دون فقدان الجودة</a></li>
+                <li><a href="/guides/jpeg-vs-webp" data-i18n="seoGuideJpegWebp">JPEG مقابل WebP — أيهما تختار؟</a></li>
+                <li><a href="/guides/resize-images-for-instagram" data-i18n="seoGuideInstagram">تغيير حجم صور إنستغرام</a></li>
+                <li><a href="/guides/" data-i18n="seoGuideViewAll">جميع الأدلة</a></li>
             </ul>
             </div>
             </div>
@@ -2091,12 +2048,12 @@
 
         <section class="faq-section glass-panel" data-seo-scope="compress" aria-labelledby="faq-heading">
             <h2 id="faq-heading" class="faq-title" data-i18n="faqTitle">الأسئلة الشائعة</h2>
-            <p class="guide-related"><a href="guides/nexuscompress-image-compressor-faq-ar" data-locale-href-en="../guides/nexuscompress-image-compressor-faq" data-locale-href-ar="guides/nexuscompress-image-compressor-faq-ar" data-i18n="compressSeoGuideLink">الأسئلة الشائعة لضغط الصور</a></p>
+            <p class="guide-related"><a href="/guides/nexuscompress-image-compressor-faq-ar" data-locale-href-en="/guides/nexuscompress-image-compressor-faq" data-locale-href-ar="/guides/nexuscompress-image-compressor-faq-ar" data-i18n="compressSeoGuideLink">الأسئلة الشائعة لضغط الصور</a></p>
 
             <details class="faq-item" open>
                 <summary data-i18n="faq1Summary">كيف أضغط JPEG دون فقدان الجودة؟</summary>
                 <div class="faq-answer">
-                    <p data-i18n-html="faq1Answer">استخدم جودة بين <strong>75%</strong> و<strong>85%</strong> للصور. للويب، حوّل إلى WebP أو AVIF — غالباً ملفات أصغر بنفس الجودة البصرية. راجع <a href="../guides/compress-jpeg-without-losing-quality">دليل ضغط JPEG</a> أو <a href="../guides/uae-portal-compression-ar">دليل بوابات الإمارات</a>. استخدم شريط قبل/بعد في NexusCompress قبل التحميل.</p>
+                    <p data-i18n-html="faq1Answer">استخدم جودة بين <strong>75%</strong> و<strong>85%</strong> للصور. للويب، حوّل إلى WebP أو AVIF — غالباً ملفات أصغر بنفس الجودة البصرية. راجع <a href="/guides/compress-jpeg-without-losing-quality">دليل ضغط JPEG</a> أو <a href="/guides/uae-portal-compression-ar">دليل بوابات الإمارات</a>. استخدم شريط قبل/بعد في NexusCompress قبل التحميل.</p>
                 </div>
             </details>
 
@@ -2110,7 +2067,7 @@
             <details class="faq-item">
                 <summary data-i18n="faq3Summary">ما أفضل صيغة لتصغير حجم الصورة؟</summary>
                 <div class="faq-answer">
-                    <p data-i18n-html="faq3Answer">لمعظم المواقع، <strong>WebP</strong> توازن ممتاز (<a href="../guides/jpeg-vs-webp">قارن JPEG وWebP</a>). <strong>AVIF</strong> أصغر حيث مدعوم (<a href="../guides/avif-vs-webp">AVIF مقابل WebP</a>). استخدم <strong>JPEG</strong> للبريد؛ <strong>PNG</strong> للشفافية.</p>
+                    <p data-i18n-html="faq3Answer">لمعظم المواقع، <strong>WebP</strong> توازن ممتاز (<a href="/guides/jpeg-vs-webp">قارن JPEG وWebP</a>). <strong>AVIF</strong> أصغر حيث مدعوم (<a href="/guides/avif-vs-webp">AVIF مقابل WebP</a>). استخدم <strong>JPEG</strong> للبريد؛ <strong>PNG</strong> للشفافية.</p>
                 </div>
             </details>
 
@@ -2142,12 +2099,12 @@
         <p class="gov-disclaimer" data-i18n-html="govDisclaimerHtml">NexusCompress أداة مستقلة من <strong>Fun Adventure Media Studio</strong>. <strong>ليست تابعة لأي جهة حكومية</strong> ولا معتمدة منها. إعدادات البوابات مبنية على حدود منشورة علناً — تحقق من المتطلبات على: <a href="https://www.ica.gov.ae/" rel="noopener noreferrer" target="_blank">ICA (ica.gov.ae)</a>، <a href="https://www.mohre.gov.ae/" rel="noopener noreferrer" target="_blank">MOHRE (mohre.gov.ae)</a>، <a href="https://u.ae/" rel="noopener noreferrer" target="_blank">بوابة الإمارات (u.ae)</a>.</p>
         <p>© <span id="footer-year"></span> NexusCompress &nbsp;·&nbsp; <span class="version-chip" id="app-version" aria-label="Application version">v20260626.1936</span></p>
         <nav class="site-compliance-nav" aria-label="Legal and support">
-            <a href="../guides/" data-i18n="footerGuides">الأدلة</a>
-            <a href="about" data-i18n="footerAbout">من نحن</a>
-            <a href="../docs" data-i18n="footerDocs">التوثيق</a>
-            <a href="../privacy" data-i18n="privacyPolicy">سياسة الخصوصية</a>
-            <a href="../terms" data-i18n="footerTerms">شروط الخدمة</a>
-            <a href="../contact" data-i18n="footerContact">تواصل مع الدعم</a>
+            <a href="/guides/" data-i18n="footerGuides">الأدلة</a>
+            <a href="/about" data-i18n="footerAbout">من نحن</a>
+            <a href="/docs" data-i18n="footerDocs">التوثيق</a>
+            <a href="/privacy" data-i18n="privacyPolicy">سياسة الخصوصية</a>
+            <a href="/terms" data-i18n="footerTerms">شروط الخدمة</a>
+            <a href="/contact" data-i18n="footerContact">تواصل مع الدعم</a>
         </nav>
     </footer>
 
@@ -2226,14 +2183,14 @@
         </div>
     </div>
 
-    <script src="../js/tools-shared.js?v=20260626.1936" defer></script>
-    <script src="../js/tools-router.js?v=20260626.1936" defer></script>
-    <script src="../js/pwa-install.js?v=20260626.1936" defer></script>
-    <script src="../js/ads-config.js?v=20260626.1936" defer></script>
-    <script src="../js/ads.js?v=20260626.1936" defer></script>
-    <script src="../js/locale-ui.js?v=20260626.1936" defer></script>
-    <script src="../js/clipboard-paste.js?v=20260626.1936" defer></script>
-    <script src="../js/compare-slider.js?v=20260626.1936" defer></script>
+    <script src="/js/tools-shared.js?v=20260626.1936" defer></script>
+    <script src="/js/tools-router.js?v=20260626.1936" defer></script>
+    <script src="/js/pwa-install.js?v=20260626.1936" defer></script>
+    <script src="/js/ads-config.js?v=20260626.1936" defer></script>
+    <script src="/js/ads.js?v=20260626.1936" defer></script>
+    <script src="/js/locale-ui.js?v=20260626.1936" defer></script>
+    <script src="/js/clipboard-paste.js?v=20260626.1936" defer></script>
+    <script src="/js/compare-slider.js?v=20260626.1936" defer></script>
     <!-- Print frame: hidden normally, shown during window.print() via @media print -->
     <div id="print-frame"></div>
 
@@ -2246,7 +2203,7 @@
         </div>
     </div>
 
-    <script src="../js/app.js?v=20260626.1936" defer></script>
+    <script src="/js/app.js?v=20260626.1936" defer></script>
     <!-- Cloudflare Web Analytics (production only — skip localhost / CI) -->
     <script>
     (function () {

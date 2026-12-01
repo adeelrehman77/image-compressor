@@ -830,7 +830,23 @@ html:not(.dark) .codec-badge {
     margin-top: var(--space-2, 0.5rem);
 }
 .pc-take-photo {
-    display: none;
+    display: none !important;
+}
+.pc-privacy-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0.75rem 0 0;
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+.pc-privacy-note .icon {
+    flex-shrink: 0;
+}
+.pc-privacy-banner {
+    display: none !important;
 }
 .pc-faq-section {
     margin-top: var(--space-6, 1.5rem);
@@ -861,9 +877,9 @@ html:not(.dark) .codec-badge {
     max-width: 100%;
     overflow-wrap: anywhere;
 }
-@media (pointer: coarse) {
+@media (hover: none) and (pointer: coarse) {
     .pc-take-photo {
-        display: inline-flex;
+        display: inline-flex !important;
     }
     .drop-zone-paste-hint {
         display: none !important;
@@ -1101,32 +1117,26 @@ html:not(.dark) .codec-badge {
     -webkit-background-clip: initial;
 }
 .tool-heading {
-    font-family: var(--font-display, 'Syne', sans-serif);
-    font-size: var(--text-3xl, 1.75rem);
-    font-weight: var(--weight-black, 800);
-    color: var(--color-success, var(--color-success)); /* fallback if clip unsupported */
-    background: linear-gradient(135deg,
-        var(--color-success-lt, var(--color-success-lt)),
-        var(--color-success, var(--color-success))
-    );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-family: var(--font-sans);
+    font-size: var(--text-2xl, 1.9375rem);
+    font-weight: 600;
+    color: var(--text);
+    background: none;
+    -webkit-background-clip: border-box;
+    -webkit-text-fill-color: currentColor;
+    background-clip: border-box;
     margin: 0;
     line-height: 1.2;
     overflow: visible;
-    /* Prevent descender clip */
     padding-bottom: 0.06em;
 }
-/* Light mode: slightly darker gradient for better contrast on white */
 html:not(.dark) .tool-heading {
-    background: linear-gradient(135deg,
-        var(--color-success, var(--color-success)),
-        color-mix(in srgb, var(--color-success, var(--color-success)) 70%, #000)
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+}
+.tool-header__icon {
+    display: none !important;
 }
 .tool-subtitle {
     font-size: var(--text-base, 0.875rem);

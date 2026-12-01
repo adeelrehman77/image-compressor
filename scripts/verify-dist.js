@@ -297,4 +297,87 @@ if (!fs.existsSync(path.join(distDir, 'js/tool-routes.js'))) {
     }
 }
 
+/** Resolve same-origin href/src against a page URL path; return true if target exists in dist/. */
+function distTargetExists(pagePath, href) {
+    if (
+        !href ||
+        href.startsWith('#') ||
+        /^(mailto:|tel:|javascript:|data:)/i.test(href) ||
+        /^https?:\/\//i.test(href)
+    ) {
+        return { skip: true };
+    }
+    let resolved;
+    try {
+        resolved = new URL(href, `https://verify.local${pagePath}`);
+    } catch {
+        return { ok: false };
+    }
+    if (resolved.hostname !== 'verify.local') return { skip: true };
+    let pathname = resolved.pathname || '/';
+    const candidates = [];
+    if (pathname.endsWith('/')) {
+        candidates.push(path.join(distDir, pathname.slice(1), 'index.html'));
+    } else {
+        candidates.push(path.join(distDir, pathname.slice(1)));
+        candidates.push(path.join(distDir, `${pathname.slice(1)}.html`));
+        candidates.push(path.join(distDir, pathname.slice(1), 'index.html'));
+    }
+    // Root index
+    if (pathname === '/' || pathname === '') {
+        candidates.push(path.join(distDir, 'index.html'));
+    }
+    for (const c of candidates) {
+        if (fs.existsSync(c)) return { ok: true };
+    }
+    return { ok: false, pathname };
+}
+
+function collectHtmlPages() {
+    const pages = [
+        { rel: 'index.html', url: '/' },
+        { rel: 'ar/index.html', url: '/ar/' },
+    ];
+    for (const locale of ['', 'ar/']) {
+        const toolsRoot = path.join(distDir, `${locale}tools`);
+        if (!fs.existsSync(toolsRoot)) continue;
+        for (const slug of fs.readdirSync(toolsRoot)) {
+            const rel = path.join(`${locale}tools`, slug, 'index.html');
+            if (fs.existsSync(path.join(distDir, rel))) {
+                pages.push({ rel, url: `/${locale}tools/${slug}/` });
+            }
+        }
+    }
+    return pages;
+}
+
+{
+    const attrRe = /\s(?:href|src)="([^"]*)"/g;
+    const broken = [];
+    for (const page of collectHtmlPages()) {
+        const html = fs.readFileSync(path.join(distDir, page.rel), 'utf8');
+        let m;
+        while ((m = attrRe.exec(html)) !== null) {
+            const href = m[1];
+            const result = distTargetExists(page.url, href);
+            if (result.skip) continue;
+            if (!result.ok) broken.push({ page: page.url, href });
+        }
+    }
+    if (broken.length) {
+        const sample = broken
+            .slice(0, 40)
+            .map((b) => `  ${b.page} → ${b.href}`)
+            .join('\n');
+        throw new Error(
+            `verify-dist: ${broken.length} broken same-origin link(s)\n${sample}${
+                broken.length > 40 ? `\n  …and ${broken.length - 40} more` : ''
+            }`
+        );
+    }
+    console.log(
+        `verify-dist: link-check OK — 0 broken links across ${collectHtmlPages().length} pages`
+    );
+}
+
 console.log(`verify-dist: OK (v${pkgVersion}) — dist/index.html & dist/ar/index.html`);

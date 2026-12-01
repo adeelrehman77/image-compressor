@@ -86,8 +86,66 @@ async function main() {
         consoleErrors.push(t);
     });
 
+    async function assertHeaderLayout(pagePath, width, height) {
+        await page.setViewport({ width, height, deviceScaleFactor: 1 });
+        await page.goto(`http://localhost:${PORT}${pagePath}`, {
+            waitUntil: 'domcontentloaded',
+            timeout: 30000,
+        });
+        await page.waitForSelector('.site-header', { timeout: 10000 });
+        const result = await page.evaluate(() => {
+            const header = document.querySelector('.site-header');
+            const h1 = document.querySelector('h1');
+            if (!header || !h1) return { ok: false, reason: 'missing header or h1' };
+            const hb = header.getBoundingClientRect();
+            const h1b = h1.getBoundingClientRect();
+            if (Math.abs(hb.height - 56) > 1) {
+                return { ok: false, reason: `header height ${hb.height}` };
+            }
+            const interactive = [...header.querySelectorAll('a, button, [role="button"]')].filter(
+                (el) => {
+                    const st = getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden') return false;
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                }
+            );
+            for (const el of interactive) {
+                const r = el.getBoundingClientRect();
+                // Allow tiny subpixel bleed; menus panels are excluded (hidden)
+                if (r.top < hb.top - 1 || r.bottom > hb.bottom + 1 || r.left < hb.left - 1 || r.right > hb.right + 1) {
+                    if (el.closest('.tools-menu__panel')) continue;
+                    return {
+                        ok: false,
+                        reason: `control outside header: ${el.id || el.className || el.tagName}`,
+                        rect: { top: r.top, bottom: r.bottom, left: r.left, right: r.right },
+                        header: { top: hb.top, bottom: hb.bottom, left: hb.left, right: hb.right },
+                    };
+                }
+            }
+            if (hb.bottom > h1b.top + 0.5) {
+                return { ok: false, reason: `header bottom ${hb.bottom} > h1 top ${h1b.top}` };
+            }
+            return { ok: true, controls: interactive.length };
+        });
+        const label = `Header layout ${pagePath} @ ${width}x${height}`;
+        if (result.ok) pass(label);
+        else fail(label, JSON.stringify(result));
+    }
+
     try {
-        console.log('Navigation & routing');
+        console.log('Header layout (Phase 4.1)');
+        for (const size of [
+            { w: 390, h: 844 },
+            { w: 1440, h: 900 },
+        ]) {
+            for (const path of ['/', '/ar/', '/tools/photo-checker/', '/ar/tools/photo-checker/']) {
+                await assertHeaderLayout(path, size.w, size.h);
+            }
+        }
+
+        console.log('\nNavigation & routing');
+        await page.setViewport({ width: 1400, height: 900 });
         await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
         pass('Home page loads');
 
