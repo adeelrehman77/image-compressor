@@ -99,10 +99,16 @@ async function paintCheckerResult(page, kind) {
                     return li;
                 };
                 issues.appendChild(mk('pcIssueBg', null, 'The background may not be plain white.'));
+                // Same shape as photo-checker issueSpec('fileSize'): full measure tokens in {size}/{limit}.
                 issues.appendChild(
                     mk(
                         'pcIssueFileSize',
-                        { size: 582, limit: 200, portal: 'ICA', ltr: { size: true, limit: true } },
+                        {
+                            size: '582 KB',
+                            limit: '200 KB',
+                            portal: 'ICA',
+                            ltr: { size: true, limit: true },
+                        },
                         'The file is 582 KB — ICA accepts up to 200 KB.'
                     )
                 );
@@ -295,10 +301,16 @@ async function main() {
             }
         }
 
-        await goto('/tools/collage-maker/', 'light');
-        await shot(page, 'collage-maker-empty-1440x900');
-        await goto('/ar/tools/collage-maker/', 'light');
-        await shot(page, 'collage-maker-empty-1440x900-ar');
+        for (const [vpTag, w, h] of [
+            ['1440x900', 1440, 900],
+            ['390x844', 390, 844],
+        ]) {
+            await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
+            await goto('/tools/collage-maker/', 'light');
+            await shot(page, `collage-maker-empty-${vpTag}`);
+            await goto('/ar/tools/collage-maker/', 'light');
+            await shot(page, `collage-maker-empty-${vpTag}-ar`);
+        }
 
         await goto('/', 'light');
         await page.waitForSelector('#file-input', { timeout: 15000 });

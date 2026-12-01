@@ -801,9 +801,15 @@ async function main() {
                         issues.appendChild(li);
                     };
                     add('pcIssueBg', null, 'The background may not be plain white.');
+                    // Same vars as photo-checker issueSpec fileSize: whole "N KB" tokens.
                     add(
                         'pcIssueFileSize',
-                        { size: 582, limit: 200, portal: 'ICA', ltr: { size: true, limit: true } },
+                        {
+                            size: '582 KB',
+                            limit: '200 KB',
+                            portal: 'ICA',
+                            ltr: { size: true, limit: true },
+                        },
                         'The file is 582 KB — ICA accepts up to 200 KB.'
                     );
                 }
@@ -838,31 +844,27 @@ async function main() {
             if (!leak.length) pass('Phase 6 AR checker fixable has no English leak');
             else fail('Phase 6 AR checker English leak', leak.join(', '));
 
+            // Require whole measure tokens (e.g. "582 KB") inside one bdi — bare "582"
+            // next to a sibling " KB" text node is a regression the 6c walker missed.
             const measureLeak = await page.evaluate(() => {
-                const root = document.getElementById('pc-results-panel');
-                if (!root) return ['missing-panel'];
-                const re = /\d+\s?(KB|MB|px|mm|%)/;
+                const fileIssue = [...document.querySelectorAll('.pc-issue__text')].find(
+                    (el) => /582/.test(el.textContent || '') && /200/.test(el.textContent || '')
+                );
+                if (!fileIssue) return ['missing-filesize-issue'];
+                const bdis = [...fileIssue.querySelectorAll('bdi[dir="ltr"]')].map((b) =>
+                    (b.textContent || '').trim()
+                );
                 const bad = [];
-                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-                let node;
-                while ((node = walker.nextNode())) {
-                    const text = node.nodeValue || '';
-                    if (!re.test(text)) continue;
-                    let el = node.parentElement;
-                    let inBdi = false;
-                    while (el && el !== root) {
-                        if (el.tagName === 'BDI') {
-                            inBdi = true;
-                            break;
-                        }
-                        el = el.parentElement;
-                    }
-                    if (!inBdi) bad.push(text.trim().slice(0, 80));
+                if (!bdis.some((t) => /^582\s*KB$/i.test(t))) {
+                    bad.push(`missing whole "582 KB" bdi; got [${bdis.join(' | ')}]`);
+                }
+                if (!bdis.some((t) => /^200\s*KB$/i.test(t))) {
+                    bad.push(`missing whole "200 KB" bdi; got [${bdis.join(' | ')}]`);
                 }
                 return bad;
             });
-            if (!measureLeak.length) pass('Phase 6c AR checker measures wrapped in bdi');
-            else fail('Phase 6c AR checker measure missing bdi', measureLeak.join(' | '));
+            if (!measureLeak.length) pass('Phase 6c.1 AR checker file-size measures in bdi');
+            else fail('Phase 6c.1 AR checker file-size measure missing bdi', measureLeak.join(' | '));
         }
 
         // ── Console errors ──

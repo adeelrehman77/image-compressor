@@ -3664,21 +3664,6 @@ h1.compress-hero__title.tool-page__title:focus-visible {
 
 
 /* Visual choice grid — layouts / colour swatches (panel). */
-.visual-choice-grid--2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.collage-size-grid .visual-choice-grid__item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1, 4px);
-    padding: var(--space-3, 12px);
-    min-height: 44px;
-}
-.collage-size-grid .visual-choice-grid__spec {
-    font-size: var(--text-sm, 0.875rem);
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
 .tool-file-actions__btn {
     min-width: 44px;
     min-height: 44px;
@@ -3695,6 +3680,34 @@ h1.compress-hero__title.tool-page__title:focus-visible {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-2, 0.5rem);
+}
+/* After base 4-col rule so --2 wins (same specificity). */
+.visual-choice-grid.visual-choice-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.collage-size-grid .visual-choice-grid__item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1, 4px);
+    padding: var(--space-3, 12px);
+    min-height: 44px;
+    text-align: start;
+}
+.collage-size-grid .visual-choice-grid__label {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    text-align: start;
+    width: 100%;
+    line-height: 1.3;
+}
+.collage-size-grid .visual-choice-grid__spec {
+    display: block;
+    width: 100%;
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: start;
 }
 .visual-choice-grid--swatches {
     grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));

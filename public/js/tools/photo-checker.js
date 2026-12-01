@@ -848,7 +848,14 @@
                     ? check.message
                     : plain(
                           'pcIssueFileSize',
-                          ltr({ size: d.size, limit: d.limit, portal: d.portal }, ['size', 'limit']),
+                          ltr(
+                              {
+                                  size: `${d.size} KB`,
+                                  limit: `${d.limit} KB`,
+                                  portal: d.portal,
+                              },
+                              ['size', 'limit']
+                          ),
                           `The file is ${d.size} KB — ${d.portal} accepts up to ${d.limit} KB.`
                       );
             case 'fileFormat':
@@ -883,7 +890,11 @@
         if (check.id === 'fileSize' && d.size != null) {
             return {
                 key: 'pcOkFileSize',
-                vars: { size: d.size, limit: d.limit, ltr: { size: true, limit: true } },
+                vars: {
+                    size: `${d.size} KB`,
+                    limit: `${d.limit} KB`,
+                    ltr: { size: true, limit: true },
+                },
                 fallback: `${d.size} KB — under the ${d.limit} KB limit`,
             };
         }
