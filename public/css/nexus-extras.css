@@ -2972,8 +2972,13 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
     gap: var(--space-6, 1.5rem);
     align-items: start;
 }
-/* Empty state: just the frame-shaped drop zone, centred. */
-.photo-checker-layout:not(.has-photo) {
+/* Phase 6a: empty state still uses the two-column template (Check against in panel). */
+.tool-page__workspace.photo-checker-layout:not(.has-photo) {
+    max-width: none;
+    margin-inline: 0;
+}
+/* Legacy non-template checker empty state (if any remain). */
+.photo-checker-layout:not(.tool-page__workspace):not(.has-photo) {
     max-width: 640px;
     margin-inline: auto;
 }
@@ -3520,4 +3525,322 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
     font-size: 13px;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Phase 6a — Tool page template
+   ========================================================================== */
+
+/* Site-wide content link style: accent, no purple visited, underline on hover/focus only */
+.app-main a:not([class*="btn-"]):not(.uae-portal-card):not(.tool-nav-link):not(.site-logo):not(.view-btn):not(.compress-for-row):not(.passport-for-row):not(.radio-row):not(.seg-control__btn):not(.passport-print-option) {
+    color: var(--accent);
+    text-decoration: none;
+}
+.app-main a:not([class*="btn-"]):not(.uae-portal-card):not(.tool-nav-link):visited {
+    color: var(--accent);
+}
+.app-main a:not([class*="btn-"]):not(.uae-portal-card):not(.tool-nav-link):hover,
+.app-main a:not([class*="btn-"]):not(.uae-portal-card):not(.tool-nav-link):focus-visible {
+    text-decoration: underline;
+}
+.btn-link {
+    color: var(--accent);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+.btn-link:visited {
+    color: var(--accent);
+}
+.btn-link:hover,
+.btn-link:focus-visible {
+    text-decoration: underline;
+}
+
+.tool-page {
+    width: 100%;
+}
+.tool-page__title-block {
+    max-width: 640px;
+    margin: 0 0 var(--space-6, 1.5rem);
+    text-align: start;
+}
+.tool-page__title,
+.tool-page h1.tool-page__title,
+.tool-page h2.tool-page__title,
+h1.compress-hero__title.tool-page__title {
+    margin: 0;
+    font-size: var(--text-2xl, 1.9375rem);
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--text);
+    text-wrap: balance;
+}
+@media (min-width: 900px) {
+    .tool-page__title,
+    .tool-page h1.tool-page__title,
+    .tool-page h2.tool-page__title,
+    h1.compress-hero__title.tool-page__title {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+.tool-page__subtitle,
+.compress-hero__sub.tool-page__subtitle {
+    margin: var(--space-2, 0.5rem) 0 0;
+    max-width: 40rem;
+    font-size: var(--text-base, 1rem);
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.tool-page__workspace,
+.tool-page__workspace.compress-app-grid,
+.tool-page__workspace.photo-checker-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6, 1.5rem);
+    align-items: start;
+}
+@media (min-width: 900px) {
+    .tool-page__workspace,
+    .tool-page__workspace.compress-app-grid,
+    .tool-page__workspace.photo-checker-layout {
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 32px;
+    }
+    .tool-page__panel {
+        position: sticky;
+        top: 72px;
+        align-self: start;
+    }
+}
+/* Phase 6a checker: two columns even before upload */
+.tool-page__workspace.photo-checker-layout {
+    /* always use template grid (overrides legacy .has-photo gate) */
+}
+
+.tool-page__work {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3, 0.75rem);
+}
+.tool-page__panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4, 1rem);
+}
+
+.tool-page__below {
+    margin-block-start: var(--space-8, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8, 2.5rem);
+}
+.tool-page__about-title,
+.tool-page__faq-title,
+.tool-page__related-title {
+    margin: 0 0 var(--space-3, 0.75rem);
+    font-size: var(--text-xl, 1.5625rem);
+    font-weight: 600;
+    color: var(--text);
+}
+.tool-page__related-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
+}
+.tool-page__how-steps {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+}
+.tool-page__how-steps li + li {
+    margin-block-start: 0.35rem;
+}
+
+/* Shared drop zone height for template pages (frame variant keeps aspect-ratio) */
+.tool-page .drop-zone:not(.pc-frame-drop) {
+    box-sizing: border-box;
+    min-height: 360px;
+    height: 360px;
+    overflow: auto;
+}
+@media (max-width: 899px) {
+    .tool-page .drop-zone:not(.pc-frame-drop) {
+        min-height: 0;
+        height: auto;
+        overflow: visible;
+    }
+}
+.tool-page .pc-frame-drop {
+    width: min(100%, 320px);
+    min-height: 0;
+}
+.drop-zone-privacy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin: var(--space-2, 0.5rem) 0 0;
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+}
+.drop-zone-paste-hint {
+    display: none;
+}
+@media (pointer: fine) {
+    .drop-zone-paste-hint {
+        display: block;
+    }
+}
+
+/* Unified radio-row (aliases Phase 5a compress/passport rows) */
+.radio-row-list,
+.tool-page .compress-for-list,
+.tool-page .passport-for-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
+}
+.radio-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+    min-height: 56px;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-lg, 8px);
+    border: 1px solid var(--surface-border);
+    background: var(--surface);
+    cursor: pointer;
+}
+.radio-row:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.radio-row.is-selected,
+.radio-row:has(input:checked) {
+    border-width: 1.5px;
+    border-color: var(--accent);
+    background: var(--accent-dim, rgba(10, 126, 164, 0.08));
+}
+.radio-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.radio-row::before {
+    content: '';
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--frame-dashed, var(--text-muted));
+    background: var(--surface);
+    box-sizing: border-box;
+}
+.radio-row.is-selected::before,
+.radio-row:has(input:checked)::before {
+    border: 5px solid var(--accent);
+}
+.radio-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+.radio-row__name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+}
+.radio-row__spec {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.tool-page__panel-block {
+    padding: 0;
+    margin: 0;
+}
+.tool-page__panel-heading {
+    margin: 0 0 var(--space-2, 0.5rem);
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 600;
+    color: var(--text);
+}
+.tool-secondary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+    margin: 0;
+    font-size: var(--text-sm, 0.875rem);
+}
+.tool-secondary-actions .btn-link,
+.tool-secondary-actions a {
+    font-size: inherit;
+}
+
+/* Passport maker Phase 6a head-size + panel flatten */
+.passport-head-size-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    margin-block-start: var(--space-3, 0.75rem);
+}
+.passport-head-size-row .field-label {
+    margin: 0;
+    text-align: center;
+}
+.passport-head-size-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+    max-width: 320px;
+}
+.passport-head-size-controls .passport-zoom {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 240px;
+}
+.passport-head-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3, 0.75rem);
+}
+
+/* Hide frame guide collision with drop content: guides stay absolute on lines */
+.pc-frame-drop__guides {
+    z-index: 0;
+}
+.pc-frame-drop .drop-zone-title,
+.pc-frame-drop .drop-zone-subtitle,
+.pc-frame-drop .drop-zone-icon,
+.pc-frame-drop .drop-zone-formats,
+.pc-frame-drop .btn-primary,
+.pc-frame-drop .btn-secondary,
+.pc-frame-drop .pc-drop-actions,
+.pc-frame-drop .drop-zone-privacy,
+.pc-frame-drop .pc-privacy-note {
+    position: relative;
+    z-index: 2;
 }

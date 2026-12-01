@@ -50,6 +50,34 @@
 
         formatSelect?.addEventListener('change', () => { outputFormat = formatSelect.value; });
 
+        function syncFormatRadios(value) {
+            if (formatSelect) formatSelect.value = value;
+            outputFormat = value;
+            document.querySelectorAll('#fmt-format-list .radio-row').forEach((row) => {
+                const input = row.querySelector('input[type="radio"]');
+                const on = input && input.value === value;
+                if (input) input.checked = !!on;
+                row.classList.toggle('is-selected', !!on);
+            });
+        }
+        document.getElementById('fmt-format-list')?.addEventListener('change', (e) => {
+            const input = e.target instanceof Element ? e.target.closest('input[type="radio"]') : null;
+            if (input?.value) syncFormatRadios(input.value);
+        });
+        document.getElementById('fmt-clear')?.addEventListener('click', () => {
+            [...fileItems].forEach((item) => {
+                if (item.url) URL.revokeObjectURL(item.url);
+            });
+            fileItems.length = 0;
+            if (fileList) fileList.innerHTML = '';
+            fileList?.classList.add('is-hidden');
+            if (convertBtn) convertBtn.disabled = true;
+            document.getElementById('fmt-clear')?.classList.add('is-hidden');
+            syncDlAllBtn();
+            const status = document.getElementById('fmt-status');
+            if (status) status.textContent = '';
+        });
+
         bindDropZone(dropZone, fileInput, (files) => addFiles(Array.from(files)));
 
         fileInput?.addEventListener('change', () => {
@@ -94,6 +122,7 @@
             }
             fileList?.classList.remove('is-hidden');
             if (convertBtn) convertBtn.disabled = false;
+            document.getElementById('fmt-clear')?.classList.remove('is-hidden');
             syncDlAllBtn();
         }
 

@@ -320,6 +320,22 @@ window.__NEXUS_TOOL_META = {
             });
         }
         if (window.__NEXUS_APPLY_I18N) window.__NEXUS_APPLY_I18N();
+
+        // Screen-reader landmark: focus the visible tool title after in-app navigation.
+        var panel = document.querySelector('[data-tool-panel="' + resolved + '"]:not(.is-hidden)');
+        var titleEl =
+            panel &&
+            (panel.querySelector('.tool-page__title') ||
+                panel.querySelector('.compress-hero__title') ||
+                panel.querySelector('.tool-heading'));
+        if (titleEl) {
+            if (!titleEl.hasAttribute('tabindex')) titleEl.setAttribute('tabindex', '-1');
+            try {
+                titleEl.focus({ preventScroll: true });
+            } catch (err) {
+                /* ignore */
+            }
+        }
     }
 
     window.__NEXUS_TOOL_SHELL = {

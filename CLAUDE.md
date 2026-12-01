@@ -173,10 +173,41 @@ Contrast gate: scripts/check-contrast.js (part of npm test).
 - Menu links are real `<a href>` from `scripts/tool-routes.js`; in-app switch via `window.__NEXUS_NAVIGATE_TOOL`
 
 ### Layout Classes
-- `.tool-layout` — 2-col grid (1fr + 300px sidebar)
+- `.tool-layout` — 2-col grid (1fr + 300px sidebar) — **legacy**; Phase 6b tools still use this
 - `.tool-layout-wide` — 2-col grid (1fr + 340px sidebar)
 - `.tool-layout-single` — single column, max 680px
 - Collapses to 1 column at 760px breakpoint
+
+### Tool page template (Phase 6a)
+Shared shell for converted tools (Compressor, Photo checker, ID photo maker, Images to PDF, HEIC, Format converter). Phase 6b migrates the remaining seven onto the same classes.
+
+```html
+<div class="tool-page … max-width-wrap">
+  <header class="tool-page__title-block">
+    <!-- On / : compressor keeps the sole <h1 class="… tool-page__title">.
+         Other SPA tabs use <h2 class="tool-page__title tool-heading" tabindex="-1">.
+         generate-tool-pages.js promotes the active tool title to <h1> on /tools/*/ pages. -->
+    <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="…">Job in plain words</h2>
+    <p class="tool-page__subtitle" data-i18n="…">One sentence, ~90 chars.</p>
+  </header>
+  <div class="tool-page__workspace">
+    <div class="tool-page__work">…drop zone / preview…</div>
+    <aside class="tool-page__panel">…verdict → options → primary → secondary…</aside>
+  </div>
+  <div class="tool-page__below">
+    <section class="tool-page__about">…</section>
+    <section class="tool-page__faq">…</section>
+    <section class="tool-page__related">…3 links…</section>
+  </div>
+</div>
+```
+
+Rules:
+- Grid ≥900px: `minmax(0,1fr) + 380px`, gap 32px; panel `position: sticky; top: 72px`. <900px: single column, work then panel.
+- Drop zone min-height 360px desktop (auto mobile); portrait tools use `.pc-frame-drop` (35:45) with hair/chin labels on dashed lines.
+- Panel options only: `.radio-row` list, `.seg-control`, switch rows, text/number inputs, at most one “More options” disclosure. **No** settings-card accordions or nested `<details>` inside the workspace/panel (FAQ below may use `<details class="faq-item">`).
+- One document `<h1>` only. In-app navigation updates `document.title` (tool-meta) and focuses `.tool-page__title`.
+- Links: `--accent`, underline on hover/focus only, no purple `:visited`.
 
 ### Drop Zone Structure
 ```html
@@ -185,16 +216,17 @@ Contrast gate: scripts/check-contrast.js (part of npm test).
     <svg class="icon icon-lg"><use href="/icons/sprite.svg#upload"></use></svg>
   </div>
   <p class="drop-zone-title" data-i18n="...">Drop files here</p>
-  <p class="drop-zone-subtitle" data-i18n="...">Subtitle text</p>
+  <p class="drop-zone-subtitle" data-i18n="...">ONE helper line</p>
   <div class="drop-zone-formats">
     <span class="drop-zone-format-tag">JPEG</span>
   </div>
-  <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste from clipboard</p>
+  <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste with Ctrl+V</p>
   <button class="btn-primary">Choose files</button>
+  <p class="drop-zone-privacy">…lock icon + privacy note…</p>
 </div>
 ```
 
-### Settings Card Structure (BEM)
+### Settings Card Structure (BEM) — legacy (Phase 6b tools only)
 ```html
 <div class="settings-card">
   <div class="settings-card__header" aria-expanded="true">

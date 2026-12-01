@@ -182,7 +182,9 @@ function patchToolPageHeadings(html, toolId) {
     const nextPanel = out.indexOf('id="tool-panel-', panelStart + 16);
     const panelEnd = nextPanel === -1 ? out.length : nextPanel;
     const panelChunk = out.slice(panelStart, panelEnd);
-    const headingRe = /<h2(\s+class="tool-heading"[^>]*>)([\s\S]*?)<\/h2>/i;
+    // Promote the active tool title (legacy .tool-heading or Phase 6a .tool-page__title).
+    const headingRe =
+        /<h2(\s+class="[^"]*(?:tool-heading|tool-page__title)[^"]*"[^>]*>)([\s\S]*?)<\/h2>/i;
     if (!headingRe.test(panelChunk)) return out;
     const patchedChunk = panelChunk.replace(headingRe, '<h1$1$2</h1>');
     return out.slice(0, panelStart) + patchedChunk + out.slice(panelEnd);

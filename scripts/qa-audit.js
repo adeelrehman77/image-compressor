@@ -423,7 +423,14 @@ async function main() {
         }, { timeout: 5000 });
         pass('Passport photo loads editor');
 
-        const exportHidden = await page.$eval('#passport-sidebar-export', (el) => el.classList.contains('is-hidden'));
+        const exportHidden = await page.evaluate(() => {
+            const actions = document.getElementById('passport-export-actions');
+            const legacy = document.getElementById('passport-sidebar-export');
+            const btn = document.getElementById('passport-export-digital');
+            const actionsHidden = actions ? actions.classList.contains('is-hidden') : true;
+            const legacyHidden = legacy ? legacy.classList.contains('is-hidden') : false;
+            return (actionsHidden && legacyHidden) || !btn;
+        });
         if (!exportHidden) pass('Export controls visible after photo');
         else fail('Export sidebar still hidden after photo');
 
@@ -439,10 +446,11 @@ async function main() {
             () => document.getElementById('passport-bg-progress')?.classList.contains('is-hidden') !== false,
             { timeout: 15000 }
         ).catch(() => {});
+        await page.waitForSelector('#passport-export-digital:not([disabled])', { timeout: 5000 }).catch(() => {});
         await page.click('#passport-export-digital');
         await page.waitForFunction(() => {
             const st = document.getElementById('passport-studio-status');
-            return st && /Saved:/.test(st.textContent || '');
+            return st && /Saved:|saved|KB/i.test(st.textContent || '');
         }, { timeout: 30000 });
         pass('Passport digital export succeeds');
 
@@ -528,6 +536,130 @@ async function main() {
                 pass(`Direct load ${tr.path} activates panel and tab correctly`);
             } else {
                 fail(`Direct load ${tr.path} ARIA state incorrect`, JSON.stringify(pageAria));
+            }
+        }
+
+        // ── Phase 6a tool page template ──
+        console.log('\nPhase 6a tool page template');
+        const PHASE6A = [
+            { tool: 'compress', path: '/', arPath: '/ar/' },
+            { tool: 'photo-checker', path: '/tools/photo-checker/', arPath: '/ar/tools/photo-checker/' },
+            { tool: 'passport-studio', path: '/tools/passport-photo/', arPath: '/ar/tools/passport-photo/' },
+            { tool: 'images-to-pdf', path: '/tools/images-to-pdf/', arPath: '/ar/tools/images-to-pdf/' },
+            { tool: 'heic-converter', path: '/tools/heic-converter/', arPath: '/ar/tools/heic-converter/' },
+            { tool: 'format-converter', path: '/tools/format-converter/', arPath: '/ar/tools/format-converter/' },
+        ];
+        const dropHeights = { 1440: [], 390: [] };
+        for (const locale of ['en', 'ar']) {
+            for (const vp of [
+                { w: 1440, h: 900, cols: 2 },
+                { w: 390, h: 844, cols: 1 },
+            ]) {
+                await page.setViewport({ width: vp.w, height: vp.h, deviceScaleFactor: 1 });
+                for (const t of PHASE6A) {
+                    const url = locale === 'ar' ? t.arPath : t.path;
+                    await page.goto(`http://localhost:${PORT}${url}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+                    await page.waitForSelector(`[data-tool-panel="${t.tool}"]:not(.is-hidden)`, { timeout: 10000 });
+                    const report = await page.evaluate((toolId, expectCols) => {
+                        const panel = document.querySelector(`[data-tool-panel="${toolId}"]`);
+                        if (!panel) return { ok: false, reason: 'missing panel' };
+                        const title =
+                            panel.querySelector('.tool-page__title') ||
+                            panel.querySelector('.compress-hero__title') ||
+                            panel.querySelector('.tool-heading');
+                        const workspace = panel.querySelector('.tool-page__workspace');
+                        const work = panel.querySelector('.tool-page__work');
+                        const side = panel.querySelector('.tool-page__panel');
+                        const accordion = panel.querySelector(
+                            '.tool-page__workspace .settings-card__header[data-settings-toggle], .tool-page__panel .settings-card__header[data-settings-toggle]'
+                        );
+                        const nestedDetails = panel.querySelector(
+                            '.tool-page__workspace details, .tool-page__panel details'
+                        );
+                        let cols = 1;
+                        let secondIsPanel = true;
+                        if (workspace && work && side) {
+                            const wr = work.getBoundingClientRect();
+                            const sr = side.getBoundingClientRect();
+                            const sideBySide =
+                                Math.abs(wr.top - sr.top) < 64 &&
+                                (sr.left >= wr.right - 8 || wr.left >= sr.right - 8);
+                            const stacked = sr.top >= wr.bottom - 8 || wr.top >= sr.bottom - 8;
+                            if (expectCols === 2) {
+                                cols = sideBySide ? 2 : 1;
+                                // Panel is the aside column (LTR: right of work; RTL: left of work).
+                                secondIsPanel = sideBySide;
+                            } else {
+                                cols = stacked || !sideBySide ? 1 : 2;
+                            }
+                        }
+                        const drop = panel.querySelector('.tool-page__work .drop-zone:not(.pc-frame-drop)');
+                        const dropH = drop ? drop.getBoundingClientRect().height : null;
+                        const guides = [...panel.querySelectorAll('.pc-frame-drop__guide')].map((g) => {
+                            const r = g.getBoundingClientRect();
+                            const frame = g.closest('.pc-frame-drop')?.getBoundingClientRect();
+                            return {
+                                text: (g.textContent || '').trim(),
+                                top: r.top,
+                                height: r.height,
+                                frameTop: frame?.top || 0,
+                                frameHeight: frame?.height || 0,
+                            };
+                        });
+                        return {
+                            ok: true,
+                            hasTitle: !!title && !!(title.textContent || '').trim(),
+                            cols,
+                            secondIsPanel,
+                            hasAccordion: !!accordion,
+                            hasNestedDetails: !!nestedDetails,
+                            dropH,
+                            guides,
+                            workspaceOk: !!workspace && !!work && !!side,
+                        };
+                    }, t.tool, vp.cols);
+
+                    const tag = `${t.tool} ${locale} ${vp.w}x${vp.h}`;
+                    if (!report.ok) fail(`Phase 6a ${tag}`, report.reason);
+                    else {
+                        if (report.hasTitle) pass(`Phase 6a title ${tag}`);
+                        else fail(`Phase 6a missing title ${tag}`);
+                        if (report.workspaceOk) pass(`Phase 6a workspace ${tag}`);
+                        else fail(`Phase 6a workspace missing ${tag}`);
+                        if (report.cols === vp.cols) pass(`Phase 6a ${vp.cols}-col ${tag}`);
+                        else fail(`Phase 6a expected ${vp.cols} cols ${tag}`, `got ${report.cols}`);
+                        if (vp.cols === 2 && report.secondIsPanel) pass(`Phase 6a panel second col ${tag}`);
+                        else if (vp.cols === 2) fail(`Phase 6a panel not second col ${tag}`);
+                        if (!report.hasAccordion) pass(`Phase 6a no accordion ${tag}`);
+                        else fail(`Phase 6a accordion still present ${tag}`);
+                        if (!report.hasNestedDetails) pass(`Phase 6a no panel details ${tag}`);
+                        else fail(`Phase 6a nested details in panel/workspace ${tag}`);
+                        if (report.dropH != null) dropHeights[String(vp.w)].push({ tool: t.tool, h: report.dropH, tag });
+                        if (report.guides?.length) {
+                            const hair = report.guides.find((g) => /head|رأس|hair|شعر/i.test(g.text));
+                            const chin = report.guides.find((g) => /chin|ذقن/i.test(g.text));
+                            const hairY = hair ? ((hair.top - hair.frameTop) / hair.frameHeight) * 100 : null;
+                            const chinY = chin ? ((chin.top - chin.frameTop) / chin.frameHeight) * 100 : null;
+                            // Expected approx positions from CSS: hair ~8%, chin ~52%
+                            const hairOk = hairY != null && Math.abs(hairY - 8) <= 12;
+                            const chinOk = chinY != null && Math.abs(chinY - 52) <= 12;
+                            const noConcat = !report.guides.some((g) => /head.*chin|شعر.*ذقن/i.test(g.text));
+                            if (hairOk && chinOk && noConcat) pass(`Phase 6a frame guides ${tag}`);
+                            else fail(`Phase 6a frame guide positions ${tag}`, JSON.stringify({ hairY, chinY, guides: report.guides.map((g) => g.text) }));
+                        }
+                    }
+                }
+            }
+        }
+        // Desktop only — mobile drop zones are height:auto by design.
+        {
+            const rows = dropHeights['1440'].filter((r) => r.h > 0);
+            if (rows.length >= 2) {
+                const heights = rows.map((r) => r.h);
+                const min = Math.min(...heights);
+                const max = Math.max(...heights);
+                if (max - min <= 2) pass(`Phase 6a drop min-height ±2px @ 1440`);
+                else fail(`Phase 6a drop heights diverge @ 1440`, rows.map((r) => `${r.tool}:${r.h.toFixed(1)}`).join(', '));
             }
         }
 

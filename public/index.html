@@ -200,29 +200,28 @@
 
     <main class="app-main">
     <div id="tool-panel-compress" class="tool-panel" data-tool-panel="compress" role="tabpanel" aria-labelledby="tab-compress" tabindex="0">
-    <div class="compress-workspace max-width-wrap">
-        <header class="compress-hero">
+    <div class="tool-page compress-workspace max-width-wrap">
+        <header class="tool-page__title-block compress-hero">
             <div class="compress-hero__text">
-                <h1 class="compress-hero__title" data-i18n="homeHeroTitle">Compress images in your browser</h1>
-                <p class="compress-hero__sub" data-i18n="homeHeroSub">JPEG, PNG, WebP and AVIF. Your files never leave this device.</p>
+                <h1 class="compress-hero__title tool-page__title" tabindex="-1" data-i18n="homeHeroTitle">Compress images in your browser</h1>
+                <p class="compress-hero__sub tool-page__subtitle" data-i18n="homeHeroSub">JPEG, PNG, WebP and AVIF. Your files never leave this device.</p>
             </div>
         </header>
 
-        <div class="app-grid compress-app-grid">
-            <div class="main-col compress-main-col">
+        <div class="tool-page__workspace app-grid compress-app-grid">
+            <div class="tool-page__work main-col compress-main-col">
                 <section id="drop-zone" class="drop-zone" tabindex="0" aria-label="Drop images here or browse files">
                     <div class="drop-zone-icon" aria-hidden="true">
                         <svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg>
                     </div>
                     <p class="drop-zone-title" data-i18n="dropTitle">Drop your images here</p>
-                    <p class="drop-zone-subtitle" data-i18n="dropSub">Drop images here, or choose them below.</p>
                     <div class="drop-zone-formats" aria-hidden="true">
                         <span class="drop-zone-format-tag">JPEG</span>
                         <span class="drop-zone-format-tag">PNG</span>
                         <span class="drop-zone-format-tag">WebP</span>
                         <span class="drop-zone-format-tag">AVIF</span>
                     </div>
-                    <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste from clipboard (Ctrl+V / ⌘V)</p>
+                    <p class="drop-zone-paste-hint" data-i18n="dropPasteHintShort">or paste with Ctrl+V</p>
                     <div class="drop-actions">
                         <label class="btn-primary is-clickable">
                             <span data-i18n="chooseFiles">Choose files</span>
@@ -233,27 +232,10 @@
                             <input type="file" id="folder-input" class="is-hidden" webkitdirectory directory multiple>
                         </label>
                     </div>
-                </section>
-
-                <section class="uae-portal-cards" aria-labelledby="uae-cards-heading">
-                    <h2 id="uae-cards-heading" class="uae-portal-cards__heading" data-i18n="uaeCardsHeading">Uploading to a UAE portal?</h2>
-                    <div class="uae-portal-cards__grid">
-                        <a class="uae-portal-card" href="/tools/photo-checker/" data-tool="photo-checker">
-                            <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg>
-                            <span class="uae-portal-card__title" data-i18n="uaeCardCheckTitle">Check an ID photo</span>
-                            <span class="uae-portal-card__desc" data-i18n="uaeCardCheckDesc">Emirates ID, ICA visa, MOHRE</span>
-                        </a>
-                        <a class="uae-portal-card" href="/tools/passport-photo/" data-tool="passport-studio">
-                            <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
-                            <span class="uae-portal-card__title" data-i18n="uaeCardMakeTitle">Make an ID photo</span>
-                            <span class="uae-portal-card__desc" data-i18n="uaeCardMakeDesc">Crop, white background, print sheet</span>
-                        </a>
-                        <button type="button" class="uae-portal-card" id="uae-card-presets" data-preset="emirates-id">
-                            <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                            <span class="uae-portal-card__title" data-i18n="uaeCardPresetsTitle">Portal size presets</span>
-                            <span class="uae-portal-card__desc" data-i18n="uaeCardPresetsDesc">Emirates ID 200 KB, MOHRE 500 KB</span>
-                        </button>
-                    </div>
+                    <p class="drop-zone-privacy" role="status">
+                        <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                        <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                    </p>
                 </section>
 
                 <div id="compress-workflow-bar" class="compress-workflow-bar is-hidden" role="status" aria-live="polite">
@@ -388,7 +370,7 @@
                 </section>
             </div>
 
-            <aside class="compress-sidebar sidebar" id="panel-compress">
+            <aside class="tool-page__panel compress-sidebar sidebar" id="panel-compress">
                 <div class="compress-panel-card">
                     <h3 id="compress-for-heading" class="compress-panel-heading" data-i18n="compressForHeading">Compress for</h3>
 
@@ -611,22 +593,43 @@
                 </select>
             </aside>
         </div>
+        <div class="tool-page__below">
+            <section class="tool-page__about uae-portal-cards" aria-labelledby="uae-cards-heading">
+                <h2 id="uae-cards-heading" class="tool-page__about-title uae-portal-cards__heading" data-i18n="uaeCardsHeading">Uploading to a UAE portal?</h2>
+                <div class="uae-portal-cards__grid">
+                    <a class="uae-portal-card" href="/tools/photo-checker/" data-tool="photo-checker">
+                        <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg>
+                        <span class="uae-portal-card__title" data-i18n="uaeCardCheckTitle">Check an ID photo</span>
+                        <span class="uae-portal-card__desc" data-i18n="uaeCardCheckDesc">Emirates ID, ICA visa, MOHRE</span>
+                    </a>
+                    <a class="uae-portal-card" href="/tools/passport-photo/" data-tool="passport-studio">
+                        <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
+                        <span class="uae-portal-card__title" data-i18n="uaeCardMakeTitle">Make an ID photo</span>
+                        <span class="uae-portal-card__desc" data-i18n="uaeCardMakeDesc">Crop, white background, print sheet</span>
+                    </a>
+                    <button type="button" class="uae-portal-card" id="uae-card-presets" data-preset="emirates-id">
+                        <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
+                        <span class="uae-portal-card__title" data-i18n="uaeCardPresetsTitle">Portal size presets</span>
+                        <span class="uae-portal-card__desc" data-i18n="uaeCardPresetsDesc">Emirates ID 200 KB, MOHRE 500 KB</span>
+                    </button>
+                </div>
+            </section>
+        </div>
     </div>
     </div>
 
     <div id="tool-panel-images-to-pdf" class="tool-panel is-hidden" data-tool-panel="images-to-pdf" role="tabpanel" aria-labelledby="tab-images-to-pdf" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroItpTitle">Images to PDF</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroItpSub">Merge JPEG/PNG scans into one PDF for UAE portal uploads — runs locally in your browser.</p>
-            </div>
-            <div class="tool-layout tool-layout-single">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroItpTitle">Images to PDF</h2>
+                <p class="tool-page__subtitle" data-i18n="heroItpSub">Merge scans into one PDF for portal uploads — on this device.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section class="drop-zone" id="itp-drop" tabindex="0" data-i18n="itpDropAria" data-i18n-attr="aria-label" aria-label="Drop images here or choose files">
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="itpDropTitle">Drop images to convert to PDF</p>
-                        <p class="drop-zone-subtitle" data-i18n="itpDropSub">Each image becomes one page — order is top to bottom</p>
+                        <p class="drop-zone-subtitle" data-i18n="itpDropSub">Each image becomes one page</p>
                         <div class="drop-zone-formats" aria-hidden="true">
                             <span class="drop-zone-format-tag">JPEG</span>
                             <span class="drop-zone-format-tag">PNG</span>
@@ -634,30 +637,50 @@
                         </div>
                         <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste from clipboard (Ctrl+V / ⌘V)</p>
                         <label class="btn-primary is-clickable"><span data-i18n="itpChooseImages">Choose images</span><input type="file" id="itp-input" class="is-hidden" multiple accept="image/jpeg,image/png,image/webp"></label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                        </p>
                     </section>
                     <ul id="itp-list" class="tool-file-list"></ul>
+                    <p class="tool-secondary-actions">
+                        <button type="button" id="itp-clear" class="btn-link is-hidden" data-i18n="clearAll">Clear all</button>
+                    </p>
                     <p class="tool-empty-state" id="itp-empty" data-i18n="itpEmpty">No images yet — drop scans above, reorder if needed, then download your PDF.</p>
+                    <p id="itp-status" class="tool-status" aria-live="polite"></p>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
-                                <span data-i18n="itpPageSettings">Page settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="itp-page-size" data-i18n="itpPageSizeLabel">Page size</label>
-                            <select id="itp-page-size" class="field-input settings-select">
-                                <option value="a4" data-i18n="itpPageA4">A4 (portal standard)</option>
-                                <option value="fit" data-i18n="itpPageFit">Fit to image</option>
-                            </select>
-                            <p class="field-hint field-label-spaced-sm" data-i18n="itpA4Hint">A4 centers each scan with margins — ideal for government portals.</p>
-                            <button type="button" id="itp-build" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="itpDownloadPdf">Download PDF</button>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="itp-page-size-heading" data-i18n="itpPageSizeLabel">Page size</p>
+                        <div class="seg-control" data-seg-for="itp-page-size" role="group" aria-labelledby="itp-page-size-heading">
+                            <button type="button" class="seg-control__btn is-active" data-seg-value="a4" aria-pressed="true" data-i18n="itpPageA4Short">A4</button>
+                            <button type="button" class="seg-control__btn" data-seg-value="fit" aria-pressed="false" data-i18n="itpPageFitShort">Fit</button>
                         </div>
+                        <select id="itp-page-size" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="a4" selected data-i18n="itpPageA4">A4 (portal standard)</option>
+                            <option value="fit" data-i18n="itpPageFit">Fit to image</option>
+                        </select>
                     </div>
+                    <button type="button" id="itp-build" class="btn-primary btn-block" disabled data-i18n="itpDownloadPdf">Download PDF</button>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="itp-about-heading">
+                    <h2 id="itp-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="itpHow1">Add JPEG, PNG, or WebP scans — reorder if needed.</li>
+                        <li data-i18n="itpHow2">Pick A4 (portal) or fit-to-image page size.</li>
+                        <li data-i18n="itpHow3">Download one PDF — built entirely on this device.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="itp-related-heading">
+                    <h2 id="itp-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/pdf-merge/" data-tool="pdf-suite" data-i18n="tabPdfSuite">PDF Merge</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/format-converter/" data-tool="format-converter" data-i18n="tabFormat">Format Converter</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
@@ -899,14 +922,13 @@
     </div>
 
     <div id="tool-panel-passport-studio" class="tool-panel is-hidden" data-tool-panel="passport-studio" role="tabpanel" aria-labelledby="tab-passport-studio" aria-hidden="true" tabindex="-1">
-        <div id="passport-studio-workspace" class="tool-workspace passport-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPassportTitle">Make your ID photo</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroPassportSub">Cropped to the official size, with a white background. Done on this device.</p>
-            </div>
-            <div class="passport-maker-layout">
-                <div class="passport-maker-left">
+        <div id="passport-studio-workspace" class="tool-page tool-workspace passport-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroPassportTitle">Make your ID photo</h2>
+                <p class="tool-page__subtitle" data-i18n="heroPassportSub">Cropped to the official size, with a white background. Done on this device.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work passport-maker-left">
                     <section id="passport-drop-zone" class="drop-zone passport-drop-zone pc-frame-drop" tabindex="0" data-i18n="passportAriaReady" data-i18n-attr="aria-label" aria-label="Upload passport portrait">
                         <div class="pc-frame-drop__guides" aria-hidden="true">
                             <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="passportBioHair">Top of head</span>
@@ -924,6 +946,10 @@
                             <span data-i18n="passportChoosePhoto">Choose photo</span>
                             <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
                         </label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="passportPrivacyLine">Your photo never leaves this device.</span>
+                        </p>
                     </section>
 
                     <div id="passport-editor" class="passport-editor is-hidden">
@@ -944,12 +970,13 @@
                                 <input type="range" id="passport-zoom" class="passport-zoom custom-slider" min="1" max="3" step="0.01" value="1">
                                 <button type="button" id="passport-zoom-plus" class="btn-ghost passport-zoom-btn" data-i18n="passportHeadLargerAria" data-i18n-attr="aria-label" aria-label="Make head larger">+</button>
                             </div>
-                            <p class="field-hint" data-i18n="passportDragHint">Drag the photo to move it.</p>
-                            <button type="button" id="passport-autofit-btn" class="btn-link" data-i18n="passportAutofit">Auto-fit again</button>
-                            <label class="btn-link passport-change-link is-clickable" id="passport-change-link">
-                                <span data-i18n="passportUseDifferent">Use a different photo</span>
-                                <input type="file" id="passport-photo-replace" class="is-hidden" accept="image/jpeg,image/png,image/webp">
-                            </label>
+                            <p class="passport-head-links tool-secondary-actions">
+                                <button type="button" id="passport-autofit-btn" class="btn-link" data-i18n="passportAutofit">Auto-fit again</button>
+                                <label class="btn-link passport-change-link is-clickable" id="passport-change-link">
+                                    <span data-i18n="passportUseDifferent">Use a different photo</span>
+                                    <input type="file" id="passport-photo-replace" class="is-hidden" accept="image/jpeg,image/png,image/webp">
+                                </label>
+                            </p>
                             <button type="button" id="passport-clear-photo" class="visually-hidden" tabindex="-1" data-i18n="passportClearPhoto">Clear photo</button>
                         </div>
                         <p id="passport-frame-msg" class="passport-frame-msg is-hidden" role="status"></p>
@@ -958,7 +985,7 @@
                     <p id="passport-studio-status" class="tool-status" aria-live="polite"></p>
                 </div>
 
-                <aside class="passport-maker-right">
+                <aside class="tool-page__panel passport-maker-right">
                     <select id="uae-preset" class="visually-hidden" tabindex="-1" aria-hidden="true">
                         <option value="" data-i18n="uaePresetNone">None</option>
                         <option value="emirates-id" data-i18n="uaeOptionEmiratesId">Emirates ID / passport copy — 200 KB JPEG</option>
@@ -974,119 +1001,125 @@
                         <option value="india-oci-vfs">India: OCI / e-Visa / VFS Print (2×2 inches / 51×51 mm)</option>
                     </select>
 
-                    <div class="settings-card passport-for-card">
-                        <div class="settings-card__body">
-                            <p class="settings-card__title" id="passport-for-heading" data-i18n="passportForHeading">Photo for</p>
-                            <div id="passport-photo-for" class="passport-for-list" role="radiogroup" aria-labelledby="passport-for-heading">
-                                <label class="passport-for-row is-selected">
-                                    <input type="radio" name="passport-photo-for" value="uae-emirates" checked>
-                                    <span class="passport-for-row__text">
-                                        <span class="passport-for-row__name" data-i18n="passportForUae">Emirates ID / ICA visa</span>
-                                        <span class="passport-for-row__spec">35 × 45 mm · JPEG · under 200 KB</span>
-                                    </span>
-                                </label>
-                                <label class="passport-for-row">
-                                    <input type="radio" name="passport-photo-for" value="india-passport-seva">
-                                    <span class="passport-for-row__text">
-                                        <span class="passport-for-row__name" data-i18n="passportForIndiaSeva">Indian passport (Passport Seva)</span>
-                                        <span class="passport-for-row__spec">630 × 810 px</span>
-                                    </span>
-                                </label>
-                                <label class="passport-for-row">
-                                    <input type="radio" name="passport-photo-for" value="india-oci-vfs">
-                                    <span class="passport-for-row__text">
-                                        <span class="passport-for-row__name" data-i18n="passportForIndiaOci">OCI / VFS print</span>
-                                        <span class="passport-for-row__spec">2 × 2 in · 51 × 51 mm</span>
-                                    </span>
-                                </label>
+                    <div id="passport-sidebar-export" class="tool-page__panel-block is-hidden" data-passport-requires-photo>
+                        <div id="passport-precheck" class="passport-precheck is-hidden" role="status" aria-live="polite"></div>
+                    </div>
+
+                    <div class="tool-page__panel-block passport-for-card">
+                        <p class="tool-page__panel-heading" id="passport-for-heading" data-i18n="passportForHeading">Photo for</p>
+                        <div id="passport-photo-for" class="passport-for-list radio-row-list" role="radiogroup" aria-labelledby="passport-for-heading">
+                            <label class="passport-for-row radio-row is-selected">
+                                <input type="radio" name="passport-photo-for" value="uae-emirates" checked>
+                                <span class="passport-for-row__text radio-row__text">
+                                    <span class="passport-for-row__name radio-row__name" data-i18n="passportForUae">Emirates ID / ICA visa</span>
+                                    <span class="passport-for-row__spec radio-row__spec">35 × 45 mm · JPEG · under 200 KB</span>
+                                </span>
+                            </label>
+                            <label class="passport-for-row radio-row">
+                                <input type="radio" name="passport-photo-for" value="india-passport-seva">
+                                <span class="passport-for-row__text radio-row__text">
+                                    <span class="passport-for-row__name radio-row__name" data-i18n="passportForIndiaSeva">Indian passport (Passport Seva)</span>
+                                    <span class="passport-for-row__spec radio-row__spec">630 × 810 px</span>
+                                </span>
+                            </label>
+                            <label class="passport-for-row radio-row">
+                                <input type="radio" name="passport-photo-for" value="india-oci-vfs">
+                                <span class="passport-for-row__text radio-row__text">
+                                    <span class="passport-for-row__name radio-row__name" data-i18n="passportForIndiaOci">OCI / VFS print</span>
+                                    <span class="passport-for-row__spec radio-row__spec">2 × 2 in · 51 × 51 mm</span>
+                                </span>
+                            </label>
+                        </div>
+                        <p class="field-hint field-label-spaced-sm">
+                            <a href="/" id="passport-to-compressor" data-locale-href-en="/" data-locale-href-ar="/ar/" data-i18n="passportToCompressor">Compressing a document for MOHRE or RTA? Use the compressor</a>
+                        </p>
+                        <div id="passport-warnings" class="passport-warnings is-hidden" role="alert" aria-live="polite"></div>
+                    </div>
+
+                    <div id="passport-sidebar-crop" class="tool-page__panel-block is-hidden" data-passport-requires-photo>
+                        <div id="passport-white-bg-row" class="passport-white-bg-row">
+                            <label class="switch-row" for="passport-white-bg">
+                                <input type="checkbox" id="passport-white-bg" role="switch" checked>
+                                <span data-i18n="passportWhiteBg">White background</span>
+                            </label>
+                            <p id="passport-bg-result" class="passport-bg-result is-hidden" role="status"></p>
+                            <div id="passport-bg-consent" class="passport-bg-consent is-hidden">
+                                <p data-i18n="passportBgConsent">This needs a one-time download of about 42 MB. After that it works on this device without the internet.</p>
+                                <button type="button" id="passport-bg-download-btn" class="btn-primary btn-block" data-i18n="passportBgDownloadBtn">Download and make it white</button>
                             </div>
-                            <p class="field-hint field-label-spaced-sm">
-                                <a href="/" id="passport-to-compressor" data-locale-href-en="/" data-locale-href-ar="/ar/" data-i18n="passportToCompressor">Compressing a document for MOHRE or RTA? Use the compressor</a>
-                            </p>
-                            <div id="passport-warnings" class="passport-warnings is-hidden" role="alert" aria-live="polite"></div>
+                            <div id="passport-bg-progress" class="passport-bg-progress is-hidden" role="status" aria-live="polite">
+                                <p id="passport-bg-status" class="field-hint" data-i18n="passportBgLoading">Preparing white background…</p>
+                                <div class="passport-bg-bar-track" aria-hidden="true"><div id="passport-bg-bar" class="passport-bg-bar"></div></div>
+                            </div>
+                            <p id="passport-white-bg-error" class="passport-white-bg-error is-hidden" role="alert"></p>
+                            <button type="button" id="passport-bg-retry-btn" class="btn-secondary passport-bg-retry is-hidden" data-i18n="passportBgTryAgain">Try again</button>
                         </div>
                     </div>
 
-                    <div id="passport-sidebar-crop" class="settings-card is-hidden" data-passport-requires-photo>
-                        <div class="settings-card__body">
-                            <p class="settings-card__title" data-i18n="passportWhiteBg">White background</p>
-                            <div id="passport-white-bg-row" class="passport-white-bg-row">
-                                <label class="switch-row" for="passport-white-bg">
-                                    <input type="checkbox" id="passport-white-bg" role="switch" checked>
-                                    <span data-i18n="passportWhiteBg">White background</span>
+                    <div id="passport-export-actions" class="tool-page__panel-block is-hidden" data-passport-requires-photo>
+                        <button type="button" id="passport-export-digital" class="btn-primary btn-block">Download photo</button>
+                        <button type="button" id="passport-print-toggle" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="passportPrintToggle">Print a photo sheet</button>
+                        <div id="passport-print-panel" class="passport-print-panel is-hidden">
+                            <div class="passport-print-grid" role="radiogroup" aria-label="Print layout">
+                                <label class="passport-print-option">
+                                    <input type="radio" name="passport-print-layout" value="4x6-4" checked>
+                                    <span data-i18n="printLayout4x6_4">4×6 in — 4 photos</span>
                                 </label>
-                                <p class="field-hint" data-i18n="passportWhiteBgHelp">Replace the background with plain white</p>
-                                <div id="passport-bg-consent" class="passport-bg-consent is-hidden">
-                                    <p data-i18n="passportBgConsent">This needs a one-time download of about 42 MB. After that it works on this device without the internet.</p>
-                                    <button type="button" id="passport-bg-download-btn" class="btn-primary btn-block" data-i18n="passportBgDownloadBtn">Download and make it white</button>
-                                </div>
-                                <div id="passport-bg-progress" class="passport-bg-progress is-hidden" role="status" aria-live="polite">
-                                    <p id="passport-bg-status" class="field-hint" data-i18n="passportBgLoading">Preparing white background…</p>
-                                    <div class="passport-bg-bar-track" aria-hidden="true"><div id="passport-bg-bar" class="passport-bg-bar"></div></div>
-                                </div>
-                                <p id="passport-bg-result" class="passport-bg-result is-hidden" role="status"></p>
-                                <p id="passport-white-bg-error" class="passport-white-bg-error is-hidden" role="alert"></p>
-                                <button type="button" id="passport-bg-retry-btn" class="btn-secondary passport-bg-retry is-hidden" data-i18n="passportBgTryAgain">Try again</button>
+                                <label class="passport-print-option">
+                                    <input type="radio" name="passport-print-layout" value="4x6-6">
+                                    <span data-i18n="printLayout4x6_6">4×6 in — 6 photos</span>
+                                </label>
+                                <label class="passport-print-option">
+                                    <input type="radio" name="passport-print-layout" value="a4-8">
+                                    <span data-i18n="printLayoutA4_8">A4 — 8 photos</span>
+                                </label>
+                                <label class="passport-print-option">
+                                    <input type="radio" name="passport-print-layout" value="a4-12">
+                                    <span data-i18n="printLayoutA4_12">A4 — 12 photos</span>
+                                </label>
                             </div>
+                            <label class="switch-row field-label-spaced-sm" for="passport-crop-marks">
+                                <input type="checkbox" id="passport-crop-marks" role="switch">
+                                <span data-i18n="printShowCropMarks">Crop marks</span>
+                            </label>
+                            <div class="passport-print-actions">
+                                <button type="button" id="passport-print-window" class="btn-primary" data-i18n="passportPrintBtn">Print</button>
+                                <button type="button" id="passport-print-sheet" class="btn-secondary" data-i18n="passportPrintSaveJpeg">Save as JPEG</button>
+                            </div>
+                            <p class="field-hint" data-i18n="passportPrintHint">Print at 300 DPI on photo paper.</p>
                         </div>
                     </div>
-
-                    <div id="passport-sidebar-export" class="settings-card is-hidden" data-passport-requires-photo>
-                        <div class="settings-card__body">
-                            <div id="passport-precheck" class="passport-precheck is-hidden" role="status" aria-live="polite"></div>
-                            <button type="button" id="passport-export-digital" class="btn-primary btn-block">Download photo</button>
-                            <button type="button" id="passport-print-toggle" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="passportPrintToggle">Print a photo sheet</button>
-                            <div id="passport-print-panel" class="passport-print-panel is-hidden">
-                                <div class="passport-print-grid" role="radiogroup" aria-label="Print layout">
-                                    <label class="passport-print-option">
-                                        <input type="radio" name="passport-print-layout" value="4x6-4" checked>
-                                        <span data-i18n="printLayout4x6_4">4×6 in — 4 photos</span>
-                                    </label>
-                                    <label class="passport-print-option">
-                                        <input type="radio" name="passport-print-layout" value="4x6-6">
-                                        <span data-i18n="printLayout4x6_6">4×6 in — 6 photos</span>
-                                    </label>
-                                    <label class="passport-print-option">
-                                        <input type="radio" name="passport-print-layout" value="a4-8">
-                                        <span data-i18n="printLayoutA4_8">A4 — 8 photos</span>
-                                    </label>
-                                    <label class="passport-print-option">
-                                        <input type="radio" name="passport-print-layout" value="a4-12">
-                                        <span data-i18n="printLayoutA4_12">A4 — 12 photos</span>
-                                    </label>
-                                </div>
-                                <label class="switch-row field-label-spaced-sm" for="passport-crop-marks">
-                                    <input type="checkbox" id="passport-crop-marks" role="switch">
-                                    <span data-i18n="printShowCropMarks">Crop marks</span>
-                                </label>
-                                <div class="passport-print-actions">
-                                    <button type="button" id="passport-print-window" class="btn-primary" data-i18n="passportPrintBtn">Print</button>
-                                    <button type="button" id="passport-print-sheet" class="btn-secondary" data-i18n="passportPrintSaveJpeg">Save as JPEG</button>
-                                </div>
-                                <p class="field-hint" data-i18n="passportPrintHint">Print at 300 DPI on photo paper.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <p class="passport-privacy-line" role="status">
-                        <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
-                        <span data-i18n="passportPrivacyLine">Your photo never leaves this device.</span>
-                    </p>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="passport-about-heading">
+                    <h2 id="passport-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="passportHow1">Choose Emirates ID, Indian passport, or OCI / VFS size.</li>
+                        <li data-i18n="passportHow2">Upload a portrait, align head size, optional white background.</li>
+                        <li data-i18n="passportHow3">Download the JPEG or print a photo sheet — on this device.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="passport-related-heading">
+                    <h2 id="passport-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/photo-checker/" data-tool="photo-checker" data-i18n="tabPhotoChecker">Photo Checker</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/remove-background/" data-tool="remove-bg" data-i18n="tabRemoveBg">Remove Background</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
 
     <div id="tool-panel-photo-checker" class="tool-panel is-hidden" data-tool-panel="photo-checker" role="tabpanel" aria-labelledby="tab-photo-checker" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace photo-checker-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title">
-                    <h2 class="tool-heading" data-i18n="pcPageH1">Emirates ID &amp; UAE Visa Photo Checker</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroPhotoCheckerSub">10 automated checks for ICA, Emirates ID &amp; MOHRE portal photos — 100% in your browser, nothing uploaded.</p>
-            </div>
-            <div class="photo-checker-layout">
-                <div class="pc-main-col">
+        <div class="tool-page tool-workspace photo-checker-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="pcPageH1">Check your ID photo</h2>
+                <p class="tool-page__subtitle" data-i18n="heroPhotoCheckerSub">10 checks ICA and MOHRE reject photos for. Runs on your device.</p>
+            </header>
+            <div class="tool-page__workspace photo-checker-layout">
+                <div class="tool-page__work pc-main-col">
                     <div id="pc-models-loading" class="pc-models-loading is-hidden" role="status" aria-live="polite">
                         <div class="ai-loading-state">
                             <div class="ai-loading-spinner"></div>
@@ -1108,11 +1141,12 @@
                         </div>
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="pcDropTitle">Drop your portal photo here</p>
+                        <p class="drop-zone-subtitle" data-i18n="pcDropSub">JPEG or PNG ID photo</p>
                         <div class="pc-drop-actions">
                             <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">Choose photo</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
                             <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">Take photo</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
                         </div>
-                        <p class="pc-privacy-note" role="status">
+                        <p class="pc-privacy-note drop-zone-privacy" role="status">
                             <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
                             <span data-i18n="pcPrivacyBanner">Your photo stays on this device.</span>
                         </p>
@@ -1129,7 +1163,9 @@
                     </div>
                     <div id="pc-actions" class="pc-actions is-hidden">
                         <button type="button" id="pc-run-btn" class="btn-primary btn-block is-hidden" data-i18n="pcCheckPhoto" hidden>Check this photo</button>
-                        <button type="button" id="pc-reset-btn" class="btn-secondary btn-block is-hidden" data-pc-reset data-i18n="pcCheckAnother">Check another photo</button>
+                        <p class="tool-secondary-actions">
+                            <button type="button" id="pc-reset-btn" class="btn-link is-hidden" data-pc-reset data-i18n="pcCheckAnother">Check another photo</button>
+                        </p>
                     </div>
                     <p id="pc-status" class="tool-status" aria-live="polite"></p>
                     <div id="pc-manual-checklist" class="pc-manual-checklist is-hidden">
@@ -1137,19 +1173,10 @@
                         <ul class="pc-manual-list" data-i18n-html="pcManualListHtml"></ul>
                     </div>
                 </div>
-                <aside class="pc-results-sidebar">
+                <aside class="tool-page__panel pc-results-sidebar">
                     <div id="pc-results-empty" class="pc-results-empty is-hidden" hidden aria-hidden="true"></div>
-                    <div id="pc-results-panel" class="pc-results-panel is-hidden">
-                        <header class="pc-results-header">
-                            <label class="field-label" for="pc-portal-select" data-i18n="pcPortalLabel">Checking for</label>
-                            <select id="pc-portal-select" class="field-select settings-select pc-portal-select">
-                                <option value="emirates-ica" data-i18n="pcPortalEmirates">Emirates ID / ICA (200 KB)</option>
-                                <option value="mohre-worker" data-i18n="pcPortalMohreWorker">MOHRE worker photo (200 KB)</option>
-                                <option value="uae-visa" data-i18n="pcPortalUaeVisa">UAE visa photo (200 KB)</option>
-                                <option value="mohre-doc" data-i18n="pcPortalMohreDoc">MOHRE document (500 KB)</option>
-                            </select>
-                        </header>
-                        <div id="pc-verdict" class="pc-verdict">
+                    <div id="pc-results-panel" class="pc-results-panel">
+                        <div id="pc-verdict" class="pc-verdict is-hidden">
                             <h2 id="pc-verdict-heading" class="pc-verdict-heading" tabindex="-1"></h2>
                             <p id="pc-verdict-sub" class="pc-verdict-sub"></p>
                         </div>
@@ -1158,60 +1185,65 @@
                             <button type="button" id="pc-cta-btn" class="btn-primary btn-block pc-cta-btn"></button>
                             <button type="button" id="pc-cta-secondary-btn" class="btn-secondary btn-block pc-cta-secondary-btn is-hidden" data-pc-reset></button>
                         </div>
-                        <details id="pc-passed-details" class="pc-passed">
-                            <summary id="pc-passed-summary"></summary>
-                            <ul id="pc-passed-list" class="pc-passed__list"></ul>
-                        </details>
+                        <div id="pc-passed-details" class="pc-passed is-hidden">
+                            <button type="button" id="pc-passed-summary" class="btn-link pc-passed__toggle" aria-expanded="false"></button>
+                            <ul id="pc-passed-list" class="pc-passed__list is-hidden"></ul>
+                        </div>
+                        <div class="tool-page__panel-block">
+                            <p class="tool-page__panel-heading" id="pc-portal-heading" data-i18n="pcPortalLabel">Check against</p>
+                            <div id="pc-portal-list" class="radio-row-list" role="radiogroup" aria-labelledby="pc-portal-heading">
+                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">Emirates ID / ICA</span><span class="radio-row__spec" data-i18n="pcPortalEmiratesSpec">JPEG · under 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">ICA visa</span><span class="radio-row__spec" data-i18n="pcPortalUaeVisaSpec">JPEG · under 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">MOHRE worker photo</span><span class="radio-row__spec" data-i18n="pcPortalMohreWorkerSpec">JPEG · under 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">MOHRE document</span><span class="radio-row__spec" data-i18n="pcPortalMohreDocSpec">JPEG · under 500 KB</span></span></label>
+                            </div>
+                            <select id="pc-portal-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="emirates-ica" selected data-i18n="pcPortalEmirates">Emirates ID / ICA (200 KB)</option>
+                                <option value="mohre-worker" data-i18n="pcPortalMohreWorker">MOHRE worker photo (200 KB)</option>
+                                <option value="uae-visa" data-i18n="pcPortalUaeVisa">UAE visa photo (200 KB)</option>
+                                <option value="mohre-doc" data-i18n="pcPortalMohreDoc">MOHRE document (500 KB)</option>
+                            </select>
+                        </div>
                     </div>
                 </aside>
             </div>
-            <section class="pc-requirements-section" aria-labelledby="pc-req-heading">
-                <h2 id="pc-req-heading" class="faq-title" data-i18n="pcReqTitle">Emirates ID photo requirements</h2>
-                <table class="pc-requirements-table">
-                    <tbody>
-                        <tr><th scope="row" data-i18n="pcReqSize">Size</th><td id="pc-req-size">35 × 45 mm</td></tr>
-                        <tr><th scope="row" data-i18n="pcReqFormat">Format</th><td id="pc-req-format">JPEG</td></tr>
-                        <tr><th scope="row" data-i18n="pcReqFileSize">File size limit</th><td id="pc-req-filesize">200 KB</td></tr>
-                        <tr><th scope="row" data-i18n="pcReqBg">Background</th><td id="pc-req-bg" data-i18n="pcReqBgValue">Plain white</td></tr>
-                        <tr><th scope="row" data-i18n="pcReqHead">Head size</th><td id="pc-req-head">70–80%</td></tr>
-                    </tbody>
-                </table>
-            </section>
-            <section class="pc-faq-section" aria-labelledby="pc-faq-heading">
-                <h2 id="pc-faq-heading" class="faq-title" data-i18n="pcFaqTitle">Frequently Asked Questions</h2>
-                <details class="faq-item" open>
-                    <summary data-i18n="pcFaq1Q">What photo size does Emirates ID need?</summary>
-                    <div class="faq-answer"><p data-i18n="pcFaq1A">Emirates ID / ICA photos should be JPEG, under 200 KB, with a plain white background, and the face filling about 55–85% of the photo height (including hair). Use the Emirates ID / ICA preset in this checker to verify before you upload.</p></div>
-                </details>
-                <details class="faq-item">
-                    <summary data-i18n="pcFaq2Q">Why was my photo rejected by ICA or MOHRE?</summary>
-                    <div class="faq-answer"><p data-i18n="pcFaq2A">Common reasons this checker covers: background not white, face too small or off-centre, eyes closed, head tilted, glasses, file too large, or wrong format (JPEG required). Fix the failed items and re-check.</p></div>
-                </details>
-                <details class="faq-item">
-                    <summary data-i18n="pcFaq3Q">Is my photo uploaded anywhere?</summary>
-                    <div class="faq-answer"><p data-i18n="pcFaq3A">No. The check runs entirely in your browser — your photo never leaves this device.</p></div>
-                </details>
-                <details class="faq-item">
-                    <summary data-i18n="pcFaq4Q">Can I wear glasses in my Emirates ID photo?</summary>
-                    <div class="faq-answer"><p data-i18n="pcFaq4A">We recommend removing glasses. ICA and Emirates ID photos typically require no glasses; this checker flags glasses approximately.</p></div>
-                </details>
-                <details class="faq-item">
-                    <summary data-i18n="pcFaq5Q">What does “Could not verify” mean?</summary>
-                    <div class="faq-answer"><p data-i18n="pcFaq5A">The AI could not find a face clearly enough to measure that item. Use a well-lit, front-facing photo and try again.</p></div>
-                </details>
-                <p class="guide-related"><a href="/guides/uae-photo-compliance-checker" data-locale-href-en="/guides/uae-photo-compliance-checker" data-locale-href-ar="/guides/uae-photo-compliance-checker-ar" data-i18n="pcSeoGuideLink">Emirates ID photo requirements guide</a></p>
-            </section>
-            <details class="seo-block seo-tool-panel-block">
-            <summary data-i18n="seoBlockToggle">About this tool</summary>
-            <section aria-labelledby="pc-seo-h2">
-                <h2 id="pc-seo-h2">UAE Photo Compliance Checker — Will your photo be rejected?</h2>
-                <p>ICA, Emirates ID, and MOHRE portals automatically reject photos that don't meet their biometric specifications. This free tool checks your photo against the exact requirements before you upload — so you don't lose time to a failed submission.</p>
-                <h3>What does the checker verify?</h3>
-                <p>The checker runs 10 automated tests: face detection, face size (55–85% of frame with hair), horizontal centering, eyes open, head tilt under 5 degrees, correct file format, file size under portal limit, minimum image dimensions, white background, and glasses detection. All checks run in your browser — your photo is never uploaded.</p>
-                <h3>Which UAE portals does it check against?</h3>
-                <p>The checker supports Emirates ID / ICA (200 KB limit), MOHRE worker photos (200 KB), UAE visa photos (200 KB), and MOHRE document uploads (500 KB).</p>
-            </section>
-            </details>
+            <div class="tool-page__below">
+                <section class="tool-page__about pc-requirements-section" aria-labelledby="pc-req-heading">
+                    <h2 id="pc-req-heading" class="tool-page__about-title" data-i18n="pcReqTitle">Emirates ID photo requirements</h2>
+                    <table class="pc-requirements-table">
+                        <tbody>
+                            <tr><th scope="row" data-i18n="pcReqSize">Size</th><td id="pc-req-size">35 × 45 mm</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFormat">Format</th><td id="pc-req-format">JPEG</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFileSize">File size limit</th><td id="pc-req-filesize">200 KB</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqBg">Background</th><td id="pc-req-bg" data-i18n="pcReqBgValue">Plain white</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqHead">Head size</th><td id="pc-req-head">70–80%</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+                <section class="tool-page__faq pc-faq-section" aria-labelledby="pc-faq-heading">
+                    <h2 id="pc-faq-heading" class="tool-page__faq-title" data-i18n="pcFaqTitle">Frequently Asked Questions</h2>
+                    <details class="faq-item" open>
+                        <summary data-i18n="pcFaq1Q">What photo size does Emirates ID need?</summary>
+                        <div class="faq-answer"><p data-i18n="pcFaq1A">Emirates ID / ICA photos should be JPEG, under 200 KB, with a plain white background, and the face filling about 55–85% of the photo height (including hair). Use the Emirates ID / ICA preset in this checker to verify before you upload.</p></div>
+                    </details>
+                    <details class="faq-item">
+                        <summary data-i18n="pcFaq2Q">Why was my photo rejected by ICA or MOHRE?</summary>
+                        <div class="faq-answer"><p data-i18n="pcFaq2A">Common reasons this checker covers: background not white, face too small or off-centre, eyes closed, head tilted, glasses, file too large, or wrong format (JPEG required). Fix the failed items and re-check.</p></div>
+                    </details>
+                    <details class="faq-item">
+                        <summary data-i18n="pcFaq3Q">Is my photo uploaded anywhere?</summary>
+                        <div class="faq-answer"><p data-i18n="pcFaq3A">No. The check runs entirely in your browser — your photo never leaves this device.</p></div>
+                    </details>
+                </section>
+                <section class="tool-page__related" aria-labelledby="pc-related-heading">
+                    <h2 id="pc-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/passport-photo/" data-tool="passport-studio" data-i18n="tabPassport">ID Photo Studio</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/guides/uae-photo-compliance-checker" data-locale-href-en="/guides/uae-photo-compliance-checker" data-locale-href-ar="/guides/uae-photo-compliance-checker-ar" data-i18n="pcSeoGuideLink">Emirates ID photo requirements guide</a></li>
+                    </ul>
+                </section>
+            </div>
         </div>
     </div>
 
@@ -1499,20 +1531,17 @@
     </div>
 
     <div id="tool-panel-heic-converter" class="tool-panel is-hidden" data-tool-panel="heic-converter" role="tabpanel" aria-labelledby="tab-heic-converter" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroHeicTitle">HEIC Converter</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroHeicSub">Convert iPhone HEIC &amp; HEIF photos to JPEG, PNG, or WebP — entirely in your browser, no uploads.</p>
-            </div>
-            <div class="tool-layout">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroHeicTitle">HEIC Converter</h2>
+                <p class="tool-page__subtitle" data-i18n="heroHeicSub">Convert iPhone HEIC photos to JPEG, PNG, or WebP on this device.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section id="heic-drop-zone" class="drop-zone" tabindex="0" aria-label="Drop HEIC files here or browse">
-                        <div class="drop-zone-icon" aria-hidden="true">
-                            <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                        </div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="heicDropTitle">Drop HEIC / HEIF files here</p>
-                        <p class="drop-zone-subtitle" data-i18n="heicDropSub">Add files from your iPhone or iPad — batch conversion supported</p>
+                        <p class="drop-zone-subtitle" data-i18n="heicDropSub">Batch convert from iPhone or iPad</p>
                         <div class="drop-zone-formats" aria-hidden="true">
                             <span class="drop-zone-format-tag">HEIC</span>
                             <span class="drop-zone-format-tag">HEIF</span>
@@ -1521,63 +1550,68 @@
                             <span data-i18n="chooseFiles">Choose files</span>
                             <input type="file" id="heic-file-input" class="is-hidden" multiple accept=".heic,.heif,image/heic,image/heif">
                         </label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                        </p>
                     </section>
                     <div id="heic-file-list" class="heic-file-list is-hidden" aria-label="HEIC files to convert" aria-live="polite"></div>
+                    <p class="tool-secondary-actions">
+                        <button type="button" id="heic-clear" class="btn-link is-hidden" data-i18n="clearAll">Clear all</button>
+                    </p>
                     <div id="heic-status" class="tool-status" aria-live="polite"></div>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                                <span data-i18n="outputSettings">Output settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="heic-output-format" data-i18n="heicOutputFormat">Output format</label>
-                            <select id="heic-output-format" class="field-select settings-select">
-                                <option value="image/jpeg">JPEG</option>
-                                <option value="image/png">PNG</option>
-                                <option value="image/webp">WebP</option>
-                            </select>
-                            <p class="field-hint" data-i18n="heicFormatHint">JPEG is best for photos; PNG keeps transparency; WebP gives the smallest files.</p>
-                            <button type="button" id="heic-convert-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="convertAll">Convert all</button>
-                            <button type="button" id="heic-download-zip-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="downloadZip">Download ZIP</button>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="heic-convert-to-heading" data-i18n="heicOutputFormat">Convert to</p>
+                        <div id="heic-format-list" class="radio-row-list" role="radiogroup" aria-labelledby="heic-convert-to-heading">
+                            <label class="radio-row is-selected"><input type="radio" name="heic-format-radio" value="image/jpeg" checked><span class="radio-row__text"><span class="radio-row__name">JPEG</span><span class="radio-row__spec" data-i18n="heicSpecJpeg">Best for photos</span></span></label>
+                            <label class="radio-row"><input type="radio" name="heic-format-radio" value="image/png"><span class="radio-row__text"><span class="radio-row__name">PNG</span><span class="radio-row__spec" data-i18n="heicSpecPng">Keeps transparency</span></span></label>
+                            <label class="radio-row"><input type="radio" name="heic-format-radio" value="image/webp"><span class="radio-row__text"><span class="radio-row__name">WebP</span><span class="radio-row__spec" data-i18n="heicSpecWebp">Smallest files</span></span></label>
                         </div>
+                        <select id="heic-output-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="image/jpeg" selected>JPEG</option>
+                            <option value="image/png">PNG</option>
+                            <option value="image/webp">WebP</option>
+                        </select>
                     </div>
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#info"></use></svg>
-                                <span data-i18n="howItWorks">How it works</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-hint" data-i18n-html="heicHowItWorksHtml">Uses the <strong>heic-to</strong> library (libheif, CSP-safe) to decode Apple HEIC/HEIF files directly in your browser. Files are never uploaded — conversion is 100% local and private.</p>
-                        </div>
-                    </div>
+                    <button type="button" id="heic-convert-btn" class="btn-primary btn-block" disabled data-i18n="convertAll">Convert all</button>
+                    <button type="button" id="heic-download-zip-btn" class="btn-secondary btn-block is-hidden" data-i18n="downloadZip">Download ZIP</button>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="heic-about-heading">
+                    <h2 id="heic-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="heicHow1">Add HEIC or HEIF photos from your iPhone or iPad.</li>
+                        <li data-i18n="heicHow2">Choose JPEG, PNG, or WebP as the output format.</li>
+                        <li data-i18n="heicHow3">Convert and download — decoding stays on this device.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="heic-related-heading">
+                    <h2 id="heic-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/format-converter/" data-tool="format-converter" data-i18n="tabFormat">Format Converter</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/images-to-pdf/" data-tool="images-to-pdf" data-i18n="tabImagesToPdf">Images to PDF</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>
 
     <div id="tool-panel-format-converter" class="tool-panel is-hidden" data-tool-panel="format-converter" role="tabpanel" aria-labelledby="tab-format-converter" aria-hidden="true" tabindex="-1">
-        <div class="tool-workspace max-width-wrap">
-            <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroFmtTitle">Format Converter</h2>
-                </div>
-                <p class="tool-subtitle" data-i18n="heroFmtSub">Convert JPEG, PNG, WebP, AVIF &amp; GIF to any modern format — batch, in-browser, nothing uploaded.</p>
-            </div>
-            <div class="tool-layout">
-                <div class="main-col compress-main-col">
+        <div class="tool-page tool-workspace max-width-wrap">
+            <header class="tool-page__title-block">
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroFmtTitle">Format Converter</h2>
+                <p class="tool-page__subtitle" data-i18n="heroFmtSub">Convert JPEG, PNG, WebP, AVIF and GIF on this device.</p>
+            </header>
+            <div class="tool-page__workspace">
+                <div class="tool-page__work">
                     <section id="fmt-drop-zone" class="drop-zone" tabindex="0" aria-label="Drop images here or browse">
-                        <div class="drop-zone-icon" aria-hidden="true">
-                            <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                        </div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="fmtDropTitle">Drop images here to convert</p>
-                        <p class="drop-zone-subtitle" data-i18n="fmtDropSub">Supports JPEG, PNG, WebP, AVIF, and GIF — batch conversion in one click</p>
+                        <p class="drop-zone-subtitle" data-i18n="fmtDropSub">JPEG, PNG, WebP, AVIF, GIF, HEIC</p>
                         <div class="drop-zone-formats" aria-hidden="true">
                             <span class="drop-zone-format-tag">JPEG</span>
                             <span class="drop-zone-format-tag">PNG</span>
@@ -1591,45 +1625,54 @@
                             <span data-i18n="chooseFiles">Choose files</span>
                             <input type="file" id="fmt-file-input" class="is-hidden" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/heic,image/heif,.heic,.heif">
                         </label>
+                        <p class="drop-zone-privacy" role="status">
+                            <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                            <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
+                        </p>
                     </section>
                     <div id="fmt-file-list" class="heic-file-list is-hidden" aria-label="Images to convert" aria-live="polite"></div>
+                    <p class="tool-secondary-actions">
+                        <button type="button" id="fmt-clear" class="btn-link is-hidden" data-i18n="clearAll">Clear all</button>
+                    </p>
                     <div id="fmt-status" class="tool-status" aria-live="polite"></div>
                 </div>
-                <aside class="compress-sidebar sidebar">
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                                <span data-i18n="outputSettings">Output settings</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <label class="field-label" for="fmt-output-format" data-i18n="fmtConvertTo">Convert to</label>
-                            <select id="fmt-output-format" class="field-select settings-select">
-                                <option value="image/webp" data-i18n="fmtOptWebp">WebP — best for web</option>
-                                <option value="image/avif" data-i18n="fmtOptAvif">AVIF — smallest files</option>
-                                <option value="image/jpeg" data-i18n="fmtOptJpeg">JPEG — universal</option>
-                                <option value="image/png" data-i18n="fmtOptPng">PNG — lossless</option>
-                            </select>
-                            <p class="field-hint" data-i18n="fmtFormatHint">WebP and AVIF produce smaller files than JPEG. PNG keeps full transparency. Conversion quality is 92%. GIF keeps the first frame only.</p>
-                            <button type="button" id="fmt-convert-btn" class="btn-primary btn-block field-label-spaced-sm" disabled data-i18n="convertAll">Convert all</button>
-                            <button type="button" id="fmt-download-zip-btn" class="btn-secondary btn-block field-label-spaced-sm is-hidden" data-i18n="downloadZip">Download ZIP</button>
+                <aside class="tool-page__panel">
+                    <div class="tool-page__panel-block">
+                        <p class="tool-page__panel-heading" id="fmt-convert-to-heading" data-i18n="fmtConvertTo">Convert to</p>
+                        <div id="fmt-format-list" class="radio-row-list" role="radiogroup" aria-labelledby="fmt-convert-to-heading">
+                            <label class="radio-row is-selected"><input type="radio" name="fmt-format-radio" value="image/webp" checked><span class="radio-row__text"><span class="radio-row__name">WebP</span><span class="radio-row__spec" data-i18n="fmtSpecWebp">Best for web</span></span></label>
+                            <label class="radio-row"><input type="radio" name="fmt-format-radio" value="image/avif"><span class="radio-row__text"><span class="radio-row__name">AVIF</span><span class="radio-row__spec" data-i18n="fmtSpecAvif">Smallest files</span></span></label>
+                            <label class="radio-row"><input type="radio" name="fmt-format-radio" value="image/jpeg"><span class="radio-row__text"><span class="radio-row__name">JPEG</span><span class="radio-row__spec" data-i18n="fmtSpecJpeg">Universal</span></span></label>
+                            <label class="radio-row"><input type="radio" name="fmt-format-radio" value="image/png"><span class="radio-row__text"><span class="radio-row__name">PNG</span><span class="radio-row__spec" data-i18n="fmtSpecPng">Lossless</span></span></label>
                         </div>
+                        <select id="fmt-output-format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                            <option value="image/webp" selected data-i18n="fmtOptWebp">WebP — best for web</option>
+                            <option value="image/avif" data-i18n="fmtOptAvif">AVIF — smallest files</option>
+                            <option value="image/jpeg" data-i18n="fmtOptJpeg">JPEG — universal</option>
+                            <option value="image/png" data-i18n="fmtOptPng">PNG — lossless</option>
+                        </select>
                     </div>
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#info"></use></svg>
-                                <span data-i18n="howItWorks">How it works</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <p class="field-hint" data-i18n-html="fmtHowItWorksHtml">Uses the browser's built-in <strong>OffscreenCanvas API</strong> to re-encode images client-side. No server involved, no account required — files are converted and downloaded directly in your browser.</p>
-                        </div>
-                    </div>
+                    <button type="button" id="fmt-convert-btn" class="btn-primary btn-block" disabled data-i18n="convertAll">Convert all</button>
+                    <button type="button" id="fmt-download-zip-btn" class="btn-secondary btn-block is-hidden" data-i18n="downloadZip">Download ZIP</button>
                 </aside>
+            </div>
+            <div class="tool-page__below">
+                <section class="tool-page__about" aria-labelledby="fmt-about-heading">
+                    <h2 id="fmt-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
+                    <ol class="tool-page__how-steps">
+                        <li data-i18n="fmtHow1">Add images in JPEG, PNG, WebP, AVIF, GIF, or HEIC.</li>
+                        <li data-i18n="fmtHow2">Pick the output format — quality stays at 92%.</li>
+                        <li data-i18n="fmtHow3">Convert and download — nothing leaves this device.</li>
+                    </ol>
+                </section>
+                <section class="tool-page__related" aria-labelledby="fmt-related-heading">
+                    <h2 id="fmt-related-heading" class="tool-page__related-title" data-i18n="relatedTools">Related tools</h2>
+                    <ul class="tool-page__related-list">
+                        <li><a href="/tools/heic-converter/" data-tool="heic-converter" data-i18n="tabHeic">HEIC Converter</a></li>
+                        <li><a href="/" data-tool="compress" data-i18n="tabCompress">Image Compressor</a></li>
+                        <li><a href="/tools/images-to-pdf/" data-tool="images-to-pdf" data-i18n="tabImagesToPdf">Images to PDF</a></li>
+                    </ul>
+                </section>
             </div>
         </div>
     </div>

@@ -28,6 +28,13 @@
         });
         if (btn) btn.disabled = files.length === 0;
         document.getElementById('itp-empty')?.classList.toggle('is-hidden', files.length > 0);
+        document.getElementById('itp-clear')?.classList.toggle('is-hidden', files.length === 0);
+        const status = document.getElementById('itp-status');
+        if (status) {
+            status.textContent = files.length
+                ? `${files.length} image${files.length === 1 ? '' : 's'} ready`
+                : '';
+        }
     }
 
     function addFiles(fileList) {
@@ -145,6 +152,22 @@
             }
         });
         document.getElementById('itp-build')?.addEventListener('click', buildPdf);
+        document.getElementById('itp-clear')?.addEventListener('click', () => {
+            files.length = 0;
+            renderList();
+        });
+        // Sync Phase 6a segmented control ↔ hidden select (also bound globally from app.js).
+        document.querySelector('[data-seg-for="itp-page-size"]')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-seg-value]');
+            const select = document.getElementById('itp-page-size');
+            if (!btn || !select) return;
+            select.value = btn.getAttribute('data-seg-value') || 'a4';
+            document.querySelectorAll('[data-seg-for="itp-page-size"] [data-seg-value]').forEach((b) => {
+                const on = b === btn;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        });
         window.__NEXUS_ITP_ADD_FILES = addFiles;
     });
 })();

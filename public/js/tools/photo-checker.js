@@ -277,8 +277,8 @@
     }
 
     function resetResults() {
-        document.getElementById('pc-results-panel')?.classList.add('is-hidden');
-        // The empty-results card is no longer used — the frame-shaped drop zone is the empty state.
+        // Panel stays visible so "Check against" is available before upload.
+        document.getElementById('pc-results-panel')?.classList.remove('is-hidden');
         document.getElementById('pc-results-empty')?.classList.add('is-hidden');
         const cta = document.getElementById('pc-cta-wrap');
         cta?.classList.add('is-hidden');
@@ -294,19 +294,21 @@
         }
         const verdictBox = document.getElementById('pc-verdict');
         if (verdictBox) {
-            verdictBox.className = verdictBox.className.replace(/\bpc-verdict--\w+/g, '').trim();
+            verdictBox.className = 'pc-verdict is-hidden';
         }
         const issues = document.getElementById('pc-issues-list');
         if (issues) issues.innerHTML = '';
         issues?.classList.add('is-hidden');
         const passed = document.getElementById('pc-passed-details');
         if (passed) {
-            passed.open = false;
             passed.classList.add('is-hidden');
+            document.getElementById('pc-passed-summary')?.setAttribute('aria-expanded', 'false');
         }
         const passedList = document.getElementById('pc-passed-list');
-        if (passedList) passedList.innerHTML = '';
-        // Legacy Phase 4 nodes (removed from the new markup; cleared if an older page still has them).
+        if (passedList) {
+            passedList.innerHTML = '';
+            passedList.classList.add('is-hidden');
+        }
         const legacyList = document.getElementById('pc-check-list');
         if (legacyList) legacyList.innerHTML = '';
         const badge = document.getElementById('pc-verdict-badge');
@@ -952,15 +954,18 @@
         issues?.setAttribute('aria-label', tf('pcIssuesAria', null, 'Issues found'));
         let passedDetails = document.getElementById('pc-passed-details');
         if (!passedDetails) {
-            passedDetails = ensureNode('pc-passed-details', 'details', 'pc-passed', panel, cta);
+            passedDetails = ensureNode('pc-passed-details', 'div', 'pc-passed', panel, cta);
         }
         if (passedDetails) {
-            if (!passedDetails.querySelector('summary')) {
-                const sum = document.createElement('summary');
+            if (!document.getElementById('pc-passed-summary')) {
+                const sum = document.createElement('button');
+                sum.type = 'button';
                 sum.id = 'pc-passed-summary';
+                sum.className = 'btn-link pc-passed__toggle';
+                sum.setAttribute('aria-expanded', 'false');
                 passedDetails.prepend(sum);
             }
-            ensureNode('pc-passed-list', 'ul', 'pc-passed__list', passedDetails);
+            ensureNode('pc-passed-list', 'ul', 'pc-passed__list is-hidden', passedDetails);
         }
         let ctaWrap = cta;
         if (!ctaWrap) ctaWrap = ensureNode('pc-cta-wrap', 'div', 'pc-cta-wrap', panel);
@@ -1006,6 +1011,7 @@
         lastBgStatus = checks.find((c) => c.id === 'background')?.status || null;
 
         panel.classList.remove('is-hidden');
+        document.getElementById('pc-verdict')?.classList.remove('is-hidden');
 
         const heading = document.getElementById('pc-verdict-heading');
         const sub = document.getElementById('pc-verdict-sub');
@@ -1048,20 +1054,21 @@
             issuesList.classList.toggle('is-hidden', rows.length === 0);
         }
 
-        // Passed: collapsed by default.
+        // Passed: collapsed by default (button disclosure — no <details>).
         const passedDetails = document.getElementById('pc-passed-details');
         const passedList = document.getElementById('pc-passed-list');
+        const passedToggle = document.getElementById('pc-passed-summary');
         if (passedDetails && passedList) {
             passedList.innerHTML = '';
             model.passed.forEach((c) => passedList.appendChild(createResultRow(c, passedSentence(c), 'pass')));
-            const summary = passedDetails.querySelector('summary');
-            if (summary) {
-                summary.textContent =
+            if (passedToggle) {
+                passedToggle.textContent =
                     passedCount === 1
                         ? tf('pcPassedSummaryOne', { n: 1 }, '1 check passed')
                         : tf('pcPassedSummaryOther', { n: passedCount }, `${passedCount} checks passed`);
+                passedToggle.setAttribute('aria-expanded', 'false');
             }
-            passedDetails.open = false;
+            passedList.classList.add('is-hidden');
             passedDetails.classList.toggle('is-hidden', passedCount === 0);
         }
 
@@ -1301,8 +1308,34 @@
             cameraInput.value = '';
         });
 
-        document.getElementById('pc-portal-select')?.addEventListener('change', () => {
+        function syncPortalRadios(value) {
+            const select = document.getElementById('pc-portal-select');
+            if (select) select.value = value;
+            document.querySelectorAll('#pc-portal-list .radio-row').forEach((row) => {
+                const input = row.querySelector('input[type="radio"]');
+                const on = input && input.value === value;
+                if (input) input.checked = !!on;
+                row.classList.toggle('is-selected', !!on);
+            });
+            lastPresetId = value || 'emirates-ica';
+        }
+        document.getElementById('pc-portal-list')?.addEventListener('change', (e) => {
+            const input = e.target instanceof Element ? e.target.closest('input[type="radio"]') : null;
+            if (!input?.value) return;
+            syncPortalRadios(input.value);
             if (currentFile && imageEl) safeRunCheck();
+        });
+        document.getElementById('pc-portal-select')?.addEventListener('change', () => {
+            syncPortalRadios(document.getElementById('pc-portal-select')?.value || 'emirates-ica');
+            if (currentFile && imageEl) safeRunCheck();
+        });
+        document.getElementById('pc-passed-summary')?.addEventListener('click', () => {
+            const list = document.getElementById('pc-passed-list');
+            const btn = document.getElementById('pc-passed-summary');
+            if (!list || !btn) return;
+            const open = list.classList.contains('is-hidden');
+            list.classList.toggle('is-hidden', !open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
 
         document.getElementById('pc-run-btn')?.addEventListener('click', () => {
