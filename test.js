@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { writeTestImage } = require('./scripts/test-fixtures');
 const { isIgnoredExternal } = require('./scripts/test-ignore-external');
+const { analyzeBackground } = require('./public/js/tools/photo-bg-analyze.js');
 
 const PORT = process.env.TEST_PORT || 3099;
 const DIST = path.join(__dirname, 'dist');
@@ -13,10 +14,122 @@ function createTestImage() {
     return writeTestImage(TEST_IMAGE);
 }
 
+function fillRect(data, w, h, x0, y0, x1, y1, rgb) {
+    const [r, g, b] = rgb;
+    for (let y = y0; y < y1; y += 1) {
+        for (let x = x0; x < x1; x += 1) {
+            if (x < 0 || y < 0 || x >= w || y >= h) continue;
+            const i = (y * w + x) * 4;
+            data[i] = r;
+            data[i + 1] = g;
+            data[i + 2] = b;
+            data[i + 3] = 255;
+        }
+    }
+}
+
+function makeImage(w, h, paint) {
+    const data = new Uint8ClampedArray(w * h * 4);
+    paint(data, w, h);
+    return { width: w, height: h, data };
+}
+
+function hexRgb(hex) {
+    const h = hex.replace('#', '');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+function runBackgroundFixtures() {
+    const W = 100;
+    const H = 120;
+    // Face centred; chin above the bottom 40% shirt band.
+    const faceBox = { x: 30, y: 20, width: 40, height: 50 }; // chinY = 70
+    const shirtTop = Math.floor(H * 0.6); // 72
+
+    const fixtures = [
+        {
+            name: 'pure white #FFFFFF',
+            expect: 'pass',
+            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#FFFFFF')),
+        },
+        {
+            name: 'off-white #F4F4F2',
+            expect: 'pass',
+            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#F4F4F2')),
+        },
+        {
+            name: 'light grey #DCDCDC',
+            expect: 'warn',
+            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#DCDCDC')),
+        },
+        {
+            name: 'mid grey #AAAAAA',
+            expect: 'warn',
+            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#AAAAAA')),
+        },
+        {
+            name: 'beige #E8DCC8',
+            expect: 'warn',
+            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#E8DCC8')),
+        },
+        {
+            name: 'light blue #CFE3F5',
+            expect: 'warn',
+            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#CFE3F5')),
+        },
+        {
+            name: 'dark #404040',
+            expect: 'warn',
+            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#404040')),
+        },
+        {
+            name: 'white with strong side shadow',
+            expect: 'warn',
+            paint: (data, w, h) => {
+                fillRect(data, w, h, 0, 0, Math.floor(w / 2), h, hexRgb('#FFFFFF'));
+                fillRect(data, w, h, Math.floor(w / 2), 0, w, h, hexRgb('#B4B4B4'));
+            },
+        },
+        {
+            name: 'white wall + dark shirt bottom 40%',
+            expect: 'pass',
+            paint: (data, w, h) => {
+                fillRect(data, w, h, 0, 0, w, h, hexRgb('#FFFFFF'));
+                fillRect(data, w, h, 0, shirtTop, w, h, hexRgb('#404040'));
+            },
+        },
+    ];
+
+    const readings = [];
+    for (const fx of fixtures) {
+        const img = makeImage(W, H, fx.paint);
+        const result = analyzeBackground(img, faceBox);
+        readings.push({ name: fx.name, expect: fx.expect, ...result });
+        if (result.status !== fx.expect) {
+            throw new Error(
+                `Background fixture failed: ${fx.name} expected ${fx.expect}, got ${result.status} ` +
+                    `(mean=${result.mean.toFixed(1)}, chroma=${result.chroma.toFixed(1)}, std=${result.stdDev.toFixed(1)})`
+            );
+        }
+    }
+    console.log('Background fixture readings:');
+    readings.forEach((r) => {
+        console.log(
+            `  ${r.name}: status=${r.status}` +
+                (r.warnKind ? `/${r.warnKind}` : '') +
+                ` mean=${r.mean.toFixed(1)} chroma=${r.chroma.toFixed(1)} stdDev=${r.stdDev.toFixed(1)}`
+        );
+    });
+    console.log('Background fixture tests passed (9/9).');
+    return readings;
+}
+
 if (!fs.existsSync(DIST)) {
     console.error('Run npm run build before npm test');
     process.exit(1);
 }
+
+runBackgroundFixtures();
 
 const app = express();
 app.use(
@@ -244,6 +357,7 @@ createTestImage().then(() => {
                         result: Boolean(result),
                         startedPreset: started?.preset || '',
                         resultVerdict: result?.verdict || '',
+                        failedChecks: result?.failed_checks || '',
                         hasFileNameKey,
                         hasFixtureName,
                     };
@@ -260,9 +374,16 @@ createTestImage().then(() => {
             if (dlAudit.hasFixtureName) {
                 throw new Error(`dataLayer must not contain fixture file name ${fixtureName}`);
             }
+            // Small fixture has no face (incomplete) but dimensions warn → failed_checks must list warn ids.
+            if (!dlAudit.failedChecks || !String(dlAudit.failedChecks).trim()) {
+                throw new Error(
+                    `photo_check_result failed_checks should include warn items, got: ${JSON.stringify(dlAudit)}`
+                );
+            }
             console.log('Photo Checker dataLayer funnel test passed.', {
                 preset: dlAudit.startedPreset,
                 verdict: dlAudit.resultVerdict,
+                failed_checks: dlAudit.failedChecks,
             });
 
             const hasBuiltCss = fs.existsSync(path.join(DIST, 'css', 'app.css'));

@@ -221,8 +221,8 @@
         return state.croppedPortrait;
     }
 
-    function downloadBlob(blob, filename) {
-        window.NexusTools.downloadBlob(blob, filename, 'passport-studio');
+    function downloadBlob(blob, filename, toolId = 'passport-studio') {
+        window.NexusTools.downloadBlob(blob, filename, toolId || 'passport-studio');
     }
 
     async function generatePrintSheet() {
@@ -264,7 +264,7 @@
             }
 
             const blob = await canvasToBlob(sheet, 'image/jpeg', 0.95);
-            downloadBlob(blob, `passport-print-sheet-4x6-${state.presetId}.jpg`);
+            downloadBlob(blob, `passport-print-sheet-4x6-${state.presetId}.jpg`, 'passport-studio');
             setStatus(
                 tf(
                     'passportStatusPrintReady',
@@ -684,7 +684,7 @@
                 if (!blob) return;
                 const ext = blob.type === 'image/jpeg' ? 'jpg' : 'png';
                 const kb = (blob.size / 1024).toFixed(1);
-                downloadBlob(blob, `passport-digital-${state.presetId}.${ext}`);
+                downloadBlob(blob, `passport-digital-${state.presetId}.${ext}`, 'passport-studio');
                 setStatus(tf('passportStatusExportSaved', { kb }, `Digital export saved (${kb} KB).`));
             } catch (err) {
                 setStatus(err.message || 'Export failed.');

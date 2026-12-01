@@ -94,8 +94,8 @@ All custom events go through **`NexusTools.track(eventName, params)`** in `publi
 |-------|------|------------|
 | `tool_conversion` | Successful download (any tool) | `tool_id`, `file_ext`, `size_bucket` (`<100KB`, `100-200KB`, `200-500KB`, `500KB-1MB`, `1-5MB`, `>5MB`) |
 | `photo_check_started` | Photo Checker check begins | `tool_id=photo-checker`, `preset` (e.g. `emirates-ica`), `source` (`file` / `camera` / `drop` / `paste`), `file_ext`, `size_bucket` |
-| `photo_check_result` | Photo Checker check finishes | `tool_id=photo-checker`, `preset`, `verdict` (`pass` / `fixable` / `fail` / `incomplete`), `failed_checks` (comma-separated internal ids), `unverified_checks` (comma-separated skip ids) |
-| `photo_fix_clicked` | “Fix in ID Photo Studio” CTA | `tool_id=photo-checker`, `preset`, `failed_checks` |
+| `photo_check_result` | Photo Checker check finishes | `tool_id=photo-checker`, `preset`, `verdict` (`pass` / `fixable` / `fail` / `incomplete`), `failed_checks` (comma-separated internal ids for **warn + fail** — everything the UI asks the user to fix), `unverified_checks` (comma-separated **skip** ids) |
+| `photo_fix_clicked` | “Fix in ID Photo Studio” CTA | `tool_id=photo-checker`, `preset`, `failed_checks` (same warn + fail list as the last result) |
 
 Wire these as GA4 Event tags in GTM (Custom Event triggers). Do **not** add a second GTM snippet or `gtag.js` in site code.
 

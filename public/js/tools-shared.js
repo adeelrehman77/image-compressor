@@ -140,7 +140,7 @@ window.NexusTools = (function () {
         'image-cropper': 'js/tools/image-cropper.js',
         'collage-maker': 'js/tools/collage-maker.js',
         'remove-bg': 'js/tools/remove-bg.js',
-        'photo-checker': 'js/tools/photo-checker.js',
+        'photo-checker': ['js/tools/photo-bg-analyze.js', 'js/tools/photo-checker.js'],
         redactor: 'js/tools/document-redactor.js',
         'ai-upscaler': 'js/tools/ai-upscaler.js',
     };

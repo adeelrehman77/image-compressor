@@ -78,11 +78,42 @@
         return verdict;
     }
 
-    function checksCsv(checks, status) {
+    function checksCsv(checks, statuses) {
+        const want = Array.isArray(statuses) ? statuses : [statuses];
         return checks
-            .filter((c) => c.status === status)
+            .filter((c) => want.includes(c.status))
             .map((c) => c.id)
             .join(',');
+    }
+
+    function thingsToFixMessage(count) {
+        const n = Number(count) || 0;
+        const loc = (window.__NEXUS_LOCALE || document.documentElement.getAttribute('lang') || 'en')
+            .toLowerCase()
+            .startsWith('ar')
+            ? 'ar'
+            : 'en';
+        try {
+            const cat = new Intl.PluralRules(loc).select(n);
+            if (loc === 'ar') {
+                const key =
+                    {
+                        zero: 'pcThingsToFixZero',
+                        one: 'pcThingsToFixOne',
+                        two: 'pcThingsToFixTwo',
+                        few: 'pcThingsToFixFew',
+                        many: 'pcThingsToFixMany',
+                        other: 'pcThingsToFixOther',
+                    }[cat] || 'pcThingsToFixOther';
+                return tf(key, { count: n }, `${n} أشياء تحتاج إلى إصلاح`);
+            }
+            if (cat === 'one') return tf('pcThingsToFixOne', { count: n }, '1 thing to fix');
+            return tf('pcThingsToFixOther', { count: n }, `${n} things to fix`);
+        } catch {
+            return n === 1
+                ? tf('pcThingsToFixOne', { count: n }, '1 thing to fix')
+                : tf('pcThingsToFixOther', { count: n }, `${n} things to fix`);
+        }
     }
 
     function fileMeta(file) {
@@ -324,32 +355,6 @@
         const ctx = analysisCanvas.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(img, 0, 0, w, h);
         return { canvas: analysisCanvas, w, h, ctx };
-    }
-
-    function sampleBackgroundBrightness(ctx, w, h, faceBox) {
-        const pad = Math.max(8, Math.round(Math.min(w, h) * 0.02));
-        const fx = faceBox.x - pad;
-        const fy = faceBox.y - pad;
-        const fw = faceBox.width + pad * 2;
-        const fh = faceBox.height + pad * 2;
-
-        const points = [];
-        const step = Math.max(4, Math.round(Math.min(w, h) / 40));
-        for (let x = pad; x < w - pad; x += step) {
-            points.push([x, pad], [x, h - pad]);
-        }
-        for (let y = pad; y < h - pad; y += step) {
-            points.push([pad, y], [w - pad, y]);
-        }
-
-        const samples = [];
-        for (const [x, y] of points) {
-            if (x >= fx && x <= fx + fw && y >= fy && y <= fy + fh) continue;
-            const d = ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
-            samples.push(0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]);
-        }
-        if (!samples.length) return 128;
-        return samples.reduce((a, b) => a + b, 0) / samples.length;
     }
 
     function glassesLikely(ctx, landmarks, w, h) {
@@ -607,33 +612,37 @@
 
         if (detection && detection.length === 1) {
             const analysis = drawAnalysisCanvas(img);
-            if (!analysis) {
+            const analyze = window.NexusPhotoBgAnalyze?.analyzeBackground;
+            if (!analysis || typeof analyze !== 'function') {
                 push('background', 'skip', tf('pcWarnSkipped', null, 'Could not verify background — no face detected'));
             } else {
-            const bright = sampleBackgroundBrightness(analysis.ctx, w, h, detection[0].detection.box);
-            if (bright > 200) {
-                push('background', 'pass', tf('pcPassBackground', null, 'Background appears white or light'));
-            } else if (bright >= 150) {
-                push(
-                    'background',
-                    'warn',
-                    tf(
-                        'pcWarnBackground',
-                        null,
-                        'Background may not be white — UAE portals require a plain white or off-white background'
-                    )
-                );
-            } else {
-                push(
-                    'background',
-                    'warn',
-                    tf(
-                        'pcWarnBackgroundDark',
-                        null,
-                        'Background appears dark or coloured — use a plain white background'
-                    )
-                );
-            }
+                const imageData = analysis.ctx.getImageData(0, 0, analysis.w, analysis.h);
+                const bg = analyze(imageData, detection[0].detection.box);
+                if (bg.status === 'pass') {
+                    push('background', 'pass', tf('pcPassBackground', null, 'Background appears white or light'));
+                } else if (bg.status === 'skip') {
+                    push('background', 'skip', tf('pcWarnSkipped', null, 'Could not verify background — no face detected'));
+                } else if (bg.warnKind === 'dark') {
+                    push(
+                        'background',
+                        'warn',
+                        tf(
+                            'pcWarnBackgroundDark',
+                            null,
+                            'Background appears dark or coloured — use a plain white background'
+                        )
+                    );
+                } else {
+                    push(
+                        'background',
+                        'warn',
+                        tf(
+                            'pcWarnBackground',
+                            null,
+                            'Background may not be white — UAE portals require a plain white or off-white background'
+                        )
+                    );
+                }
             }
         } else {
             push('background', 'skip', tf('pcWarnSkipped', null, 'Could not verify background — no face detected'));
@@ -796,13 +805,13 @@
             const verdict = computeVerdict(checks);
             const fixCount = checks.filter((c) => c.status === 'fail' || c.status === 'warn').length;
             const skipCount = checks.filter((c) => c.status === 'skip').length;
-            const failedIds = checksCsv(checks, 'fail');
+            const failedIds = checksCsv(checks, ['fail', 'warn']);
             const unverifiedIds = checksCsv(checks, 'skip');
             lastFailedChecks = failedIds;
             if (verdict === 'fail') {
                 badge.textContent = `❌ ${tf('pcFail', null, 'FAIL')}`;
                 badge.classList.add('pc-verdict-badge--fail');
-                score.textContent = tf('pcScoreFail', { count: fixCount, passed, total }, `${fixCount} things to fix`);
+                score.textContent = thingsToFixMessage(fixCount);
                 score.classList.add('pc-score--fail');
             } else if (verdict === 'incomplete') {
                 badge.textContent = `❔ ${tf('pcIncomplete', null, 'INCOMPLETE')}`;
@@ -816,7 +825,7 @@
             } else if (verdict === 'review') {
                 badge.textContent = `⚠️ ${tf('pcReview', null, 'REVIEW')}`;
                 badge.classList.add('pc-verdict-badge--review');
-                score.textContent = tf('pcScoreReview', { count: fixCount, passed, total }, `${fixCount} things to fix`);
+                score.textContent = thingsToFixMessage(fixCount);
                 score.classList.add('pc-score--review');
             } else {
                 badge.textContent = `✅ ${tf('pcPass', null, 'PASS')}`;
@@ -839,41 +848,38 @@
         const wrap = document.getElementById('pc-cta-wrap');
         const btn = document.getElementById('pc-cta-btn');
         const fixesEl = document.getElementById('pc-studio-fixes');
+        const hintEl = document.getElementById('pc-cta-hint');
         if (!wrap || !btn) return;
 
         wrap.classList.remove('is-hidden');
         fixesEl?.classList.add('is-hidden');
-        fixesEl.textContent = '';
+        if (fixesEl) fixesEl.textContent = '';
+        if (hintEl) {
+            hintEl.textContent = '';
+            hintEl.classList.add('is-hidden');
+        }
 
         if (verdict === 'pass') {
             btn.textContent = tf('pcSendStudio', null, 'Send to ID Photo Studio');
             btn.dataset.action = 'pass';
-        } else if (verdict === 'review' || verdict === 'incomplete') {
-            btn.textContent =
-                verdict === 'review'
-                    ? tf('pcCtaReview', null, 'Photo may be accepted — send to ID Photo Studio to optimise')
-                    : tf('pcFixStudio', null, 'Fix in ID Photo Studio');
+        } else {
+            btn.textContent = tf('pcFixStudio', null, 'Fix in ID Photo Studio');
             btn.dataset.action = verdict;
+            if (verdict === 'review' && hintEl) {
+                hintEl.textContent = tf(
+                    'pcCtaReviewHint',
+                    null,
+                    'Photo may be accepted — send to ID Photo Studio to optimise'
+                );
+                hintEl.classList.remove('is-hidden');
+            }
             const fixLines = [];
             checks.forEach((c) => {
                 if ((c.status === 'warn' || c.status === 'fail') && STUDIO_FIX_KEYS[c.id]) {
                     fixLines.push(tf(STUDIO_FIX_KEYS[c.id], null, c.name));
                 }
             });
-            if (fixLines.length) {
-                fixesEl.classList.remove('is-hidden');
-                fixesEl.innerHTML = `<strong>${tf('pcStudioCanFix', null, 'ID Photo Studio can help with:')}</strong><ul>${fixLines.map((l) => `<li>${l}</li>`).join('')}</ul>`;
-            }
-        } else {
-            btn.textContent = tf('pcFixStudio', null, 'Fix in ID Photo Studio');
-            btn.dataset.action = 'fail';
-            const fixLines = [];
-            checks.forEach((c) => {
-                if (c.status === 'fail' && STUDIO_FIX_KEYS[c.id]) {
-                    fixLines.push(tf(STUDIO_FIX_KEYS[c.id], null, c.name));
-                }
-            });
-            if (fixLines.length) {
+            if (fixLines.length && fixesEl) {
                 fixesEl.classList.remove('is-hidden');
                 fixesEl.innerHTML = `<strong>${tf('pcStudioCanFix', null, 'ID Photo Studio can help with:')}</strong><ul>${fixLines.map((l) => `<li>${l}</li>`).join('')}</ul>`;
             }
