@@ -955,6 +955,18 @@
                             <label class="field-label" for="passport-zoom" data-i18n="passportZoom">تكبير</label>
                             <input type="range" id="passport-zoom" class="passport-zoom custom-slider" min="1" max="3" step="0.01" value="1">
                             <p class="field-hint" data-i18n="passportCropHint">اسحب المعاينة لإعادة التموضع. يجب أن يملأ الوجه 70–85% من الدائرة.</p>
+                            <div id="passport-white-bg-row" class="passport-white-bg-row">
+                                <label class="checkbox-row" for="passport-white-bg">
+                                    <input type="checkbox" id="passport-white-bg" checked>
+                                    <span data-i18n="passportWhiteBg">خلفية بيضاء</span>
+                                </label>
+                                <p id="passport-white-bg-error" class="passport-white-bg-error is-hidden" role="alert"></p>
+                            </div>
+                            <div id="passport-bg-progress" class="passport-bg-progress is-hidden" role="status" aria-live="polite">
+                                <p id="passport-bg-status" class="field-hint" data-i18n="passportBgLoading">جارٍ تجهيز الخلفية البيضاء…</p>
+                                <div class="passport-bg-bar-track" aria-hidden="true"><div id="passport-bg-bar" class="passport-bg-bar"></div></div>
+                            </div>
+                            <p id="passport-frame-msg" class="passport-frame-msg is-hidden" role="status"></p>
                             <div class="passport-photo-tools">
                                 <label class="btn-secondary is-clickable passport-change-photo btn-block">
                                     <span data-i18n="passportChangePhoto">تغيير الصورة</span>
@@ -974,9 +986,10 @@
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
                         </button>
                         <div class="settings-card__body">
+                            <div id="passport-precheck" class="passport-precheck is-hidden" role="status" aria-live="polite"></div>
                             <button type="button" id="passport-export-digital" class="btn-primary btn-block" data-i18n="passportDownloadDigital">تحميل الصورة الرقمية</button>
                             <button type="button" id="passport-print-sheet" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="passportPrintSheet">إنشاء ورقة طباعة 4×6</button>
-                            <p class="field-hint" data-i18n="passportPrintHint">ورقة الطباعة جاهزة لـ Walgreens وCVS والمختبرات المحلية بدقة 300 DPI.</p>
+                            <p class="field-hint" data-i18n="passportPrintHint">اطبع بدقة 300 DPI على ورق صور 4×6 إنش أو A4.</p>
                             <label class="field-label field-label-spaced-sm" for="passport-print-layout" data-i18n="printLayout">تخطيط الطباعة</label>
                             <select id="passport-print-layout" class="field-input">
                                 <option value="4x6-4" data-i18n="printLayout4x6_4">4×6 بوصة — 4 صور</option>

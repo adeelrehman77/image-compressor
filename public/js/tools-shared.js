@@ -131,7 +131,12 @@ window.NexusTools = (function () {
     }
 
     const TOOL_SCRIPTS = {
-        'passport-studio': 'js/passport-studio.js',
+        'passport-studio': [
+            'js/nexus-engines.js',
+            'js/passport-framing.js',
+            'js/tools/photo-bg-analyze.js',
+            'js/passport-studio.js',
+        ],
         'images-to-pdf': 'js/tools/images-to-pdf.js',
         'pdf-suite': ['js/tools/pdf-suite.js', 'js/tools/pdf-to-images.js', 'js/tools/pdf-to-md.js'],
         svg: 'js/tools/svg-optimizer.js',
@@ -139,8 +144,12 @@ window.NexusTools = (function () {
         'format-converter': 'js/tools/format-converter.js',
         'image-cropper': 'js/tools/image-cropper.js',
         'collage-maker': 'js/tools/collage-maker.js',
-        'remove-bg': 'js/tools/remove-bg.js',
-        'photo-checker': ['js/tools/photo-bg-analyze.js', 'js/tools/photo-checker.js'],
+        'remove-bg': ['js/nexus-engines.js', 'js/tools/remove-bg.js'],
+        'photo-checker': [
+            'js/nexus-engines.js',
+            'js/tools/photo-bg-analyze.js',
+            'js/tools/photo-checker.js',
+        ],
         redactor: 'js/tools/document-redactor.js',
         'ai-upscaler': 'js/tools/ai-upscaler.js',
     };

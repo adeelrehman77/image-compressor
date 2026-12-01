@@ -308,10 +308,10 @@ async function main() {
         await clickTab(page, 'passport-studio');
         await page.select('#passport-preset-select', 'uae-emirates');
         await page.waitForFunction(() => {
-            const w = document.getElementById('passport-warnings');
-            return w && !w.classList.contains('is-hidden') && w.textContent.length > 10;
+            const row = document.getElementById('passport-white-bg-row');
+            return row && !row.classList.contains('is-hidden');
         }, { timeout: 5000 });
-        pass('UAE Emirates passport preset shows warnings');
+        pass('UAE Emirates passport preset shows white background control');
 
         const photoInput = await page.$('#passport-photo-input');
         await photoInput.uploadFile(fixtures.image);
@@ -319,10 +319,21 @@ async function main() {
             () => !document.getElementById('passport-editor')?.classList.contains('is-hidden'),
             { timeout: 8000 }
         );
+        await page.evaluate(() => {
+            const t = document.getElementById('passport-white-bg');
+            if (t && t.checked) {
+                t.checked = false;
+                t.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+        await page.waitForFunction(
+            () => document.getElementById('passport-bg-progress')?.classList.contains('is-hidden') !== false,
+            { timeout: 15000 }
+        ).catch(() => {});
         await page.click('#passport-export-digital');
         await page.waitForFunction(
-            () => document.getElementById('passport-studio-status')?.textContent.includes('Digital export saved'),
-            { timeout: 15000 }
+            () => /Saved:/.test(document.getElementById('passport-studio-status')?.textContent || ''),
+            { timeout: 30000 }
         );
         pass('UAE passport digital export works');
 

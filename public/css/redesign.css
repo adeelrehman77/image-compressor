@@ -864,12 +864,12 @@ summary:focus-visible,
         order: 1;
     }
 
-    /* ID Photo Studio: presets must appear before the locked drop zone */
-    .passport-workspace .compress-app-grid .compress-sidebar {
+    /* ID Photo Studio: upload first on mobile (same as Photo Checker) */
+    .passport-workspace .compress-app-grid .compress-main-col {
         order: 1;
     }
 
-    .passport-workspace .compress-app-grid .compress-main-col {
+    .passport-workspace .compress-app-grid .compress-sidebar {
         order: 2;
     }
 }

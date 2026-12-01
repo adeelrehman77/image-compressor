@@ -2664,3 +2664,63 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
     font-weight: 600;
 }
 
+/* ID Photo Studio — Phase 4b white BG + pre-check */
+.passport-white-bg-row {
+    margin-block-start: var(--space-3, 0.75rem);
+}
+.passport-white-bg-error {
+    margin: var(--space-2, 0.5rem) 0 0;
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--color-error, var(--error));
+}
+.passport-frame-msg {
+    margin: var(--space-2, 0.5rem) 0 0;
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--color-warn, var(--warn));
+}
+.passport-bg-progress {
+    margin-block-start: var(--space-3, 0.75rem);
+}
+.passport-bg-bar-track {
+    height: 6px;
+    border-radius: var(--radius-sm, 4px);
+    background: var(--divider, var(--surface-border));
+    overflow: hidden;
+}
+.passport-bg-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.2s ease;
+}
+.passport-precheck {
+    margin-block-end: var(--space-3, 0.75rem);
+    padding: var(--space-3, 0.75rem);
+    border-radius: var(--radius-lg, 8px);
+    border: 1.5px solid var(--surface-border);
+    background: var(--surface);
+}
+.passport-precheck__verdict {
+    margin: 0;
+    font-weight: 600;
+    font-size: var(--text-sm, 0.875rem);
+}
+.passport-precheck__list {
+    margin: var(--space-2, 0.5rem) 0 0;
+    padding-inline-start: 1.1rem;
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+}
+.passport-precheck--ok {
+    border-color: color-mix(in srgb, var(--color-success) 45%, var(--surface-border));
+}
+.passport-precheck--ok .passport-precheck__verdict {
+    color: var(--color-success);
+}
+.passport-precheck--fix {
+    border-color: color-mix(in srgb, var(--color-warn) 45%, var(--surface-border));
+}
+.passport-precheck--fix .passport-precheck__verdict {
+    color: var(--color-warn);
+}
+

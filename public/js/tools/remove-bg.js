@@ -3,16 +3,8 @@
 
     const { toast, downloadBlob, bindDropZone, runWhenReady } = window.NexusTools;
 
-    const LIB_REL = 'vendor/background-removal.mjs';
-    const DATA_REL = 'vendor/bg-removal-data/';
-    const MODEL_CACHE_KEY = 'nexus-bg-model-cached';
-
     const ACCEPTED = /^image\/(jpeg|png|webp)$/i;
     const ACCEPTED_EXT = /\.(jpe?g|png|webp)$/i;
-
-    let libModule = null;
-    let modelReady = false;
-    let modelLoading = false;
 
     let sourceFile = null;
     let sourceUrl = null;
@@ -30,17 +22,18 @@
 
     function supportsWasm() {
         try {
-            return (
-                typeof WebAssembly === 'object' &&
-                typeof WebAssembly.instantiate === 'function'
-            );
+            return typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function';
         } catch {
             return false;
         }
     }
 
     function isAccepted(file) {
-        const isHeic = file && (file.type === 'image/heic' || file.type === 'image/heif' || /\.(heic|heif)$/i.test(file.name || ''));
+        const isHeic =
+            file &&
+            (file.type === 'image/heic' ||
+                file.type === 'image/heif' ||
+                /\.(heic|heif)$/i.test(file.name || ''));
         return ACCEPTED.test(file.type) || ACCEPTED_EXT.test(file.name || '') || isHeic;
     }
 
@@ -59,28 +52,6 @@
         return new Promise((resolve, reject) => {
             canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), type);
         });
-    }
-
-    async function ensureLib() {
-        if (libModule) return libModule;
-        const rel = window.NexusTools?.assetUrl?.(LIB_REL) || LIB_REL;
-        const url = new URL(rel, window.location.href).href;
-        libModule = await import(url);
-        return libModule;
-    }
-
-    function getPublicPath() {
-        const rel = window.NexusTools?.resolveAsset?.(DATA_REL) || DATA_REL;
-        return new URL(rel, window.location.href).href;
-    }
-
-    function getConfig(onProgress) {
-        return {
-            publicPath: getPublicPath(),
-            model: 'small',
-            output: { format: 'image/png', quality: 1 },
-            progress: onProgress,
-        };
     }
 
     function setModelStep(step) {
@@ -115,7 +86,11 @@
                 badge.textContent = tf('rbgModelCached', null, 'Model cached, ready instantly');
             } else {
                 cachedNote?.classList.add('is-hidden');
-                badge.textContent = tf('rbgModelReady', null, 'Library ready — first run downloads ~40 MB');
+                badge.textContent = tf(
+                    'rbgModelReady',
+                    null,
+                    'Library ready — first run downloads ~40 MB'
+                );
             }
         } else if (state === 'error') {
             wrap?.classList.add('is-hidden');
@@ -124,82 +99,39 @@
     }
 
     async function ensureModel() {
-        if (modelReady) return true;
-        if (modelLoading) {
-            while (modelLoading) await new Promise((r) => setTimeout(r, 100));
-            return modelReady;
-        }
         if (!supportsWasm()) {
             document.getElementById('rbg-wasm-warn')?.classList.remove('is-hidden');
             return false;
         }
 
-        modelLoading = true;
+        const wasCached = !!window.NexusTools?.isBgModelCached?.();
         setModelStep(1);
         setModelUi('loading', { pct: 0 });
 
-        const wasCached = localStorage.getItem(MODEL_CACHE_KEY) === '1';
+        const ok = await window.NexusTools.ensureBgModel({
+            onProgress: (p) => {
+                if (p.phase === 'lib') setModelStep(1);
+                if (p.phase === 'assets') setModelStep(2);
+                if (p.phase === 'ready') setModelStep(3);
+                if (p.pct != null) setModelUi('loading', { pct: p.pct });
+            },
+        });
 
-        try {
-            await ensureLib();
-            setModelStep(2);
-            const res = await fetch(new URL('resources.json', getPublicPath()));
-            if (!res.ok) {
-                throw new Error(`Background removal assets unavailable (HTTP ${res.status})`);
-            }
-            modelReady = true;
+        if (ok) {
             setModelStep(3);
             setModelUi('ready', { cached: wasCached });
             return true;
-        } catch (err) {
-            console.error('[remove-bg] model init failed:', err);
-            setModelUi('error');
-            toast(tf('rbgModelError', null, 'Could not load AI model. Check your connection and try again.'), 'error');
-            return false;
-        } finally {
-            modelLoading = false;
         }
+        setModelUi('error');
+        toast(
+            tf('rbgModelError', null, 'Could not load AI model. Check your connection and try again.'),
+            'error'
+        );
+        return false;
     }
 
     async function applyFeather(blob, featherPx) {
-        if (!featherPx || featherPx <= 0) return blob;
-        const bmp = await createImageBitmap(blob);
-        const w = bmp.width;
-        const h = bmp.height;
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(bmp, 0, 0);
-        bmp.close();
-
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const alphaCanvas = document.createElement('canvas');
-        alphaCanvas.width = w;
-        alphaCanvas.height = h;
-        const actx = alphaCanvas.getContext('2d');
-        const alphaData = actx.createImageData(w, h);
-        for (let i = 0; i < imgData.data.length; i += 4) {
-            const a = imgData.data[i + 3];
-            alphaData.data[i] = a;
-            alphaData.data[i + 1] = a;
-            alphaData.data[i + 2] = a;
-            alphaData.data[i + 3] = 255;
-        }
-        actx.putImageData(alphaData, 0, 0);
-
-        const blurred = document.createElement('canvas');
-        blurred.width = w;
-        blurred.height = h;
-        const bctx = blurred.getContext('2d');
-        bctx.filter = `blur(${featherPx}px)`;
-        bctx.drawImage(alphaCanvas, 0, 0);
-        const blurredAlpha = bctx.getImageData(0, 0, w, h);
-        for (let i = 0; i < imgData.data.length; i += 4) {
-            imgData.data[i + 3] = blurredAlpha.data[i];
-        }
-        ctx.putImageData(imgData, 0, 0);
-        return canvasToBlob(canvas, 'image/png');
+        return window.NexusTools.applyAlphaFeather(blob, featherPx);
     }
 
     function getBgMode() {
@@ -309,7 +241,11 @@
 
     async function processFile(file) {
         if (processing) return;
-        const isHeic = file && (file.type === 'image/heic' || file.type === 'image/heif' || /\.(heic|heif)$/i.test(file.name || ''));
+        const isHeic =
+            file &&
+            (file.type === 'image/heic' ||
+                file.type === 'image/heif' ||
+                /\.(heic|heif)$/i.test(file.name || ''));
         if (isHeic) {
             try {
                 toast(tf('heicConverting', null, 'Converting HEIC photo…'), 'info');
@@ -354,32 +290,20 @@
 
         setProcessing(true, tf('rbgRemoving', null, 'Removing background…'), 15);
         try {
-            const { removeBackground } = await ensureLib();
-            let inferencePct = 15;
-            let sawDownload = false;
-            const rawBlob = await removeBackground(
-                file,
-                getConfig((key, current, total) => {
-                    if (key.startsWith('fetch:')) {
-                        sawDownload = true;
-                        const pct = 15 + (current / Math.max(total, 1)) * 70;
-                        setProcessing(
-                            true,
-                            tf('rbgLoadingModel', null, 'Loading AI model…'),
-                            pct
-                        );
+            // Raw cutout (no feather) — feather applied on preview/download like before.
+            const rawBlob = await window.NexusTools.removeBackground(file, {
+                featherPx: 0,
+                onProgress: (p) => {
+                    if (p.phase === 'download') {
+                        const pct = 15 + (p.pct || 0) * 0.7;
+                        setProcessing(true, tf('rbgLoadingModel', null, 'Loading AI model…'), pct);
                     }
-                    if (key.startsWith('compute')) {
-                        inferencePct = 15 + (current / Math.max(total, 1)) * 75;
-                        setProcessing(
-                            true,
-                            tf('rbgRemoving', null, 'Removing background…'),
-                            inferencePct
-                        );
+                    if (p.phase === 'compute') {
+                        const pct = 15 + (p.pct || 0) * 0.75;
+                        setProcessing(true, tf('rbgRemoving', null, 'Removing background…'), pct);
                     }
-                })
-            );
-            if (sawDownload) localStorage.setItem(MODEL_CACHE_KEY, '1');
+                },
+            });
             nobgBlob = rawBlob;
             setProcessing(true, tf('rbgFinishing', null, 'Finishing…'), 95);
             await rebuildPreview();
@@ -388,7 +312,10 @@
             toast(tf('rbgDone', null, 'Background removed!'), 'success');
         } catch (err) {
             console.error(err);
-            toast(tf('rbgProcessFailed', null, 'Background removal failed. Try a smaller image.'), 'error');
+            toast(
+                tf('rbgProcessFailed', null, 'Background removal failed. Try a smaller image.'),
+                'error'
+            );
             resetAll();
         } finally {
             processing = false;
@@ -414,7 +341,7 @@
                 rebuildPreview().catch(() => {});
             });
         });
-        document.getElementById('rbg-bg-custom-color')?.addEventListener('input', (e) => {
+        document.getElementById('rbg-bg-custom-color')?.addEventListener('input', () => {
             document.querySelectorAll('.rbg-bg-swatch').forEach((s) => s.classList.remove('is-active'));
             document.querySelector('.rbg-bg-swatch[data-bg-mode="color"]')?.classList.add('is-active');
             rebuildPreview().catch(() => {});
@@ -426,14 +353,10 @@
             document.getElementById('rbg-wasm-warn')?.classList.remove('is-hidden');
         }
 
-        bindDropZone(
-            document.getElementById('rbg-drop-zone'),
-            document.getElementById('rbg-file-input'),
-            (files) => {
-                const f = files[0];
-                if (f) processFile(f);
-            }
-        );
+        bindDropZone(document.getElementById('rbg-drop-zone'), document.getElementById('rbg-file-input'), (files) => {
+            const f = files[0];
+            if (f) processFile(f);
+        });
 
         document.getElementById('rbg-file-input')?.addEventListener('change', (e) => {
             const f = e.target.files?.[0];
@@ -466,8 +389,6 @@
         document.getElementById('rbg-download-btn')?.addEventListener('click', () => downloadResult());
         document.getElementById('rbg-reset-btn')?.addEventListener('click', resetAll);
         document.getElementById('rbg-model-retry')?.addEventListener('click', () => {
-            modelReady = false;
-            modelLoading = false;
             ensureModel();
         });
 

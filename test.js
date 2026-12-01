@@ -5,6 +5,10 @@ const fs = require('fs');
 const { writeTestImage } = require('./scripts/test-fixtures');
 const { isIgnoredExternal } = require('./scripts/test-ignore-external');
 const { analyzeBackground } = require('./public/js/tools/photo-bg-analyze.js');
+const {
+    clampCoverTransform,
+    computeAutoFrame,
+} = require('./public/js/passport-framing.js');
 
 const PORT = process.env.TEST_PORT || 3099;
 const DIST = path.join(__dirname, 'dist');
@@ -107,63 +111,152 @@ function hexRgb(hex) {
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 }
 
+function paintHairAndShirt(data, w, h, faceBox, wallRgb, shirtRgb) {
+    fillRect(data, w, h, 0, 0, w, h, wallRgb);
+    // Dark hair block above the face box, reaching 0.5 × face height upward
+    const hairTop = Math.floor(faceBox.y - 0.5 * faceBox.height);
+    fillRect(
+        data,
+        w,
+        h,
+        Math.floor(faceBox.x),
+        Math.max(0, hairTop),
+        Math.floor(faceBox.x + faceBox.width),
+        Math.floor(faceBox.y),
+        [30, 30, 30]
+    );
+    // Shirt below the chin
+    const chinY = Math.floor(faceBox.y + faceBox.height);
+    fillRect(data, w, h, 0, chinY, w, h, shirtRgb);
+}
+
 function runBackgroundFixtures() {
     const W = 100;
     const H = 120;
-    // Face centred; chin above the bottom 40% shirt band.
-    const faceBox = { x: 30, y: 20, width: 40, height: 50 }; // chinY = 70
-    const shirtTop = Math.floor(H * 0.6); // 72
+    // Face centred; chinY = 70
+    const faceBox = { x: 30, y: 20, width: 40, height: 50 };
 
     const fixtures = [
         {
-            name: 'pure white #FFFFFF',
+            name: 'white wall #FFFFFF + dark shirt',
             expect: 'pass',
-            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#FFFFFF')),
+            paint: (data, w, h) =>
+                paintHairAndShirt(data, w, h, faceBox, hexRgb('#FFFFFF'), [40, 40, 40]),
+        },
+        {
+            name: 'white wall #FFFFFF + white shirt',
+            expect: 'pass',
+            paint: (data, w, h) =>
+                paintHairAndShirt(data, w, h, faceBox, hexRgb('#FFFFFF'), hexRgb('#FFFFFF')),
         },
         {
             name: 'off-white #F4F4F2',
             expect: 'pass',
-            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#F4F4F2')),
+            paint: (data, w, h) =>
+                paintHairAndShirt(data, w, h, faceBox, hexRgb('#F4F4F2'), [40, 40, 40]),
+        },
+        {
+            name: 'white wall with light vignetting',
+            expect: 'pass',
+            paint: (data, w, h) => {
+                // Corners 235, centre 255
+                for (let y = 0; y < h; y += 1) {
+                    for (let x = 0; x < w; x += 1) {
+                        const nx = (x / (w - 1)) * 2 - 1;
+                        const ny = (y / (h - 1)) * 2 - 1;
+                        const r = Math.min(1, Math.sqrt(nx * nx + ny * ny));
+                        const v = Math.round(255 - r * 20);
+                        const i = (y * w + x) * 4;
+                        data[i] = v;
+                        data[i + 1] = v;
+                        data[i + 2] = v;
+                        data[i + 3] = 255;
+                    }
+                }
+                const hairTop = Math.floor(faceBox.y - 0.5 * faceBox.height);
+                fillRect(
+                    data,
+                    w,
+                    h,
+                    Math.floor(faceBox.x),
+                    Math.max(0, hairTop),
+                    Math.floor(faceBox.x + faceBox.width),
+                    Math.floor(faceBox.y),
+                    [30, 30, 30]
+                );
+                const chinY = Math.floor(faceBox.y + faceBox.height);
+                fillRect(data, w, h, 0, chinY, w, h, [40, 40, 40]);
+            },
         },
         {
             name: 'light grey #DCDCDC',
             expect: 'warn',
-            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#DCDCDC')),
+            paint: (data, w, h) =>
+                paintHairAndShirt(data, w, h, faceBox, hexRgb('#DCDCDC'), [40, 40, 40]),
         },
         {
-            name: 'mid grey #AAAAAA',
+            name: 'mid grey #BABCC5 (owner wall)',
             expect: 'warn',
-            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#AAAAAA')),
+            paint: (data, w, h) =>
+                paintHairAndShirt(data, w, h, faceBox, hexRgb('#BABCC5'), [40, 40, 40]),
         },
         {
             name: 'beige #E8DCC8',
             expect: 'warn',
-            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#E8DCC8')),
+            paint: (data, w, h) =>
+                paintHairAndShirt(data, w, h, faceBox, hexRgb('#E8DCC8'), [40, 40, 40]),
         },
         {
             name: 'light blue #CFE3F5',
             expect: 'warn',
-            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#CFE3F5')),
+            paint: (data, w, h) =>
+                paintHairAndShirt(data, w, h, faceBox, hexRgb('#CFE3F5'), [40, 40, 40]),
         },
         {
             name: 'dark #404040',
             expect: 'warn',
-            paint: (data, w, h) => fillRect(data, w, h, 0, 0, w, h, hexRgb('#404040')),
+            paint: (data, w, h) =>
+                paintHairAndShirt(data, w, h, faceBox, hexRgb('#404040'), [20, 20, 20]),
         },
         {
-            name: 'white with strong side shadow',
+            name: 'white wall with strong side shadow',
             expect: 'warn',
             paint: (data, w, h) => {
                 fillRect(data, w, h, 0, 0, Math.floor(w / 2), h, hexRgb('#FFFFFF'));
                 fillRect(data, w, h, Math.floor(w / 2), 0, w, h, hexRgb('#B4B4B4'));
+                const hairTop = Math.floor(faceBox.y - 0.5 * faceBox.height);
+                fillRect(
+                    data,
+                    w,
+                    h,
+                    Math.floor(faceBox.x),
+                    Math.max(0, hairTop),
+                    Math.floor(faceBox.x + faceBox.width),
+                    Math.floor(faceBox.y),
+                    [30, 30, 30]
+                );
+                const chinY = Math.floor(faceBox.y + faceBox.height);
+                fillRect(data, w, h, 0, chinY, w, h, [40, 40, 40]);
             },
         },
         {
-            name: 'white wall + dark shirt bottom 40%',
+            name: 'hair touching top edge, white side walls',
             expect: 'pass',
             paint: (data, w, h) => {
                 fillRect(data, w, h, 0, 0, w, h, hexRgb('#FFFFFF'));
-                fillRect(data, w, h, 0, shirtTop, w, h, hexRgb('#404040'));
+                // Hair from y=0 down into the face box (top band empty; sides decide)
+                fillRect(
+                    data,
+                    w,
+                    h,
+                    Math.floor(faceBox.x),
+                    0,
+                    Math.floor(faceBox.x + faceBox.width),
+                    Math.floor(faceBox.y),
+                    [30, 30, 30]
+                );
+                const chinY = Math.floor(faceBox.y + faceBox.height);
+                fillRect(data, w, h, 0, chinY, w, h, [40, 40, 40]);
             },
         },
     ];
@@ -176,7 +269,8 @@ function runBackgroundFixtures() {
         if (result.status !== fx.expect) {
             throw new Error(
                 `Background fixture failed: ${fx.name} expected ${fx.expect}, got ${result.status} ` +
-                    `(mean=${result.mean.toFixed(1)}, chroma=${result.chroma.toFixed(1)}, std=${result.stdDev.toFixed(1)})`
+                    `(mean=${result.mean.toFixed(1)}, medianLum=${result.medianLum.toFixed(1)}, ` +
+                    `whiteShare=${result.whiteShare.toFixed(3)}, warnKind=${result.warnKind})`
             );
         }
     }
@@ -185,11 +279,151 @@ function runBackgroundFixtures() {
         console.log(
             `  ${r.name}: status=${r.status}` +
                 (r.warnKind ? `/${r.warnKind}` : '') +
-                ` mean=${r.mean.toFixed(1)} chroma=${r.chroma.toFixed(1)} stdDev=${r.stdDev.toFixed(1)}`
+                ` mean=${r.mean.toFixed(1)} medianLum=${r.medianLum.toFixed(1)}` +
+                ` medianChroma=${r.medianChroma.toFixed(1)} whiteShare=${r.whiteShare.toFixed(3)}`
         );
     });
-    console.log('Background fixture tests passed (9/9).');
+    console.log('Background fixture tests passed (11/11).');
     return readings;
+}
+
+function runFramingUnitTests() {
+    // Cover clamp: no blank edges when whiteBackground is off
+    const cover = clampCoverTransform({
+        srcW: 1000,
+        srcH: 800,
+        destW: 413,
+        destH: 531,
+        zoom: 1,
+        panX: -5000,
+        panY: -5000,
+        whiteBackground: false,
+    });
+    if (cover.x > 0 || cover.y > 0) {
+        throw new Error(`cover clamp left blank edge: x=${cover.x} y=${cover.y}`);
+    }
+    if (cover.x + cover.drawW < 413 - 0.5 || cover.y + cover.drawH < 531 - 0.5) {
+        throw new Error(
+            `cover clamp does not fill dest: x=${cover.x} y=${cover.y} draw=${cover.drawW}x${cover.drawH}`
+        );
+    }
+    if (cover.zoom < 1) throw new Error('zoom minimum must be 1 (cover)');
+
+    // Pan limits
+    const panMax = clampCoverTransform({
+        srcW: 1000,
+        srcH: 1200,
+        destW: 400,
+        destH: 500,
+        zoom: 2,
+        panX: 9999,
+        panY: 9999,
+        whiteBackground: false,
+    });
+    if (panMax.x > 0 || panMax.y > 0) {
+        throw new Error(`pan max left blank: x=${panMax.x} y=${panMax.y}`);
+    }
+
+    // Zoom cannot go below cover
+    const zoomLow = clampCoverTransform({
+        srcW: 800,
+        srcH: 1000,
+        destW: 350,
+        destH: 450,
+        zoom: 0.2,
+        panX: 0,
+        panY: 0,
+        whiteBackground: false,
+    });
+    if (zoomLow.zoom !== 1) throw new Error(`expected zoom clamp to 1, got ${zoomLow.zoom}`);
+
+    // White-background exception: sides/top may show white; never white below subject
+    const white = clampCoverTransform({
+        srcW: 400,
+        srcH: 500,
+        destW: 350,
+        destH: 450,
+        zoom: 1.2,
+        panX: 0,
+        panY: -200,
+        whiteBackground: true,
+    });
+    if (white.y + white.drawH < 450 - 0.5) {
+        throw new Error(`white-bg bottom clamp failed: y=${white.y} drawH=${white.drawH}`);
+    }
+
+    // Bottom clamp specifically
+    const bottom = clampCoverTransform({
+        srcW: 400,
+        srcH: 500,
+        destW: 350,
+        destH: 450,
+        zoom: 1.5,
+        panX: 0,
+        panY: 400,
+        whiteBackground: true,
+    });
+    if (bottom.y + bottom.drawH < 450 - 0.5) {
+        throw new Error(`bottom clamp failed: y=${bottom.y} drawH=${bottom.drawH}`);
+    }
+    if (bottom.y > 0) {
+        throw new Error(`white-bg should not push image below top when oversized: y=${bottom.y}`);
+    }
+
+    // Auto-frame: 3 synthetic cases
+    const centred = computeAutoFrame({
+        srcW: 1000,
+        srcH: 1200,
+        destW: 413,
+        destH: 531,
+        faceBox: { x: 400, y: 350, width: 200, height: 260 },
+        eyeMidX: 500,
+        headShare: 0.75,
+        crownInset: 0.09,
+        whiteBackground: true,
+    });
+    if (!(centred.zoom >= 1)) throw new Error('centred frame zoom invalid');
+
+    const faceLow = computeAutoFrame({
+        srcW: 1000,
+        srcH: 1200,
+        destW: 413,
+        destH: 531,
+        faceBox: { x: 400, y: 700, width: 200, height: 260 },
+        eyeMidX: 500,
+        headShare: 0.75,
+        whiteBackground: false,
+    });
+    if (!(faceLow.zoom >= 1)) throw new Error('face-low frame zoom invalid');
+
+    const faceOff = computeAutoFrame({
+        srcW: 1000,
+        srcH: 1200,
+        destW: 413,
+        destH: 531,
+        faceBox: { x: 100, y: 350, width: 200, height: 260 },
+        eyeMidX: 180,
+        headShare: 0.75,
+        whiteBackground: true,
+    });
+    if (!(faceOff.zoom >= 1)) throw new Error('off-centre frame zoom invalid');
+
+    // Insufficient headroom when crown above source and white BG off
+    const tight = computeAutoFrame({
+        srcW: 800,
+        srcH: 900,
+        destW: 413,
+        destH: 531,
+        faceBox: { x: 300, y: 10, width: 200, height: 300 },
+        eyeMidX: 400,
+        headShare: 0.75,
+        whiteBackground: false,
+    });
+    if (!tight.insufficientHeadroom) {
+        throw new Error('expected insufficientHeadroom when crown above source (white BG off)');
+    }
+
+    console.log('Passport framing/clamp unit tests passed.');
 }
 
 if (!fs.existsSync(DIST)) {
@@ -198,6 +432,7 @@ if (!fs.existsSync(DIST)) {
 }
 
 runBackgroundFixtures();
+runFramingUnitTests();
 
 const app = express();
 app.use(
@@ -363,12 +598,13 @@ createTestImage().then(() => {
                 const sidebar = document.querySelector('#tool-panel-passport-studio .passport-sidebar');
                 const dropZone = document.querySelector('#passport-drop-zone');
                 if (!sidebar || !dropZone) return null;
-                return sidebar.getBoundingClientRect().top < dropZone.getBoundingClientRect().top;
+                // Phase 4b: upload first on mobile (same as Photo Checker)
+                return dropZone.getBoundingClientRect().top <= sidebar.getBoundingClientRect().top;
             });
             if (!passportLayout) {
-                throw new Error('Passport presets should appear before drop zone on mobile');
+                throw new Error('Passport drop zone should appear above presets on mobile');
             }
-            console.log('Passport mobile preset order test passed.');
+            console.log('Passport mobile upload-first order test passed.');
 
             const compressionExpanded = await page.evaluate(async () => {
                 await window.__NEXUS_NAVIGATE_TOOL('compress');

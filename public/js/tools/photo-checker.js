@@ -1,11 +1,7 @@
 (function () {
     'use strict';
 
-    const { toast, formatBytes, bindDropZone, runWhenReady, loadScript } = window.NexusTools;
-
-    /** Self-hosted — avoids jsDelivr CDN failures in production (Sentry NEXUS-COMPRESS-FRONTEND-6). */
-    const FACE_API_JS = 'vendor/face-api.min.js';
-    const MODEL_BASE = '/models/face-api';
+    const { toast, formatBytes, bindDropZone, runWhenReady } = window.NexusTools;
 
     const PORTALS = {
         'emirates-ica': { limitKb: 200, nameKey: 'pcPortalEmirates' },
@@ -63,6 +59,8 @@
     let checkGen = 0;
     let lastInputSource = 'file';
     let lastFailedChecks = '';
+    let lastBgStatus = null;
+    let lastChecks = null;
     let lastPresetId = 'emirates-ica';
 
     function trackPc(eventName, params) {
@@ -186,11 +184,6 @@
         return /\.(jpe?g|png)$/i.test(file.name || '');
     }
 
-    async function loadFaceApiScript() {
-        if (typeof faceapi !== 'undefined') return;
-        await loadScript(FACE_API_JS);
-    }
-
     function setLoadStep(prefix, step) {
         [1, 2, 3].forEach((n) => {
             const el = document.getElementById(`${prefix}-step-${n}`);
@@ -212,18 +205,14 @@
 
         modelsPromise = (async () => {
             try {
-                const canvas = document.createElement('canvas');
-                const gl =
-                    canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-                if (!gl) {
-                    throw new Error('WebGL is not supported on this device');
-                }
-                await loadFaceApiScript();
-                setLoadStep('pc', 2);
-                await Promise.all([
-                    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_BASE),
-                    faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_BASE),
-                ]);
+                const ok = await window.NexusTools.ensureFaceModels({
+                    onProgress: (p) => {
+                        if (p.phase === 'script') setLoadStep('pc', 1);
+                        if (p.phase === 'weights') setLoadStep('pc', 2);
+                        if (p.phase === 'ready') setLoadStep('pc', 3);
+                    },
+                });
+                if (!ok) throw new Error('Failed to load face models');
                 setLoadStep('pc', 3);
                 modelsReady = true;
                 return true;
@@ -235,7 +224,10 @@
                     /Failed to load /i.test(msg) ||
                     /NetworkError|Load failed|fetch/i.test(msg);
                 if (!expected) {
-                    window.NexusSentry?.captureException?.(err, { tool: 'photo-checker', action: 'load-models' });
+                    window.NexusSentry?.captureException?.(err, {
+                        tool: 'photo-checker',
+                        action: 'load-models',
+                    });
                 }
                 document.getElementById('pc-models-error')?.classList.remove('is-hidden');
                 document.getElementById('pc-manual-checklist')?.classList.remove('is-hidden');
@@ -388,20 +380,7 @@
     }
 
     async function detectFaces(img) {
-        try {
-            const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 });
-            const all = await faceapi.detectAllFaces(img, opts).withFaceLandmarks(true);
-            return (all || []).filter((d) => d.detection.score >= 0.7);
-        } catch (err) {
-            // Mobile Safari / tfjs sometimes rejects with an empty reason.
-            if (err != null) {
-                window.NexusSentry?.captureException?.(err, {
-                    tool: 'photo-checker',
-                    action: 'detect-faces',
-                });
-            }
-            return [];
-        }
+        return window.NexusTools.detectAllFaces(img);
     }
 
     function buildChecks(file, img, portalId, detection) {
@@ -817,6 +796,8 @@
             const failedIds = checksCsv(checks, ['fail', 'warn']);
             const unverifiedIds = checksCsv(checks, 'skip');
             lastFailedChecks = failedIds;
+            lastChecks = checks;
+            lastBgStatus = checks.find((c) => c.id === 'background')?.status || null;
             if (verdict === 'fail') {
                 setVerdictBadge(badge, 'x-circle', 'icon--error', tf('pcFail', null, 'FAIL'));
                 badge.classList.add('pc-verdict-badge--fail');
@@ -1012,7 +993,11 @@
             await window.NexusTools.ensureTool('passport-studio');
             if (window.__NEXUS_NAVIGATE_TOOL) await window.__NEXUS_NAVIGATE_TOOL('passport-studio');
             if (window.NexusPassportStudio?.loadPhoto) {
-                await window.NexusPassportStudio.loadPhoto(currentFile, 'uae-emirates');
+                const forceWhite = lastBgStatus === 'warn' || lastBgStatus === 'skip';
+                await window.NexusPassportStudio.loadPhoto(currentFile, 'uae-emirates', {
+                    whiteBackground: forceWhite || undefined,
+                    runPrecheck: true,
+                });
             } else {
                 toast(tf('pcStudioUnavailable', null, 'ID Photo Studio is not ready. Refresh and try again.'), 'error');
             }
@@ -1094,5 +1079,27 @@
 
     window.__NEXUS_PHOTO_CHECKER_LOAD_FILE = function (file) {
         return loadPhotoFile(file, 'paste');
+    };
+
+    /** Shared helpers for ID Photo Studio pre-download checks (same maths as checker). */
+    window.NexusPhotoChecker = {
+        faceSizeRatio,
+        faceHeightWithHair,
+        isFaceCentered(box, imgW) {
+            const faceCenterX = box.x + box.width / 2;
+            const offset = Math.abs(faceCenterX - imgW / 2) / imgW;
+            return offset <= 0.15;
+        },
+        analyzeBackgroundOnCanvas(canvas, faceBox) {
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            return window.NexusPhotoBgAnalyze?.analyzeBackground?.(imageData, faceBox) || null;
+        },
+        getLastBgStatus() {
+            return lastBgStatus;
+        },
+        getLastChecks() {
+            return lastChecks;
+        },
     };
 })();
