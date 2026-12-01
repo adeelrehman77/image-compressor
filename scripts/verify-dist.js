@@ -517,4 +517,35 @@ function assertToolPageFaqJsonLdMatchesVisible() {
 
 assertToolPageFaqJsonLdMatchesVisible();
 
+/** Phase 7.1: public guides must not expose internal product notes or tolerance strings. */
+{
+    const guidesDir = path.join(root, 'public', 'guides');
+    const banned = ['COMPRESSOR_QUICK', 'Owner note', 'Photo Checker accepts', '55–85'];
+    const hits = [];
+    function walk(dir) {
+        for (const name of fs.readdirSync(dir)) {
+            const full = path.join(dir, name);
+            const st = fs.statSync(full);
+            if (st.isDirectory()) walk(full);
+            else if (/\.(html|txt|md)$/i.test(name)) {
+                const text = fs.readFileSync(full, 'utf8');
+                for (const needle of banned) {
+                    if (text.includes(needle)) {
+                        hits.push(`${path.relative(root, full)}: ${needle}`);
+                    }
+                }
+            }
+        }
+    }
+    if (fs.existsSync(guidesDir)) walk(guidesDir);
+    if (hits.length) {
+        throw new Error(
+            `verify-dist: banned guide phrasing found:\n  ${hits.slice(0, 20).join('\n  ')}${
+                hits.length > 20 ? `\n  …and ${hits.length - 20} more` : ''
+            }`
+        );
+    }
+    console.log('verify-dist: guide phrasing OK — no COMPRESSOR_QUICK / Owner note / Photo Checker accepts / 55–85');
+}
+
 console.log(`verify-dist: OK (v${pkgVersion}) — dist/index.html & dist/ar/index.html`);
