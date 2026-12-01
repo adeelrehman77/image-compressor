@@ -122,6 +122,7 @@ h1, h2, h3, .compress-hero__title {
 .icon--error { color: var(--error); }
 .icon--warn { color: var(--warn); }
 .icon--muted { color: var(--text-muted); }
+.icon--info { color: var(--accent); }
 
 .site-logo-name,
 .compress-hero__title,
@@ -813,6 +814,10 @@ summary:focus-visible,
     font-size: 1rem;
     padding: 0 0.35rem;
     flex-shrink: 0;
+}
+
+[dir=rtl] .workflow-steps__arrow {
+    transform: scaleX(-1);
 }
 
 @media (max-width: 600px) {
