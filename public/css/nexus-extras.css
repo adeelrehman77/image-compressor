@@ -2069,49 +2069,246 @@ html:not(.dark) .pc-privacy-banner {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   FEATURE 2 — Simple / Advanced Mode Toggle
+   Phase 5a — Image Compressor flat settings panel
 ═══════════════════════════════════════════════════════════════════════ */
-.mode-toggle {
-    display: flex;
-    background: color-mix(in srgb, var(--text) 7%, transparent);
-    border-radius: var(--radius-pill, 999px);
-    padding: 3px;
-    margin-bottom: 1rem;
-    gap: 2px;
+.compress-panel-card {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg, 8px);
+    padding: var(--space-4, 1rem);
 }
-.mode-toggle__btn {
+.compress-panel-heading {
+    margin: 0 0 var(--space-3, 0.75rem);
+    font-size: var(--text-base, 1rem);
+    font-weight: 600;
+    color: var(--text);
+}
+.compress-for-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
+}
+.compress-for-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+    min-height: 56px;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-lg, 8px);
+    border: 1px solid var(--surface-border);
+    background: var(--surface);
+    cursor: pointer;
+}
+.compress-for-row:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.compress-for-row.is-selected {
+    border-width: 1.5px;
+    border-color: var(--accent);
+    background: var(--accent-dim, rgba(10, 126, 164, 0.08));
+}
+.compress-for-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.compress-for-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+.compress-for-row__name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+}
+.compress-for-row__spec {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.compress-summary {
+    margin: var(--space-3, 0.75rem) 0 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--accent-dim, rgba(10, 126, 164, 0.08));
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.45;
+}
+.compress-custom-fields {
+    margin-block-start: var(--space-4, 1rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4, 1rem);
+}
+.compress-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.compress-inline-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+.compress-inline-row .field-input {
     flex: 1;
-    padding: 0.35rem 0.75rem;
-    border-radius: var(--radius-pill, 999px);
+    min-width: 0;
+}
+.seg-control {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.seg-control--wrap {
+    flex-wrap: wrap;
+    width: 100%;
+}
+.seg-control__btn {
+    min-height: 36px;
+    padding: 0.35rem 0.65rem;
     border: none;
+    border-radius: 4px;
     background: transparent;
     color: var(--text-muted);
-    font-size: var(--text-sm, 0.75rem);
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
-    transition: background 0.15s, color 0.15s;
 }
-.mode-toggle__btn.active {
+.seg-control__btn.is-active {
     background: var(--surface);
     color: var(--text);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 12%, transparent);
 }
-.simple-mode-msg {
-    font-size: var(--text-sm, 0.75rem);
-    color: var(--text-muted);
-    line-height: 1.5;
-    padding: 0.75rem;
-    background: color-mix(in srgb, var(--accent) 6%, transparent);
-    border-radius: var(--radius-md, 10px);
-    border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
-    margin-bottom: 0.75rem;
+.seg-control__btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
 }
-.advanced-mode-note {
-    font-size: var(--text-sm, 0.75rem);
+.compress-more-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-start: var(--space-4, 1rem);
+    padding: 0.35rem 0;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 600;
+    cursor: pointer;
+}
+.compress-more-toggle__chevron {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.15s ease;
+}
+.compress-more-toggle[aria-expanded="true"] .compress-more-toggle__chevron {
+    transform: rotate(180deg);
+}
+.compress-more-options {
+    margin-block-start: var(--space-3, 0.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4, 1rem);
+}
+.compress-divider {
+    border: 0;
+    border-top: 1px solid var(--divider, var(--surface-border));
+    margin: 0.25rem 0;
+}
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text);
+    cursor: pointer;
+}
+.switch-row input[role="switch"] {
+    width: 2.5rem;
+    height: 1.4rem;
+    appearance: none;
+    border-radius: 999px;
+    background: var(--surface-border);
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.switch-row input[role="switch"]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 2px;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform 0.15s ease;
+}
+.switch-row input[role="switch"]:checked {
+    background: var(--accent);
+}
+.switch-row input[role="switch"]:checked::after {
+    transform: translateX(1.05rem);
+}
+[dir="rtl"] .switch-row input[role="switch"]:checked::after {
+    transform: translateX(-1.05rem);
+}
+.switch-row input[role="switch"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.wm-pos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 2.25rem);
+    gap: 0.35rem;
+    justify-content: start;
+}
+.wm-pos-grid__btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 4px;
+    border: 1.5px solid var(--surface-border);
+    background: var(--surface);
+    cursor: pointer;
+    padding: 0;
+}
+.wm-pos-grid__btn.is-active {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+}
+.wm-pos-grid__btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+.wm-pos-grid__spacer {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+.compress-privacy-footer {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin: var(--space-4, 1rem) 0 0;
+    font-size: 13px;
     color: var(--text-muted);
-    text-align: center;
-    margin-bottom: 0.75rem;
-    opacity: 0.75;
+    line-height: 1.45;
+}
+@media (max-width: 390px) {
+    .seg-control--wrap .seg-control__btn {
+        flex: 1 1 calc(33.33% - 4px);
+        font-size: 13px;
+    }
 }
 
 /* Standardise all settings card toggle buttons */

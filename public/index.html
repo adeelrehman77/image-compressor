@@ -389,166 +389,226 @@
             </div>
 
             <aside class="compress-sidebar sidebar" id="panel-compress">
-                <!-- Feature 2: Simple / Advanced mode toggle -->
-                <div class="mode-toggle" role="group" aria-label="Compression mode">
-                    <button type="button" id="mode-btn-simple" class="mode-toggle__btn active" data-i18n="modeSimple">Simple</button>
-                    <button type="button" id="mode-btn-advanced" class="mode-toggle__btn" data-i18n="modeAdvanced">Advanced</button>
-                </div>
-                <p class="simple-mode-msg" data-i18n="simpleModeMsg">We'll compress your photo automatically. Works great for WhatsApp, email, and portal uploads.</p>
-                <p class="advanced-mode-note is-hidden" data-i18n="simpleModeNote">Advanced mode — for full control over quality, format, and file size</p>
-                <div class="settings-card" id="compress-quick-presets-card" data-settings-card data-default-open data-always-open>
-                    <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true" data-i18n="quickPresetsToggleAria" data-i18n-attr="aria-label" aria-label="Toggle quick presets">
-                        <span class="settings-card__header-left">
-                            <svg class="icon settings-card__icon" aria-hidden="true"><use href="/icons/sprite.svg#zap"></use></svg>
-                            <span data-i18n="quickPresetsTitle">Quick presets</span>
-                        </span>
-                        <span class="settings-chevron is-open" aria-hidden="true">▲</span>
-                    </button>
-                    <div class="settings-card__body">
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="emirates-id" data-i18n="presetEmiratesId">Emirates ID / ICA (200 KB)</button>
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="mohre" data-i18n="presetMohre">MOHRE document (500 KB)</button>
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="whatsapp" data-i18n="presetWhatsapp">WhatsApp photo</button>
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="web" data-i18n="presetWeb">Website / WebP</button>
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="email" data-i18n="presetEmail">Email attachment</button>
-                    </div>
-                </div>
+                <div class="compress-panel-card">
+                    <h3 id="compress-for-heading" class="compress-panel-heading" data-i18n="compressForHeading">Compress for</h3>
 
-                <div class="settings-card" data-settings-card data-default-collapsed-mobile="true" data-mode-advanced>
-                    <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
-                        <span class="settings-card__header-left">
-                            <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
-                            <span data-i18n="compressionSettings">Compression Settings</span>
-                        </span>
-                        <span class="settings-chevron" aria-hidden="true">▾</span>
-                    </button>
-                    <div class="settings-card__body is-collapsed">
-                        <select id="preset" class="visually-hidden" tabindex="-1" aria-hidden="true">
-                            <option value="custom" data-i18n="presetCustom">Custom</option>
-                            <option value="web" data-i18n="presetWebOption">Website — WebP, 1920px wide</option>
-                            <option value="email" data-i18n="presetEmailOption">Email — JPEG, 1200px wide</option>
-                            <option value="social" data-i18n="presetSocialOption">Social post — JPEG, 1080px</option>
-                            <option value="max" data-i18n="presetMaxOption">Full quality — PNG, no resize</option>
-                        </select>
-                        <div class="form-row">
-                            <p class="field-label" data-i18n="quickPresets">Quick presets</p>
-                            <div class="preset-grid" role="group" aria-label="General presets">
-                                <button type="button" class="preset-btn" data-preset="web"><span data-i18n="presetWebsite">Website</span><span class="preset-size" data-i18n="presetWebsiteSize">WebP, 1920px</span></button>
-                                <button type="button" class="preset-btn" data-preset="email"><span data-i18n="presetEmail">Email</span><span class="preset-size" data-i18n="presetEmailSize">JPEG, 1200px</span></button>
-                                <button type="button" class="preset-btn" data-preset="social"><span data-i18n="presetSocial">Social post</span><span class="preset-size" data-i18n="presetSocialSize">JPEG, 1080px</span></button>
-                                <button type="button" class="preset-btn" data-preset="max"><span data-i18n="presetMax">Full quality</span><span class="preset-size" data-i18n="presetMaxSize">PNG, no resize</span></button>
-                            </div>
-                        </div>
-                        <label class="field-label field-label-spaced-sm" for="quality"><span data-i18n="qualityLabel">Quality</span> <span id="quality-val" class="accent-text">80%</span></label>
-                        <input type="range" id="quality" min="10" max="100" value="80" class="custom-slider" aria-valuemin="10" aria-valuemax="100" aria-valuenow="80">
-
-                        <label class="field-label field-label-spaced-sm" for="format" data-i18n="outputFormatLabel">Output format</label>
-                        <select id="format" class="field-input">
-                            <option value="auto" data-i18n="formatSameAsOriginal">Same as original</option>
-                            <option value="image/webp">WebP</option>
-                            <option value="image/avif" id="avif-option">AVIF</option>
-                            <option value="image/jpeg">JPEG</option>
-                            <option value="image/png">PNG</option>
-                        </select>
-                        <p id="format-target-hint" class="field-hint is-hidden" data-i18n="formatTargetHint">Size caps require JPEG, WebP, or AVIF — PNG stays lossless and cannot be shrunk to a target.</p>
-
-                        <label class="field-label field-label-spaced-sm" for="max-width" data-i18n="maxWidthLabel">Max width (px)</label>
-                        <input type="number" id="max-width" class="field-input" data-i18n="placeholderAuto" data-i18n-attr="placeholder" placeholder="Auto" min="1">
-
-                        <details class="settings-advanced field-label-spaced-sm">
-                            <summary data-i18n="advancedOptions">Advanced options</summary>
-                            <div class="settings-advanced__body">
-                                <p class="field-hint" data-i18n="qualityFormatHint">Quality applies to JPEG, WebP, and AVIF. PNG stays lossless — choose WebP or JPEG to shrink PNG files.</p>
-                                <div class="grid-2 field-label-spaced-sm">
-                                    <div>
-                                        <label class="field-label" for="max-height" data-i18n="maxHeightLabel">Max height (px)</label>
-                                        <input type="number" id="max-height" class="field-input" data-i18n="placeholderAuto" data-i18n-attr="placeholder" placeholder="Auto" min="1">
-                                    </div>
-                                    <div>
-                                        <label class="field-label" for="scale-percent" data-i18n="scaleByPercentLabel">Scale by %</label>
-                                        <input type="number" id="scale-percent" class="field-input" data-i18n="placeholder100" data-i18n-attr="placeholder" placeholder="100" min="1" max="100" value="100" step="1">
-                                    </div>
-                                </div>
-                                <p class="field-hint" data-i18n="scalePercentHint">e.g. 50 halves width and height. Applied before max dimensions.</p>
-                                <label class="field-label field-label-spaced-sm" for="aspect-ratio" data-i18n="aspectRatioLabel">Aspect ratio (center crop)</label>
-                                <select id="aspect-ratio" class="field-input">
-                                    <option value="" data-i18n="aspectKeepOriginal">Keep original</option>
-                                    <option value="16:9" data-i18n="aspect169">16:9 (widescreen)</option>
-                                    <option value="4:3" data-i18n="aspect43">4:3 (standard)</option>
-                                    <option value="1:1" data-i18n="aspect11">1:1 (square)</option>
-                                    <option value="3:2" data-i18n="aspect32">3:2 (photo)</option>
-                                </select>
-                                <h3 class="settings-group-title field-label-spaced-sm" data-i18n="targetFileSizeHeading">Target file size</h3>
-                                <div class="grid-2 target-size-row">
-                                    <div>
-                                        <label class="field-label" for="target-size-value" data-i18n="targetMustBeUnder">Must be under</label>
-                                        <input type="number" id="target-size-value" class="field-input" data-i18n="placeholderNoLimit" data-i18n-attr="placeholder" placeholder="No limit" min="1" step="any">
-                                    </div>
-                                    <div>
-                                        <label class="field-label" for="target-size-unit" data-i18n="targetUnitLabel">Unit</label>
-                                        <select id="target-size-unit" class="field-input">
-                                            <option value="kb" data-i18n="unitKb">KB</option>
-                                            <option value="mb" data-i18n="unitMb">MB</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <input type="hidden" id="target-size-kb" value="">
-                                <p class="field-hint" data-i18n="targetSizeAlgoHint">Uses JPEG/WebP (not PNG) and lowers quality, then size if needed, until the file fits.</p>
-                                <label class="field-label field-label-spaced-sm" for="rename-pattern" data-i18n="downloadNameLabel">Download name</label>
-                                <input type="text" id="rename-pattern" class="field-input" value="{name}-compressed.{ext}" title="Use {name}, {ext}, {suffix}">
-                                <p class="field-hint" data-i18n="renameVarsHint">Variables: {name}, {ext}, {suffix}</p>
-                                <label class="checkbox-row field-label-spaced-sm">
-                                    <input type="checkbox" id="fix-orientation" checked>
-                                    <span data-i18n="fixOrientationLabel">Fix phone photo rotation</span>
-                                </label>
-                                <label class="checkbox-row field-label-spaced-xs">
-                                    <input type="checkbox" id="strip-metadata" checked disabled>
-                                    <span data-i18n="stripMetadataLabel">Remove metadata when saving</span>
-                                </label>
-                            </div>
-                        </details>
-                    </div>
-                </div>
-
-                <div class="settings-card" data-settings-card data-default-collapsed-mobile="true" data-mode-advanced>
-                    <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
-                        <span class="settings-card__header-left">
-                            <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#stamp"></use></svg>
-                            <span data-i18n="watermarkBatch">Watermark (batch)</span>
-                        </span>
-                        <span class="settings-chevron" aria-hidden="true">▾</span>
-                    </button>
-                    <div class="settings-card__body is-collapsed">
-                        <label class="checkbox-row">
-                            <input type="checkbox" id="watermark-enabled">
-                            <span data-i18n="watermarkEnableLabel">Add watermark to every export</span>
+                    <div class="compress-for-list" id="compress-for-group" role="radiogroup" aria-labelledby="compress-for-heading">
+                        <label class="compress-for-row is-selected">
+                            <input type="radio" name="compress-for" value="balanced" checked>
+                            <span class="compress-for-row__text">
+                                <span class="compress-for-row__name" data-i18n="compressForBalanced">Balanced</span>
+                                <span class="compress-for-row__spec" data-compress-spec="balanced">Much smaller, still sharp</span>
+                            </span>
                         </label>
-                        <div id="watermark-fields" class="watermark-fields is-hidden">
-                            <label class="field-label field-label-spaced-sm" for="watermark-type" data-i18n="watermarkTypeLabel">Type</label>
-                            <select id="watermark-type" class="field-input">
-                                <option value="text" data-i18n="watermarkTypeText">Text</option>
-                                <option value="logo" data-i18n="watermarkTypeLogo">Logo image (PNG)</option>
-                            </select>
-                            <div id="wm-text-group">
-                                <label class="field-label field-label-spaced-sm" for="watermark-text" data-i18n="watermarkTextLabel">Text</label>
-                                <input type="text" id="watermark-text" class="field-input" data-i18n="watermarkTextPlaceholder" data-i18n-attr="placeholder" placeholder="© Your name" maxlength="80">
+                        <label class="compress-for-row">
+                            <input type="radio" name="compress-for" value="emirates-id">
+                            <span class="compress-for-row__text">
+                                <span class="compress-for-row__name" data-i18n="compressForEmirates">Emirates ID / ICA</span>
+                                <span class="compress-for-row__spec" data-compress-spec="emirates-id"></span>
+                            </span>
+                        </label>
+                        <label class="compress-for-row">
+                            <input type="radio" name="compress-for" value="mohre">
+                            <span class="compress-for-row__text">
+                                <span class="compress-for-row__name" data-i18n="compressForMohre">MOHRE document</span>
+                                <span class="compress-for-row__spec" data-compress-spec="mohre"></span>
+                            </span>
+                        </label>
+                        <label class="compress-for-row">
+                            <input type="radio" name="compress-for" value="whatsapp">
+                            <span class="compress-for-row__text">
+                                <span class="compress-for-row__name" data-i18n="compressForWhatsapp">WhatsApp</span>
+                                <span class="compress-for-row__spec" data-compress-spec="whatsapp"></span>
+                            </span>
+                        </label>
+                        <label class="compress-for-row">
+                            <input type="radio" name="compress-for" value="email">
+                            <span class="compress-for-row__text">
+                                <span class="compress-for-row__name" data-i18n="compressForEmail">Email</span>
+                                <span class="compress-for-row__spec" data-compress-spec="email"></span>
+                            </span>
+                        </label>
+                        <label class="compress-for-row">
+                            <input type="radio" name="compress-for" value="web">
+                            <span class="compress-for-row__text">
+                                <span class="compress-for-row__name" data-i18n="compressForWeb">Website</span>
+                                <span class="compress-for-row__spec" data-compress-spec="web"></span>
+                            </span>
+                        </label>
+                        <label class="compress-for-row">
+                            <input type="radio" name="compress-for" value="custom">
+                            <span class="compress-for-row__text">
+                                <span class="compress-for-row__name" data-i18n="compressForCustom">Custom</span>
+                                <span class="compress-for-row__spec" data-compress-spec="custom">Pick size, format and quality</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <p id="compress-summary" class="compress-summary" aria-live="polite"></p>
+
+                    <div id="compress-custom-fields" class="compress-custom-fields is-hidden">
+                        <div class="compress-field">
+                            <label class="field-label" for="target-size-value" data-i18n="compressKeepUnder">Keep each file under</label>
+                            <div class="compress-inline-row">
+                                <input type="number" id="target-size-value" class="field-input" data-i18n="placeholderNoLimit" data-i18n-attr="placeholder" placeholder="No limit" min="1" step="any">
+                                <div class="seg-control" role="radiogroup" aria-label="Size unit" data-seg-for="target-size-unit">
+                                    <button type="button" class="seg-control__btn is-active" data-seg-value="kb" aria-pressed="true">KB</button>
+                                    <button type="button" class="seg-control__btn" data-seg-value="mb" aria-pressed="false">MB</button>
+                                </div>
                             </div>
-                            <div id="wm-logo-group" class="is-hidden">
-                                <label class="field-label field-label-spaced-sm" for="watermark-logo" data-i18n="watermarkLogoLabel">Logo file</label>
-                                <input type="file" id="watermark-logo" class="field-input field-input-file" accept="image/png,image/webp,image/jpeg">
-                            </div>
-                            <label class="field-label field-label-spaced-sm" for="watermark-position" data-i18n="watermarkPositionLabel">Position</label>
-                            <select id="watermark-position" class="field-input">
-                                <option value="bottom-right" data-i18n="wmPosBottomRight">Bottom right</option>
-                                <option value="bottom-left" data-i18n="wmPosBottomLeft">Bottom left</option>
-                                <option value="top-right" data-i18n="wmPosTopRight">Top right</option>
-                                <option value="top-left" data-i18n="wmPosTopLeft">Top left</option>
-                                <option value="center" data-i18n="wmPosCenter">Center</option>
+                            <select id="target-size-unit" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="kb" selected>KB</option>
+                                <option value="mb">MB</option>
                             </select>
-                            <label class="field-label field-label-spaced-sm" for="watermark-opacity"><span data-i18n="watermarkOpacityLabel">Opacity</span> <span id="watermark-opacity-val" class="accent-text">70%</span></label>
-                            <input type="range" id="watermark-opacity" min="20" max="100" value="70" class="custom-slider">
+                            <input type="hidden" id="target-size-kb" value="">
+                        </div>
+
+                        <div class="compress-field">
+                            <span class="field-label" id="format-seg-label" data-i18n="compressFormatLabel">Format</span>
+                            <div class="seg-control seg-control--wrap" role="radiogroup" aria-labelledby="format-seg-label" data-seg-for="format">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="auto" aria-pressed="true" data-i18n="formatSameShort">Same</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/jpeg" aria-pressed="false">JPEG</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/webp" aria-pressed="false">WebP</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/avif" aria-pressed="false" id="avif-seg-btn">AVIF</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="image/png" aria-pressed="false">PNG</button>
+                            </div>
+                            <select id="format" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="auto" selected data-i18n="formatSameAsOriginal">Same as original</option>
+                                <option value="image/webp">WebP</option>
+                                <option value="image/avif" id="avif-option">AVIF</option>
+                                <option value="image/jpeg">JPEG</option>
+                                <option value="image/png">PNG</option>
+                            </select>
+                            <p id="format-target-hint" class="field-hint is-hidden" data-i18n="formatTargetHint">Size caps require JPEG, WebP, or AVIF — PNG stays lossless and cannot be shrunk to a target.</p>
+                        </div>
+
+                        <div class="compress-field">
+                            <label class="field-label" for="quality"><span data-i18n="qualityLabel">Quality</span> <span id="quality-val" class="accent-text">80%</span></label>
+                            <input type="range" id="quality" min="10" max="100" value="80" class="custom-slider" aria-valuemin="10" aria-valuemax="100" aria-valuenow="80">
+                            <p id="quality-auto-hint" class="field-hint is-hidden" data-i18n="compressQualityAutoHint">Lowered automatically if the file is still too big.</p>
+                        </div>
+
+                        <div class="compress-field">
+                            <span class="field-label" data-i18n="compressLargestPx">Largest size in pixels</span>
+                            <div class="grid-2">
+                                <div>
+                                    <label class="field-label" for="max-width" data-i18n="compressWidthLabel">Width</label>
+                                    <input type="number" id="max-width" class="field-input" data-i18n="placeholderAny" data-i18n-attr="placeholder" placeholder="Any" min="1">
+                                </div>
+                                <div>
+                                    <label class="field-label" for="max-height" data-i18n="compressHeightLabel">Height</label>
+                                    <input type="number" id="max-height" class="field-input" data-i18n="placeholderAny" data-i18n-attr="placeholder" placeholder="Any" min="1">
+                                </div>
+                            </div>
                         </div>
                     </div>
+
+                    <button type="button" id="compress-more-toggle" class="compress-more-toggle" aria-expanded="false" aria-controls="compress-more-options">
+                        <span class="compress-more-toggle__label" data-i18n="compressMoreOptions">More options</span>
+                        <svg class="icon compress-more-toggle__chevron" aria-hidden="true"><use href="/icons/sprite.svg#chevron-down"></use></svg>
+                    </button>
+
+                    <div id="compress-more-options" class="compress-more-options is-hidden">
+                        <div class="compress-field">
+                            <span class="field-label" id="aspect-seg-label" data-i18n="compressCropToShape">Crop to shape</span>
+                            <div class="seg-control seg-control--wrap" role="radiogroup" aria-labelledby="aspect-seg-label" data-seg-for="aspect-ratio">
+                                <button type="button" class="seg-control__btn is-active" data-seg-value="" aria-pressed="true" data-i18n="aspectNone">None</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="1:1" aria-pressed="false">1:1</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="4:3" aria-pressed="false">4:3</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="3:2" aria-pressed="false">3:2</button>
+                                <button type="button" class="seg-control__btn" data-seg-value="16:9" aria-pressed="false">16:9</button>
+                            </div>
+                            <select id="aspect-ratio" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                <option value="" selected data-i18n="aspectKeepOriginal">Keep original</option>
+                                <option value="1:1">1:1</option>
+                                <option value="4:3">4:3</option>
+                                <option value="3:2">3:2</option>
+                                <option value="16:9">16:9</option>
+                            </select>
+                        </div>
+
+                        <div class="compress-field">
+                            <label class="field-label" for="scale-percent" data-i18n="scaleByPercentLabel">Scale by %</label>
+                            <input type="number" id="scale-percent" class="field-input" data-i18n="placeholder100" data-i18n-attr="placeholder" placeholder="100" min="1" max="100" value="100" step="1">
+                        </div>
+
+                        <div class="compress-field">
+                            <label class="switch-row" for="fix-orientation">
+                                <span data-i18n="fixOrientationLabel">Fix phone photo rotation</span>
+                                <input type="checkbox" id="fix-orientation" role="switch" checked>
+                            </label>
+                        </div>
+
+                        <div class="compress-field">
+                            <label class="field-label" for="rename-pattern" data-i18n="compressFileName">File name</label>
+                            <input type="text" id="rename-pattern" class="field-input" value="{name}-compressed.{ext}">
+                            <p class="field-hint" data-i18n="compressRenameHint">{name} is the original file name. {ext} is the extension.</p>
+                        </div>
+
+                        <hr class="compress-divider" aria-hidden="true">
+
+                        <div class="compress-field">
+                            <label class="switch-row" for="watermark-enabled">
+                                <span data-i18n="compressAddWatermark">Add a watermark</span>
+                                <input type="checkbox" id="watermark-enabled" role="switch">
+                            </label>
+                            <div id="watermark-fields" class="watermark-fields is-hidden">
+                                <span class="field-label" id="wm-type-label" data-i18n="watermarkTypeLabel">Type</span>
+                                <div class="seg-control" role="radiogroup" aria-labelledby="wm-type-label" data-seg-for="watermark-type">
+                                    <button type="button" class="seg-control__btn is-active" data-seg-value="text" aria-pressed="true" data-i18n="watermarkTypeText">Text</button>
+                                    <button type="button" class="seg-control__btn" data-seg-value="logo" aria-pressed="false" data-i18n="watermarkTypeLogo">Logo</button>
+                                </div>
+                                <select id="watermark-type" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                    <option value="text" selected data-i18n="watermarkTypeText">Text</option>
+                                    <option value="logo" data-i18n="watermarkTypeLogo">Logo image (PNG)</option>
+                                </select>
+                                <div id="wm-text-group">
+                                    <label class="field-label field-label-spaced-sm" for="watermark-text" data-i18n="watermarkTextLabel">Text</label>
+                                    <input type="text" id="watermark-text" class="field-input" data-i18n="watermarkTextPlaceholder" data-i18n-attr="placeholder" placeholder="© Your name" maxlength="80">
+                                </div>
+                                <div id="wm-logo-group" class="is-hidden">
+                                    <label class="field-label field-label-spaced-sm" for="watermark-logo" data-i18n="watermarkLogoLabel">Logo file</label>
+                                    <input type="file" id="watermark-logo" class="field-input field-input-file" accept="image/png,image/webp,image/jpeg">
+                                </div>
+                                <span class="field-label field-label-spaced-sm" id="wm-pos-label" data-i18n="watermarkPositionLabel">Position</span>
+                                <div class="wm-pos-grid" role="radiogroup" aria-labelledby="wm-pos-label" data-seg-for="watermark-position">
+                                    <button type="button" class="wm-pos-grid__btn" data-seg-value="top-left" aria-label="Top left" data-i18n="wmPosTopLeft" data-i18n-attr="aria-label" aria-pressed="false"></button>
+                                    <span class="wm-pos-grid__spacer" aria-hidden="true"></span>
+                                    <button type="button" class="wm-pos-grid__btn" data-seg-value="top-right" aria-label="Top right" data-i18n="wmPosTopRight" data-i18n-attr="aria-label" aria-pressed="false"></button>
+                                    <span class="wm-pos-grid__spacer" aria-hidden="true"></span>
+                                    <button type="button" class="wm-pos-grid__btn" data-seg-value="center" aria-label="Center" data-i18n="wmPosCenter" data-i18n-attr="aria-label" aria-pressed="false"></button>
+                                    <span class="wm-pos-grid__spacer" aria-hidden="true"></span>
+                                    <button type="button" class="wm-pos-grid__btn" data-seg-value="bottom-left" aria-label="Bottom left" data-i18n="wmPosBottomLeft" data-i18n-attr="aria-label" aria-pressed="false"></button>
+                                    <span class="wm-pos-grid__spacer" aria-hidden="true"></span>
+                                    <button type="button" class="wm-pos-grid__btn is-active" data-seg-value="bottom-right" aria-label="Bottom right" data-i18n="wmPosBottomRight" data-i18n-attr="aria-label" aria-pressed="true"></button>
+                                </div>
+                                <select id="watermark-position" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                                    <option value="bottom-right" selected data-i18n="wmPosBottomRight">Bottom right</option>
+                                    <option value="bottom-left" data-i18n="wmPosBottomLeft">Bottom left</option>
+                                    <option value="top-right" data-i18n="wmPosTopRight">Top right</option>
+                                    <option value="top-left" data-i18n="wmPosTopLeft">Top left</option>
+                                    <option value="center" data-i18n="wmPosCenter">Center</option>
+                                </select>
+                                <label class="field-label field-label-spaced-sm" for="watermark-opacity"><span data-i18n="watermarkOpacityLabel">Opacity</span> <span id="watermark-opacity-val" class="accent-text">70%</span></label>
+                                <input type="range" id="watermark-opacity" min="20" max="100" value="70" class="custom-slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="compress-privacy-footer">
+                        <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#shield"></use></svg>
+                        <span data-i18n="compressMetaAlwaysRemoved">Location and camera details are always removed.</span>
+                    </p>
                 </div>
+
+                <!-- Kept for engine / UAE portal card sync; not shown in the new UI -->
+                <select id="preset" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                    <option value="custom" selected data-i18n="presetCustom">Custom</option>
+                    <option value="web">Website</option>
+                    <option value="email">Email</option>
+                    <option value="social">Social post</option>
+                    <option value="max">Full quality</option>
+                </select>
             </aside>
         </div>
     </div>
@@ -2217,6 +2277,7 @@
         </div>
     </div>
 
+    <script src="/js/compress-panel-copy.js?v=20260626.1936" defer></script>
     <script src="/js/app.js?v=20260626.1936" defer></script>
     <!-- Cloudflare Web Analytics (production only — skip localhost / CI) -->
     <script>

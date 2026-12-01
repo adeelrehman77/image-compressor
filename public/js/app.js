@@ -1,5 +1,6 @@
 (function () {
     const STORAGE_KEY = 'nexuscompress-settings';
+    const MORE_OPTS_KEY = 'nexuscompress-more-options';
     const WORKER_POOL_SIZE = 3;
     const MAX_FILE_BYTES = 25 * 1024 * 1024;
     const MAX_BATCH_FILES = 20;
@@ -139,13 +140,20 @@
         initWorkers();
         loadSettings();
         bindEvents();
+        bindCompressPanel();
         hideFolderPickerOnIos();
         window.__NEXUS_COMPRESS_ADD_FILES = handleFiles;
         window.__NEXUS_SYNC_WORKFLOW_UI = syncWorkflowUI;
         window.__NEXUS_SYNC_UAE_BUTTONS = syncPresetButtons;
         window.__NEXUS_APPLY_COMPRESSION_VALUES = applyCompressionValues;
         window.__NEXUS_SAVE_SETTINGS = saveSettings;
+        window.__NEXUS_GET_SETTINGS = getSettings;
+        window.__NEXUS_COMPRESSOR_QUICK = COMPRESSOR_QUICK;
+        window.__NEXUS_SET_COMPRESS_FOR = setCompressFor;
         syncPresetButtons();
+        refreshCompressPanelCopy();
+        updateCompressSummary();
+        syncAllSegmented();
         applyTheme(localStorage.getItem('nexus-theme') || 'light');
         scheduleIdle(registerServiceWorker, 6000);
         loadVersion();
@@ -300,6 +308,243 @@
             opt.disabled = true;
             opt.textContent = 'AVIF (not supported in this browser)';
         }
+        const avifBtn = document.getElementById('avif-seg-btn');
+        if (avifBtn && !state.avifSupported) {
+            avifBtn.classList.add('is-hidden');
+            avifBtn.disabled = true;
+        }
+    }
+
+    function panelCopy() {
+        return window.NexusCompressPanelCopy || {};
+    }
+
+    function tCopy(key, vars, fallback) {
+        return tf(key, vars, fallback);
+    }
+
+    function getCompressForValue() {
+        const checked = document.querySelector('input[name="compress-for"]:checked');
+        return checked?.value || 'balanced';
+    }
+
+    function setCompressForRadio(id, opts = {}) {
+        const input = document.querySelector(`input[name="compress-for"][value="${id}"]`);
+        if (input) {
+            input.checked = true;
+            document.querySelectorAll('.compress-for-row').forEach((row) => {
+                row.classList.toggle('is-selected', row.querySelector('input')?.value === id);
+            });
+        }
+        document.getElementById('compress-custom-fields')?.classList.toggle('is-hidden', id !== 'custom');
+        if (!opts.skipApply) {
+            applyCompressForSelection(id, opts);
+        } else {
+            updateCompressSummary();
+            syncAllSegmented();
+            updateQualityHint();
+        }
+    }
+
+    function applyCompressForSelection(id, opts = {}) {
+        if (id === 'balanced') {
+            const b = panelCopy().BALANCED || {
+                quality: 80,
+                format: 'auto',
+                maxWidth: null,
+                maxHeight: null,
+                targetSizeKb: null,
+                scalePercent: 100,
+                aspectRatio: '',
+            };
+            if (els['uae-preset']) els['uae-preset'].value = '';
+            els.preset.value = 'custom';
+            applyCompressionValues(b);
+        } else if (COMPRESSOR_QUICK[id]) {
+            els.preset.value = 'custom';
+            if (id === 'emirates-id' || id === 'mohre') {
+                if (els['uae-preset']) {
+                    els['uae-preset'].value = id === 'emirates-id' ? 'emirates-id' : 'mohre-portal';
+                }
+            } else if (els['uae-preset']) {
+                els['uae-preset'].value = '';
+            }
+            applyCompressionValues(COMPRESSOR_QUICK[id]);
+        } else {
+            els.preset.value = 'custom';
+            if (els['uae-preset'] && !opts.keepUae) els['uae-preset'].value = '';
+        }
+        updateFormatForTargetSize({ silent: true });
+        syncAllSegmented();
+        updateQualityHint();
+        updateCompressSummary();
+        if (!opts.silent && id !== 'custom') {
+            const labels = {
+                balanced: tf('compressForBalanced', null, 'Balanced'),
+                'emirates-id': tf('compressForEmirates', null, 'Emirates ID / ICA'),
+                mohre: tf('compressForMohre', null, 'MOHRE document'),
+                whatsapp: tf('compressForWhatsapp', null, 'WhatsApp'),
+                web: tf('compressForWeb', null, 'Website'),
+                email: tf('compressForEmail', null, 'Email'),
+            };
+            if (labels[id]) {
+                toast(
+                    `${labels[id]} — ${tf('compressPresetApplied', null, 'preset applied.')}`,
+                    'info'
+                );
+            }
+        }
+        if (!opts.skipSave) saveSettings();
+        syncPresetButtons();
+    }
+
+    function setCompressFor(id, opts = {}) {
+        setCompressForRadio(id, opts);
+    }
+
+    function refreshCompressPanelCopy() {
+        const api = panelCopy();
+        if (!api.generateSpecLine) return;
+        const specs = {
+            balanced: { id: 'balanced' },
+            custom: { id: 'custom' },
+            ...Object.fromEntries(
+                Object.keys(COMPRESSOR_QUICK).map((k) => [k, { id: k, ...COMPRESSOR_QUICK[k] }])
+            ),
+        };
+        document.querySelectorAll('[data-compress-spec]').forEach((el) => {
+            const id = el.getAttribute('data-compress-spec');
+            const preset = specs[id] || { id };
+            el.textContent = api.generateSpecLine(preset, {
+                t: tCopy,
+                balanced: id === 'balanced',
+                custom: id === 'custom',
+            });
+        });
+    }
+
+    function updateCompressSummary() {
+        const el = document.getElementById('compress-summary');
+        const api = panelCopy();
+        if (!el || !api.generateSummary) return;
+        syncTargetSizeKbFieldOnly();
+        el.textContent = api.generateSummary(
+            {
+                format: els.format?.value || 'auto',
+                qualityUi: els.quality?.value || '80',
+                targetSizeKb: readTargetSizeKb(),
+                maxWidth: els['max-width']?.value || null,
+            },
+            { t: tCopy }
+        );
+    }
+
+    function updateQualityHint() {
+        document.getElementById('quality-auto-hint')?.classList.toggle('is-hidden', !readTargetSizeKb());
+    }
+
+    function syncSegmented(controlId) {
+        const select = document.getElementById(controlId);
+        if (!select) return;
+        const val = select.value;
+        document.querySelectorAll(`[data-seg-for="${controlId}"] [data-seg-value]`).forEach((btn) => {
+            const on = String(btn.getAttribute('data-seg-value')) === String(val);
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
+    function syncAllSegmented() {
+        ['format', 'target-size-unit', 'aspect-ratio', 'watermark-type', 'watermark-position'].forEach(
+            syncSegmented
+        );
+    }
+
+    function bindSegmentedControls() {
+        document.querySelectorAll('[data-seg-for]').forEach((group) => {
+            const controlId = group.getAttribute('data-seg-for');
+            const select = document.getElementById(controlId);
+            if (!select) return;
+
+            group.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-seg-value]');
+                if (!btn || btn.disabled) return;
+                select.value = btn.getAttribute('data-seg-value');
+                syncSegmented(controlId);
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
+            group.addEventListener('keydown', (e) => {
+                const buttons = [...group.querySelectorAll('[data-seg-value]:not([disabled])')];
+                if (!buttons.length) return;
+                const current = buttons.findIndex((b) => b.classList.contains('is-active'));
+                let next = current;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (current + 1) % buttons.length;
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')
+                    next = (current - 1 + buttons.length) % buttons.length;
+                else return;
+                e.preventDefault();
+                buttons[next].click();
+                buttons[next].focus();
+            });
+        });
+    }
+
+    function bindCompressPanel() {
+        bindSegmentedControls();
+        refreshCompressPanelCopy();
+
+        document.querySelectorAll('input[name="compress-for"]').forEach((input) => {
+            input.addEventListener('change', () => {
+                if (!input.checked) return;
+                setCompressForRadio(input.value);
+            });
+        });
+
+        const moreBtn = document.getElementById('compress-more-toggle');
+        const morePanel = document.getElementById('compress-more-options');
+        const moreLabel = moreBtn?.querySelector('.compress-more-toggle__label');
+        const applyMore = (open) => {
+            moreBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+            morePanel?.classList.toggle('is-hidden', !open);
+            if (moreLabel) {
+                moreLabel.textContent = open
+                    ? tf('compressFewerOptions', null, 'Fewer options')
+                    : tf('compressMoreOptions', null, 'More options');
+                moreLabel.setAttribute(
+                    'data-i18n',
+                    open ? 'compressFewerOptions' : 'compressMoreOptions'
+                );
+            }
+            try {
+                localStorage.setItem(MORE_OPTS_KEY, open ? '1' : '0');
+            } catch {
+                /* ignore */
+            }
+        };
+        moreBtn?.addEventListener('click', () => {
+            applyMore(moreBtn.getAttribute('aria-expanded') !== 'true');
+        });
+        try {
+            applyMore(localStorage.getItem(MORE_OPTS_KEY) === '1');
+        } catch {
+            applyMore(false);
+        }
+
+        const group = document.getElementById('compress-for-group');
+        group?.addEventListener('keydown', (e) => {
+            const radios = [...group.querySelectorAll('input[name="compress-for"]')];
+            const idx = radios.findIndex((r) => r.checked);
+            let next = idx;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (idx + 1) % radios.length;
+            else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft')
+                next = (idx - 1 + radios.length) % radios.length;
+            else return;
+            e.preventDefault();
+            radios[next].checked = true;
+            radios[next].dispatchEvent(new Event('change', { bubbles: true }));
+            radios[next].focus();
+        });
     }
 
     function getAppVersion() {
@@ -333,16 +578,20 @@
                 btn.classList.toggle('is-active', btn.dataset.uaePreset === uaeVal);
             }
         });
-        const presetVal = els.preset?.value || 'custom';
-        document.querySelectorAll('[data-preset]').forEach((btn) => {
-            btn.classList.toggle('is-active', presetVal !== 'custom' && btn.dataset.preset === presetVal);
+        // Keep radiogroup selection class in sync
+        const id = getCompressForValue();
+        document.querySelectorAll('.compress-for-row').forEach((row) => {
+            row.classList.toggle('is-selected', row.querySelector('input')?.value === id);
         });
+        document.getElementById('compress-custom-fields')?.classList.toggle('is-hidden', id !== 'custom');
     }
 
     function bindEvents() {
         els.quality.addEventListener('input', (e) => {
             els['quality-val'].textContent = `${e.target.value}%`;
+            e.target.setAttribute('aria-valuenow', e.target.value);
             markCustomPreset();
+            updateCompressSummary();
             saveSettings();
         });
 
@@ -352,9 +601,24 @@
             'watermark-enabled', 'watermark-type', 'watermark-text', 'watermark-position',
         ].forEach((id) => {
             const el = els[id] || document.getElementById(id);
-            if (el) el.addEventListener('change', () => { markCustomPreset(); syncTargetSizeKbField(); saveSettings(); });
+            if (el) {
+                el.addEventListener('change', () => {
+                    markCustomPreset();
+                    syncTargetSizeKbField();
+                    syncAllSegmented();
+                    updateQualityHint();
+                    updateCompressSummary();
+                    saveSettings();
+                });
+            }
             if (el && el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'file') {
-                el.addEventListener('input', () => { markCustomPreset(); syncTargetSizeKbField(); saveSettings(); });
+                el.addEventListener('input', () => {
+                    markCustomPreset();
+                    syncTargetSizeKbField();
+                    updateQualityHint();
+                    updateCompressSummary();
+                    saveSettings();
+                });
             }
         });
 
@@ -370,7 +634,10 @@
             markCustomPreset();
             saveSettings();
         });
-        els['watermark-type']?.addEventListener('change', toggleWatermarkFields);
+        els['watermark-type']?.addEventListener('change', () => {
+            toggleWatermarkFields();
+            syncSegmented('watermark-type');
+        });
         els['watermark-logo']?.addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
             state.watermarkLogo = file || null;
@@ -379,12 +646,12 @@
             if (file) toast('Logo loaded for this batch.', 'info');
         });
 
-        els.preset.addEventListener('change', () => {
+        els.preset?.addEventListener('change', () => {
             if (els['uae-preset']) els['uae-preset'].value = '';
             applyPreset();
             syncPresetButtons();
         });
-        els['uae-preset'].addEventListener('change', () => {
+        els['uae-preset']?.addEventListener('change', () => {
             applyUaePreset();
             syncPresetButtons();
         });
@@ -412,7 +679,7 @@
                     return;
                 }
 
-                if (els['uae-preset'].value === val) {
+                if (els['uae-preset']?.value === val) {
                     els['uae-preset'].value = '';
                     markCustomPreset();
                     toast('Portal preset cleared.', 'info');
@@ -423,50 +690,17 @@
                 await goToCompressorWithUaePreset(val);
             });
         });
-        document.querySelectorAll('[data-preset]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const val = btn.dataset.preset;
-                // Quick (target-size) presets route through COMPRESSOR_QUICK
-                if (COMPRESSOR_QUICK[val]) {
-                    const p = COMPRESSOR_QUICK[val];
-                    els.preset.value = 'custom';
-                    if (val === 'emirates-id' || val === 'mohre') {
-                        if (els['uae-preset']) els['uae-preset'].value = val === 'emirates-id' ? 'emirates-id' : 'mohre-portal';
-                    } else if (els['uae-preset']) {
-                        els['uae-preset'].value = '';
-                    }
-                    applyCompressionValues(p);
-                    updateFormatForTargetSize();
-                    saveSettings();
-                    syncPresetButtons();
-                    const labels = {
-                        'emirates-id': 'Emirates ID / ICA',
-                        mohre: 'MOHRE document',
-                        whatsapp: 'WhatsApp',
-                        web: 'Website / WebP',
-                        email: 'Email attachment',
-                    };
-                    toast(`${labels[val] || val} preset applied.`, 'info');
-                    return;
-                }
-                // Standard quality presets
-                if (els.preset.value === val) {
-                    els.preset.value = 'custom';
-                    if (els['uae-preset']) els['uae-preset'].value = '';
-                    syncPresetButtons();
-                    toast('Preset cleared.', 'info');
-                    return;
-                }
-                els.preset.value = val;
-                if (els['uae-preset']) els['uae-preset'].value = '';
-                applyPreset();
-                syncPresetButtons();
-            });
-        });
 
-        els.format.addEventListener('change', () => updateFormatForTargetSize());
+        els.format?.addEventListener('change', () => {
+            updateFormatForTargetSize();
+            syncSegmented('format');
+            updateCompressSummary();
+        });
         els['target-size-value']?.addEventListener('change', () => updateFormatForTargetSize());
-        els['target-size-unit']?.addEventListener('change', () => updateFormatForTargetSize());
+        els['target-size-unit']?.addEventListener('change', () => {
+            updateFormatForTargetSize();
+            syncSegmented('target-size-unit');
+        });
 
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach((ev) => {
             els['drop-zone'].addEventListener(ev, preventDefaults);
@@ -681,14 +915,25 @@
     }
 
     function markCustomPreset() {
+        // Editing any field while a named preset is selected switches to Custom.
+        if (getCompressForValue() !== 'custom') {
+            const input = document.querySelector('input[name="compress-for"][value="custom"]');
+            if (input) input.checked = true;
+            document.querySelectorAll('.compress-for-row').forEach((row) => {
+                row.classList.toggle('is-selected', row.querySelector('input')?.value === 'custom');
+            });
+            document.getElementById('compress-custom-fields')?.classList.remove('is-hidden');
+        }
         els.preset.value = 'custom';
         if (els['uae-preset']) els['uae-preset'].value = '';
         syncPresetButtons();
+        updateCompressSummary();
     }
 
     function applyCompressionValues(p) {
         els.quality.value = p.quality;
         els['quality-val'].textContent = `${p.quality}%`;
+        els.quality?.setAttribute('aria-valuenow', String(p.quality));
         els.format.value = p.format;
         els['max-width'].value = p.maxWidth ?? '';
         els['max-height'].value = p.maxHeight ?? '';
@@ -701,6 +946,9 @@
             els['target-size-value'].value = '';
         }
         syncTargetSizeKbField();
+        syncAllSegmented();
+        updateQualityHint();
+        updateCompressSummary();
     }
 
     function applyPreset(opts = {}) {
@@ -718,6 +966,16 @@
     async function goToCompressorWithUaePreset(key) {
         els['uae-preset'].value = key;
         applyUaePreset({ silent: true });
+        const compressFor =
+            key === 'emirates-id' || key === 'ica-upload'
+                ? 'emirates-id'
+                : key === 'mohre-portal'
+                  ? 'mohre'
+                  : 'custom';
+        setCompressForRadio(compressFor, { skipApply: true, skipSave: true, silent: true });
+        if (compressFor === 'custom') {
+            applyCompressionValues(UAE_PRESETS[key]);
+        }
         syncPresetButtons();
         if (window.__NEXUS_NAVIGATE_TOOL) {
             await window.__NEXUS_NAVIGATE_TOOL('compress');
@@ -730,6 +988,13 @@
         if (!key || !UAE_PRESETS[key]) return;
         els.preset.value = 'custom';
         applyCompressionValues(UAE_PRESETS[key]);
+        const compressFor =
+            key === 'emirates-id' || key === 'ica-upload'
+                ? 'emirates-id'
+                : key === 'mohre-portal'
+                  ? 'mohre'
+                  : 'custom';
+        setCompressForRadio(compressFor, { skipApply: true, skipSave: true, silent: true, keepUae: true });
         saveSettings();
         syncPresetButtons();
         if (!opts.silent) {
@@ -758,6 +1023,7 @@
     function saveSettings() {
         const s = getSettings();
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            compressFor: getCompressForValue(),
             preset: els.preset.value,
             uaePreset: els['uae-preset']?.value || '',
             qualityUi: els.quality.value,
@@ -782,7 +1048,10 @@
     function loadSettings() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return;
+            if (!raw) {
+                setCompressForRadio('balanced', { silent: true, skipSave: true });
+                return;
+            }
             const s = JSON.parse(raw);
             if (s.qualityUi) {
                 els.quality.value = s.qualityUi;
@@ -815,15 +1084,60 @@
             }
             toggleWatermarkFields();
             if (s.fixOrientation !== undefined) els['fix-orientation'].checked = s.fixOrientation;
+
+            // Prefer explicit compressFor; else map old UAE / preset / values.
+            let compressFor = s.compressFor;
+            if (!compressFor) {
+                if (s.uaePreset === 'emirates-id' || s.uaePreset === 'ica-upload') {
+                    compressFor = 'emirates-id';
+                } else if (s.uaePreset === 'mohre-portal') {
+                    compressFor = 'mohre';
+                } else if (s.preset && COMPRESSOR_QUICK[s.preset]) {
+                    compressFor = s.preset;
+                } else if (s.preset && PRESETS[s.preset]) {
+                    // Old social/max/web/email PRESETS → apply values then match
+                    applyCompressionValues(PRESETS[s.preset]);
+                    compressFor = panelCopy().matchCompressFor?.(
+                        {
+                            qualityUi: els.quality.value,
+                            format: els.format.value,
+                            maxWidth: els['max-width'].value,
+                            maxHeight: els['max-height'].value,
+                            targetSizeKb: readTargetSizeKb(),
+                        },
+                        COMPRESSOR_QUICK
+                    ) || 'custom';
+                } else {
+                    compressFor =
+                        panelCopy().matchCompressFor?.(
+                            {
+                                qualityUi: els.quality.value,
+                                format: els.format.value,
+                                maxWidth: els['max-width'].value,
+                                maxHeight: els['max-height'].value,
+                                targetSizeKb: readTargetSizeKb(),
+                            },
+                            COMPRESSOR_QUICK
+                        ) || 'custom';
+                }
+            }
+
             if (s.uaePreset && els['uae-preset'] && UAE_PRESETS[s.uaePreset]) {
                 els['uae-preset'].value = s.uaePreset;
-                applyUaePreset({ silent: true });
-            } else if (s.preset) {
-                els.preset.value = s.preset;
-                if (s.preset !== 'custom') applyPreset({ silent: true });
             }
+            els.preset.value = 'custom';
+
+            if (compressFor === 'custom') {
+                setCompressForRadio('custom', { skipApply: true, skipSave: true, silent: true, keepUae: true });
+            } else {
+                setCompressForRadio(compressFor, { silent: true, skipSave: true });
+            }
+
             if (s.viewMode) setViewMode(s.viewMode);
             syncTargetSizeKbField();
+            syncAllSegmented();
+            updateQualityHint();
+            updateCompressSummary();
             syncPresetButtons();
         } catch { /* ignore */ }
     }

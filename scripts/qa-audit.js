@@ -251,6 +251,83 @@ async function main() {
         );
         pass('Clear all resets results');
 
+        // ── Compress panel (Phase 5a) ──
+        console.log('\nCompress panel presets');
+        const presetIds = ['balanced', 'emirates-id', 'mohre', 'whatsapp', 'email', 'web'];
+        for (const id of presetIds) {
+            const ok = await page.evaluate((pid) => {
+                window.__NEXUS_SET_COMPRESS_FOR?.(pid, { silent: true });
+                const s = window.__NEXUS_GET_SETTINGS?.();
+                const q = window.__NEXUS_COMPRESSOR_QUICK || {};
+                if (!s) return false;
+                if (pid === 'balanced') {
+                    return (
+                        Math.round(s.quality * 100) === 80 &&
+                        s.format === 'auto' &&
+                        !s.maxWidth &&
+                        !s.targetSizeKb
+                    );
+                }
+                const p = q[pid];
+                if (!p) return false;
+                return (
+                    Math.round(s.quality * 100) === p.quality &&
+                    s.format === p.format &&
+                    (s.maxWidth || null) === (p.maxWidth || null) &&
+                    (s.targetSizeKb || null) === (p.targetSizeKb || null)
+                );
+            }, id);
+            if (ok) pass(`Preset ${id} matches getSettings()`);
+            else fail(`Preset ${id} getSettings() mismatch`);
+        }
+
+        const customSwitch = await page.evaluate(() => {
+            window.__NEXUS_SET_COMPRESS_FOR?.('whatsapp', { silent: true });
+            const quality = document.getElementById('quality');
+            quality.value = '55';
+            quality.dispatchEvent(new Event('input', { bubbles: true }));
+            const selected = document.querySelector('input[name="compress-for"]:checked')?.value;
+            const s = window.__NEXUS_GET_SETTINGS?.();
+            return {
+                selected,
+                qualityUi: s?.qualityUi || quality.value,
+            };
+        });
+        if (customSwitch.selected === 'custom' && String(customSwitch.qualityUi) === '55') {
+            pass('Editing quality on WhatsApp switches to Custom and keeps value');
+        } else {
+            fail('Custom switch after edit failed', JSON.stringify(customSwitch));
+        }
+
+        const legacyLoad = await page.evaluate(() => {
+            localStorage.setItem(
+                'nexuscompress-settings',
+                JSON.stringify({
+                    preset: 'custom',
+                    uaePreset: 'emirates-id',
+                    qualityUi: '80',
+                    format: 'image/jpeg',
+                    maxWidth: '1600',
+                    maxHeight: '',
+                    targetSizeValue: '200',
+                    targetSizeUnit: 'kb',
+                    scalePercent: '100',
+                    aspectRatio: '',
+                    renamePattern: '{name}-compressed.{ext}',
+                    fixOrientation: true,
+                })
+            );
+            return true;
+        });
+        if (legacyLoad) {
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await page.waitForFunction(
+                () => document.querySelector('input[name="compress-for"]:checked')?.value === 'emirates-id',
+                { timeout: 8000 }
+            );
+            pass('Legacy localStorage maps to Emirates ID row');
+        }
+
         // ── Images to PDF ──
         console.log('\nImages to PDF');
         await clickTab(page, 'images-to-pdf');
@@ -407,11 +484,11 @@ async function main() {
         }
 
         await page.goto(`http://localhost:${PORT}/#svg`, { waitUntil: 'domcontentloaded' });
-        const svgPanel = await page.evaluate(
-            () => !document.getElementById('tool-panel-svg')?.classList.contains('is-hidden')
+        await page.waitForFunction(
+            () => !document.getElementById('tool-panel-svg')?.classList.contains('is-hidden'),
+            { timeout: 8000 }
         );
-        if (svgPanel) pass('Direct #svg hash loads SVG tool');
-        else fail('Direct #svg hash did not activate SVG panel');
+        pass('Direct #svg hash loads SVG tool');
 
         // ── Direct tool page URLs ──
         console.log('\nDirect tool page URLs');

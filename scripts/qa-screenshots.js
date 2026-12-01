@@ -83,6 +83,36 @@ async function main() {
         }).catch(() => {});
         await shot(page, 'home-390x844-tools-menu-open');
 
+        // Phase 5a — compressor panel states
+        await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+        await goto('/', 'light');
+        await page.waitForSelector('#panel-compress .compress-panel-card', { timeout: 10000 });
+        await page.$eval('#panel-compress', (el) => el.scrollIntoView({ block: 'start' }));
+        await shot(page, 'compress-panel-1440x900-default');
+
+        await page.evaluate(() => {
+            document.querySelector('input[name="compress-for"][value="custom"]')?.click();
+        });
+        await page.waitForSelector('#compress-custom-fields:not(.is-hidden)', { timeout: 5000 });
+        await shot(page, 'compress-panel-1440x900-custom');
+
+        await page.evaluate(() => {
+            document.getElementById('compress-more-toggle')?.click();
+            const wm = document.getElementById('watermark-enabled');
+            if (wm && !wm.checked) {
+                wm.checked = true;
+                wm.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+        await page.waitForSelector('#compress-more-options:not(.is-hidden)', { timeout: 5000 });
+        await shot(page, 'compress-panel-1440x900-more-watermark');
+
+        await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+        await goto('/', 'light');
+        await page.waitForSelector('#panel-compress .compress-panel-card', { timeout: 10000 });
+        await page.$eval('#panel-compress', (el) => el.scrollIntoView({ block: 'start' }));
+        await shot(page, 'compress-panel-390x844-default');
+
         console.log('Done.');
     } finally {
         await browser.close();

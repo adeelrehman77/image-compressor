@@ -9,6 +9,11 @@ const {
     clampCoverTransform,
     computeAutoFrame,
 } = require('./public/js/passport-framing.js');
+const {
+    generateSpecLine,
+    generateSummary,
+    BALANCED,
+} = require('./public/js/compress-panel-copy.js');
 
 const PORT = process.env.TEST_PORT || 3099;
 const DIST = path.join(__dirname, 'dist');
@@ -434,6 +439,151 @@ if (!fs.existsSync(DIST)) {
 runBackgroundFixtures();
 runFramingUnitTests();
 
+function runCompressPanelCopyTests() {
+    const COMPRESSOR_QUICK = {
+        'emirates-id': {
+            quality: 80,
+            format: 'image/jpeg',
+            maxWidth: 1600,
+            maxHeight: null,
+            targetSizeKb: 200,
+        },
+        mohre: {
+            quality: 75,
+            format: 'image/jpeg',
+            maxWidth: 1920,
+            maxHeight: null,
+            targetSizeKb: 500,
+        },
+        whatsapp: {
+            quality: 78,
+            format: 'image/jpeg',
+            maxWidth: 1600,
+            maxHeight: null,
+            targetSizeKb: 300,
+        },
+        web: {
+            quality: 85,
+            format: 'image/webp',
+            maxWidth: 1920,
+            maxHeight: null,
+            targetSizeKb: 150,
+        },
+        email: {
+            quality: 72,
+            format: 'image/jpeg',
+            maxWidth: 1920,
+            maxHeight: null,
+            targetSizeKb: 800,
+        },
+    };
+
+    const enT = (k, v, fb) => {
+        if (!v) return fb;
+        let s = fb;
+        Object.keys(v).forEach((key) => {
+            s = s.split(`{${key}}`).join(String(v[key]));
+        });
+        return s;
+    };
+    const arStrings = {
+        compressSpecBalanced: 'أصغر بكثير، وما زال حاداً',
+        compressSpecCustom: 'اختر الحجم والصيغة والجودة',
+        compressSpecUnderKb: '{format}، أقل من {kb} KB',
+        compressSpecUpToPx: '{format}، حتى {px} بكسل',
+        compressSummaryAutoUnderKb: 'كل صورة تحتفظ بصيغتها وتُحفظ بأقل من {kb} KB.',
+        compressSummaryFormatUnderKb: 'كل صورة ستُحفظ بصيغة {format} بأقل من {kb} KB.',
+        compressSummaryAutoQuality: 'كل صورة تحتفظ بصيغتها وتُحفظ بجودة تقارب {q}%.',
+        compressSummaryFormatMaxWidth: 'كل صورة ستُحفظ بصيغة {format}، بعرض لا يتجاوز {px} بكسل.',
+        compressSummaryFormatQuality: 'كل صورة ستُحفظ بصيغة {format} بجودة تقارب {q}%.',
+    };
+    const arT = (k, v) => {
+        let s = arStrings[k] || k;
+        if (v) {
+            Object.keys(v).forEach((key) => {
+                s = s.split(`{${key}}`).join(String(v[key]));
+            });
+        }
+        return s;
+    };
+
+    const expectSpec = {
+        balanced: 'Much smaller, still sharp',
+        custom: 'Pick size, format and quality',
+        'emirates-id': 'JPEG, under 200 KB',
+        mohre: 'JPEG, under 500 KB',
+        whatsapp: 'JPEG, under 300 KB',
+        web: 'WebP, under 150 KB',
+        email: 'JPEG, under 800 KB',
+    };
+    for (const id of Object.keys(expectSpec)) {
+        const preset =
+            id === 'balanced'
+                ? { id: 'balanced', ...BALANCED }
+                : id === 'custom'
+                  ? { id: 'custom' }
+                  : { id, ...COMPRESSOR_QUICK[id] };
+        const line = generateSpecLine(preset, {
+            t: enT,
+            balanced: id === 'balanced',
+            custom: id === 'custom',
+        });
+        if (line !== expectSpec[id]) {
+            throw new Error(`Spec EN ${id}: expected "${expectSpec[id]}", got "${line}"`);
+        }
+        const arLine = generateSpecLine(preset, {
+            t: arT,
+            balanced: id === 'balanced',
+            custom: id === 'custom',
+        });
+        if (!arLine || arLine === expectSpec[id]) {
+            throw new Error(`Spec AR ${id} did not use Arabic template: ${arLine}`);
+        }
+    }
+
+    const summaries = [
+        {
+            name: 'emirates',
+            settings: { format: 'image/jpeg', qualityUi: 80, targetSizeKb: 200 },
+            en: 'Each image will be saved as a JPEG under 200 KB.',
+        },
+        {
+            name: 'balanced',
+            settings: { format: 'auto', qualityUi: 80, targetSizeKb: null },
+            en: 'Each image keeps its format and is saved at about 80% quality.',
+        },
+        {
+            name: 'webp-wide',
+            settings: { format: 'image/webp', qualityUi: 85, maxWidth: 1920 },
+            en: 'Each image will be saved as WebP, at most 1920 px wide.',
+        },
+        {
+            name: 'custom-png',
+            settings: { format: 'image/png', qualityUi: 95 },
+            en: 'Each image will be saved as PNG at about 95% quality.',
+        },
+        {
+            name: 'custom-jpeg-limit',
+            settings: { format: 'image/jpeg', qualityUi: 70, targetSizeKb: 500 },
+            en: 'Each image will be saved as a JPEG under 500 KB.',
+        },
+        {
+            name: 'custom-auto-limit',
+            settings: { format: 'auto', qualityUi: 80, targetSizeKb: 100 },
+            en: 'Each image keeps its format and will be saved under 100 KB.',
+        },
+    ];
+    for (const row of summaries) {
+        const en = generateSummary(row.settings, { t: enT });
+        if (en !== row.en) throw new Error(`Summary EN ${row.name}: expected "${row.en}", got "${en}"`);
+        const ar = generateSummary(row.settings, { t: arT });
+        if (!ar || ar === en) throw new Error(`Summary AR ${row.name} missing Arabic: ${ar}`);
+    }
+    console.log('Compress panel copy tests passed (EN + AR).');
+}
+
+runCompressPanelCopyTests();
+
 const app = express();
 app.use(
     express.static(DIST, {
@@ -606,15 +756,23 @@ createTestImage().then(() => {
             }
             console.log('Passport mobile upload-first order test passed.');
 
-            const compressionExpanded = await page.evaluate(async () => {
+            const compressPanelFlat = await page.evaluate(async () => {
                 await window.__NEXUS_NAVIGATE_TOOL('compress');
-                return document.querySelector('#panel-compress [data-default-collapsed-mobile] [data-settings-toggle]')
-                    ?.getAttribute('aria-expanded');
+                const panel = document.getElementById('panel-compress');
+                return {
+                    hasCard: !!panel?.querySelector('.compress-panel-card'),
+                    hasModeToggle: !!panel?.querySelector('.mode-toggle'),
+                    hasAccordion: !!panel?.querySelector('[data-settings-card]'),
+                    hasRadiogroup: !!panel?.querySelector('#compress-for-group'),
+                };
             });
-            if (compressionExpanded !== 'false') {
-                throw new Error(`Compression settings should be collapsed on mobile, got: ${compressionExpanded}`);
+            if (!compressPanelFlat.hasCard || !compressPanelFlat.hasRadiogroup) {
+                throw new Error(`Compress panel missing flat card/radiogroup: ${JSON.stringify(compressPanelFlat)}`);
             }
-            console.log('Mobile compression settings collapse test passed.');
+            if (compressPanelFlat.hasModeToggle || compressPanelFlat.hasAccordion) {
+                throw new Error(`Compress panel still has mode toggle or accordion: ${JSON.stringify(compressPanelFlat)}`);
+            }
+            console.log('Mobile compress panel flat structure test passed.');
 
             // Photo Checker privacy-safe dataLayer funnel events
             await page.setViewport({ width: 1280, height: 900, isMobile: false, hasTouch: false });
