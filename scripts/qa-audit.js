@@ -455,21 +455,25 @@ async function main() {
         }, { timeout: 5000 });
         pass('Clear photo resets drop zone');
 
-        // Photo without preset (clear default UAE selection)
+        // Upload stays enabled: clearing the select restores Emirates ID default
         await page.evaluate(() => {
-            const sel = document.getElementById('passport-preset-select');
-            if (sel) {
-                sel.value = '';
-                sel.dispatchEvent(new Event('change', { bubbles: true }));
-            }
+            window.NexusPassportStudio?.clearPreset?.();
         });
-        const photoInput2 = await page.$('#passport-photo-input');
-        await photoInput2.uploadFile(TEST_IMAGE);
-        await page.waitForFunction(() => {
-            const st = document.getElementById('passport-studio-status');
-            return st && /Select a preset first|اختر إعداداً أولاً/i.test(st.textContent || '');
-        }, { timeout: 3000 });
-        pass('Upload without preset shows guidance');
+        const restoredPreset = await page.evaluate(() => {
+            return document.getElementById('passport-preset-select')?.value || '';
+        });
+        if (restoredPreset === 'uae-emirates') pass('clearPreset restores Emirates ID default');
+        else fail(`clearPreset should restore uae-emirates, got ${restoredPreset}`);
+        const lockedHintVisible = await page.evaluate(() => {
+            const hint = document.getElementById('passport-drop-locked-hint');
+            const dz = document.getElementById('passport-drop-zone');
+            return (
+                dz?.classList.contains('passport-drop-zone--locked') ||
+                (hint && !hint.classList.contains('is-hidden') && !hint.hidden && hint.offsetParent !== null)
+            );
+        });
+        if (!lockedHintVisible) pass('Upload never locked on first visit / after clear');
+        else fail('Drop zone still locked or locked hint visible');
 
         // ── Direct hash load ──
         console.log('\nDirect hash URLs');

@@ -8,8 +8,16 @@
     const NT = window.NexusTools || (window.NexusTools = {});
 
     const BG_DATA_REL = 'vendor/bg-removal-data/';
-    const BG_WORKER_URL = '/js/workers/bg-removal-worker.js';
+    const BG_WORKER_PATH = 'js/workers/bg-removal-worker.js';
     const BG_MODEL_CACHE_KEY = 'nexus-bg-model-cached';
+
+    function getBgWorkerUrl() {
+        // Same ?v=<appVersion> cache-bust as compress/upscaler workers ( /js/* is immutable ).
+        return (
+            NT.assetUrl?.(BG_WORKER_PATH) ||
+            `/js/workers/bg-removal-worker.js?v=${NT.appVersion?.() || ''}`
+        );
+    }
     const FACE_API_JS = 'vendor/face-api.min.js';
     const FACE_MODEL_BASE = '/models/face-api';
 
@@ -59,7 +67,7 @@
             throw bgWorkerFailed;
         }
         try {
-            const worker = new Worker(BG_WORKER_URL, { type: 'module', name: 'nexus-bg-removal' });
+            const worker = new Worker(getBgWorkerUrl(), { type: 'module', name: 'nexus-bg-removal' });
             worker.onmessage = (event) => {
                 const msg = event.data || {};
                 const pending = bgPending.get(msg.id);

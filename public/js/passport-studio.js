@@ -67,8 +67,28 @@
         { id: 'india-oci-vfs', nameKey: 'passportForIndiaOci', nameFallback: 'India OCI / VFS' },
     ];
     const DEFAULT_PRESET_ID = 'uae-emirates';
+    const PRESET_PREF_KEY = 'nexus-passport-preset';
     const ZOOM_STEP = 0.1;
     const VERDICT_DELAY_MS = 450;
+
+    function readPreferredPresetId() {
+        try {
+            const stored = localStorage.getItem(PRESET_PREF_KEY);
+            if (stored && PRESET_CONFIG[stored]) return stored;
+        } catch {
+            /* ignore */
+        }
+        return DEFAULT_PRESET_ID;
+    }
+
+    function persistPreferredPresetId(presetId) {
+        if (!presetId || !PRESET_CONFIG[presetId]) return;
+        try {
+            localStorage.setItem(PRESET_PREF_KEY, presetId);
+        } catch {
+            /* ignore */
+        }
+    }
 
     function specLine(presetId) {
         const preset = PRESET_CONFIG[presetId];
@@ -494,7 +514,10 @@
             ul.className = 'passport-precheck__list';
             result.issues.forEach((line) => {
                 const li = document.createElement('li');
-                li.textContent = line;
+                li.className = 'passport-precheck__issue';
+                li.innerHTML = `${spriteIcon('alert-triangle', 'icon--warn')}<span class="passport-precheck__issue-text"></span>`;
+                const text = li.querySelector('.passport-precheck__issue-text');
+                if (text) text.textContent = line;
                 ul.appendChild(li);
             });
             el.appendChild(ul);
@@ -1150,9 +1173,8 @@
 
     async function onPhotoSelected(file, opts = {}) {
         if (!file) return;
-        if (!state.presetId) {
-            setStatus(tf('passportStatusSelectFirst', null, 'Select a preset first, then choose your photo.'));
-            return;
+        if (!state.presetId || !PRESET_CONFIG[state.presetId]) {
+            selectPreset(readPreferredPresetId(), { force: true, silent: true });
         }
 
         clearBitmap();
@@ -1223,24 +1245,17 @@
         }
     }
 
-    function setDropZoneLocked(locked) {
+    function setDropZoneLocked(_locked) {
+        // Upload is never locked — always keep the drop zone interactive.
         if (!els.dropZone) return;
-        els.dropZone.classList.toggle('passport-drop-zone--locked', locked);
+        els.dropZone.classList.remove('passport-drop-zone--locked');
         const hint = document.getElementById('passport-drop-locked-hint');
-        if (hint) hint.classList.toggle('is-hidden', !locked);
-        if (locked) {
-            els.dropZone.setAttribute('tabindex', '-1');
-            els.dropZone.setAttribute(
-                'aria-label',
-                tf('passportAriaLocked', null, 'Upload passport portrait — select a preset first')
-            );
-        } else {
-            els.dropZone.setAttribute('tabindex', '0');
-            els.dropZone.setAttribute(
-                'aria-label',
-                tf('passportAriaReady', null, 'Upload passport portrait')
-            );
-        }
+        if (hint) hint.classList.add('is-hidden');
+        els.dropZone.setAttribute('tabindex', '0');
+        els.dropZone.setAttribute(
+            'aria-label',
+            tf('passportAriaReady', null, 'Upload passport portrait')
+        );
     }
 
     function syncPassportPresetButtons() {
@@ -1270,7 +1285,8 @@
         }
         syncWhiteBgUI();
         syncPhotoForUI();
-        setDropZoneLocked(!state.presetId);
+        setDropZoneLocked(false);
+        if (state.presetId) persistPreferredPresetId(state.presetId);
 
         if (state.presetId && !opts.silent) {
             const labels = {
@@ -1315,9 +1331,8 @@
     }
 
     function clearPreset(opts = {}) {
-        if (!els.presetSelect?.value) return;
-        els.presetSelect.value = '';
-        onPresetChange({ silent: opts.silent ?? true });
+        // Never leave the studio without a preset — restore Emirates ID default.
+        selectPreset(DEFAULT_PRESET_ID, { force: true, silent: opts.silent ?? true });
     }
 
     function getActivePresetId() {
@@ -1501,7 +1516,7 @@
         els.autofitBtn = document.getElementById('passport-autofit-btn');
         els.changeLink = document.getElementById('passport-change-link');
 
-        setDropZoneLocked(true);
+        setDropZoneLocked(false);
         ensureBgDom();
         syncWhiteBgUI();
 
@@ -1520,9 +1535,12 @@
                 .startsWith('ar');
             toCompressor.setAttribute('href', isAr ? '/ar/' : '/');
         }
-        // Start with the UAE preset so the drop zone is usable straight away.
-        if (els.presetSelect && !els.presetSelect.value && PRESET_CONFIG[DEFAULT_PRESET_ID]) {
-            els.presetSelect.value = DEFAULT_PRESET_ID;
+        // Prefer last-used preset; otherwise Emirates ID / ICA — upload is always enabled.
+        const initialPreset = els.presetSelect?.value && PRESET_CONFIG[els.presetSelect.value]
+            ? els.presetSelect.value
+            : readPreferredPresetId();
+        if (els.presetSelect && PRESET_CONFIG[initialPreset]) {
+            els.presetSelect.value = initialPreset;
             onPresetChange({ silent: true });
         }
         updateHeadPct();
@@ -1532,12 +1550,7 @@
             btn.addEventListener('click', () => {
                 if (!els.presetSelect) return;
                 const val = btn.dataset.passportPreset;
-                if (els.presetSelect.value === val) {
-                    els.presetSelect.value = '';
-                    onPresetChange({ silent: true });
-                    window.NexusTools?.toast?.(tf('passportPresetCleared', null, 'Preset cleared.'), 'info');
-                    return;
-                }
+                if (els.presetSelect.value === val) return;
                 els.presetSelect.value = val;
                 els.presetSelect.dispatchEvent(new Event('change'));
             });

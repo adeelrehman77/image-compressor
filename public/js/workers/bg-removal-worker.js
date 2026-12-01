@@ -5,7 +5,9 @@
  */
 'use strict';
 
-const BG_LIB_URL = '/vendor/background-removal.mjs';
+// Reuse the worker's own ?v= query so /vendor/* (immutable) stays cache-busted with the app.
+const BG_ASSET_QS = self.location.search || '';
+const BG_LIB_URL = `/vendor/background-removal.mjs${BG_ASSET_QS}`;
 const BG_DATA_BASE = '/vendor/bg-removal-data/';
 
 let removeBgFn = null;

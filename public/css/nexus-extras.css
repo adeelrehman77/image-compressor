@@ -2924,10 +2924,28 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
     font-size: var(--text-sm, 0.875rem);
 }
 .passport-precheck__list {
+    list-style: none;
     margin: var(--space-2, 0.5rem) 0 0;
-    padding-inline-start: 1.1rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
     font-size: var(--text-sm, 0.875rem);
     color: var(--text-muted);
+}
+.passport-precheck__issue {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.5;
+}
+.passport-precheck__issue .icon {
+    flex-shrink: 0;
+    margin-block-start: 0.15em;
+}
+.passport-precheck__issue-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 .passport-precheck--ok {
     border-color: color-mix(in srgb, var(--color-success) 45%, var(--surface-border));
@@ -3015,9 +3033,40 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
     height: 40%;
     border-radius: 50% 50% 0 0;
 }
-.pc-frame-drop > * {
+.pc-frame-drop > *:not(.pc-frame-drop__guides) {
     position: relative;
     z-index: 1;
+}
+.pc-frame-drop__guides {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+.pc-frame-drop__guide {
+    position: absolute;
+    inset-inline: 10%;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 11px;
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.pc-frame-drop__guide::before,
+.pc-frame-drop__guide::after {
+    content: '';
+    flex: 1 1 auto;
+    min-width: 12px;
+    border-block-start: 1.5px dashed var(--divider, var(--surface-border));
+}
+.pc-frame-drop__guide--hair {
+    inset-block-start: 8%;
+}
+.pc-frame-drop__guide--chin {
+    inset-block-start: 52%;
 }
 .pc-frame-drop.is-dragover {
     border-color: var(--accent);
@@ -3081,18 +3130,21 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
     flex-direction: column;
     gap: var(--space-3, 0.75rem);
 }
-.pc-issue {
+.pc-issue,
+.pc-issue-row {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-3, 0.75rem);
+    gap: 8px;
     font-size: var(--text-base, 1rem);
     line-height: 1.5;
     color: var(--text);
 }
-.pc-issue__icon {
+.pc-issue__icon,
+.pc-issue .icon,
+.pc-issue-row .icon {
     display: inline-flex;
     flex-shrink: 0;
-    margin-block-start: 0.2rem;
+    margin-block-start: 0.15em;
 }
 .pc-issue__text {
     min-width: 0;
@@ -3309,8 +3361,8 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
 /* Verdict card icon alignment */
 .passport-precheck__verdict {
     display: flex;
-    align-items: center;
-    gap: var(--space-2, 0.5rem);
+    align-items: flex-start;
+    gap: 8px;
 }
 .passport-precheck[aria-busy='true'] {
     opacity: 0.7;

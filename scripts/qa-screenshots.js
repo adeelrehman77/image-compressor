@@ -57,8 +57,8 @@ async function paintCheckerResult(page, kind) {
             if (sub) sub.textContent = 'As it is, ICA will likely reject this photo.';
             if (issues) {
                 issues.innerHTML = `
-                  <li class="pc-issue-row pc-issue-row--warn">${icon('alert-triangle', 'icon--warn')}<span>Background isn't white</span></li>
-                  <li class="pc-issue-row pc-issue-row--warn">${icon('alert-triangle', 'icon--warn')}<span>File is 582 KB, the limit is 200 KB</span></li>`;
+                  <li class="pc-issue pc-issue--warn"><span class="pc-issue__icon">${icon('alert-triangle', 'icon--warn')}</span><span class="pc-issue__text">Background isn't white</span></li>
+                  <li class="pc-issue pc-issue--warn"><span class="pc-issue__icon">${icon('alert-triangle', 'icon--warn')}</span><span class="pc-issue__text">File is 582 KB, the limit is 200 KB</span></li>`;
             }
             if (btn) btn.textContent = 'Fix in ID photo maker';
             secondary?.classList.add('is-hidden');
@@ -183,32 +183,76 @@ async function main() {
         });
         await shot(page, 'photo-checker-fixable-390x844-ar');
 
-        // ID photo maker: ready state + print open
+        // ID photo maker: real synthetic portrait → ready + print open (white BG off)
         for (const vp of [
             { w: 390, h: 844, tag: '390x844' },
             { w: 1440, h: 900, tag: '1440x900' },
         ]) {
             await page.setViewport({ width: vp.w, height: vp.h, deviceScaleFactor: 1 });
             await goto('/tools/passport-photo/', 'light');
+            await page.evaluate(() => {
+                try {
+                    localStorage.removeItem('nexus-passport-preset');
+                } catch {
+                    /* ignore */
+                }
+            });
+            await page.reload({ waitUntil: 'networkidle0' }).catch(() => {});
+            await page.waitForSelector('#passport-photo-input', { timeout: 15000 });
+            // Prefer white BG off before upload so no model download during screenshots.
+            await page.evaluate(() => {
+                const t = document.getElementById('passport-white-bg');
+                if (t && t.checked) {
+                    t.checked = false;
+                    t.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
             const input = await page.$('#passport-photo-input');
             if (input) {
-                await input.uploadFile(fixtures.image);
-                await page.waitForSelector('#passport-editor:not(.is-hidden)', { timeout: 10000 }).catch(() => {});
+                await input.uploadFile(fixtures.portrait);
+                await page.waitForSelector('#passport-editor:not(.is-hidden)', { timeout: 20000 });
                 await page.evaluate(() => {
                     const t = document.getElementById('passport-white-bg');
                     if (t && t.checked) {
                         t.checked = false;
                         t.dispatchEvent(new Event('change', { bubbles: true }));
                     }
+                    // If face detection missed the synthetic portrait, keep manual framing UI.
+                    document.getElementById('passport-editor')?.classList.remove('is-hidden');
                 });
-                await page.waitForTimeout?.(400).catch(() => {});
-                await new Promise((r) => setTimeout(r, 600));
+                await page.waitForFunction(
+                    () => {
+                        const pre = document.getElementById('passport-precheck');
+                        const exportBtn = document.getElementById('passport-export-digital');
+                        const printToggle = document.getElementById('passport-print-toggle');
+                        const exportCard = document.getElementById('passport-sidebar-export');
+                        const busy = pre?.getAttribute('aria-busy') === 'true';
+                        const hasVerdict = pre && !pre.classList.contains('is-hidden') && !!pre.textContent?.trim();
+                        const exportVisible = exportCard && !exportCard.classList.contains('is-hidden');
+                        return !busy && hasVerdict && exportVisible && !!exportBtn && !!printToggle;
+                    },
+                    { timeout: 20000 }
+                ).catch(() => {});
+                // Bring verdict + Download/Print into the viewport (sidebar sits below the fold on 390).
+                await page.evaluate(() => {
+                    document.getElementById('passport-sidebar-export')?.scrollIntoView({
+                        block: 'center',
+                        inline: 'nearest',
+                    });
+                });
+                await new Promise((r) => setTimeout(r, 400));
                 await shot(page, `passport-photo-ready-${vp.tag}`);
                 await page.evaluate(() => {
                     document.getElementById('passport-print-toggle')?.click();
+                    window.NexusPassportStudio?.openPrintPanel?.();
+                    document.getElementById('passport-print-panel')?.scrollIntoView({
+                        block: 'center',
+                        inline: 'nearest',
+                    });
                 });
-                await page.waitForSelector('#passport-print-panel:not(.is-hidden)', { timeout: 5000 }).catch(() => {});
-                await shot(page, `passport-photo-print-${vp.tag}`);
+                await page.waitForSelector('#passport-print-panel:not(.is-hidden)', { timeout: 8000 }).catch(() => {});
+                await new Promise((r) => setTimeout(r, 300));
+                await shot(page, `passport-photo-print-open-${vp.tag}`);
             }
         }
 

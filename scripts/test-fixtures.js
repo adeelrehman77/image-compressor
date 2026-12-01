@@ -40,6 +40,31 @@ async function writeTestImage(destPath) {
     }
 }
 
+/**
+ * Synthetic ID-style portrait (no real person): soft oval head + torso on a light
+ * backdrop. Face detection may miss it; makers still open the manual framing path.
+ */
+async function writeSyntheticPortrait(destPath) {
+    try {
+        const sharp = require('sharp');
+        const w = 600;
+        const h = 800;
+        const svg = Buffer.from(`
+<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+  <rect width="100%" height="100%" fill="#F2F4F6"/>
+  <ellipse cx="300" cy="620" rx="210" ry="260" fill="#2F4A63"/>
+  <ellipse cx="300" cy="290" rx="145" ry="175" fill="#E8C4A8"/>
+  <ellipse cx="300" cy="210" rx="150" ry="90" fill="#3A2A22"/>
+  <ellipse cx="255" cy="285" rx="14" ry="10" fill="#2A211C"/>
+  <ellipse cx="345" cy="285" rx="14" ry="10" fill="#2A211C"/>
+  <path d="M270 340 Q300 365 330 340" fill="none" stroke="#B07A5C" stroke-width="6" stroke-linecap="round"/>
+</svg>`);
+        await sharp(svg).jpeg({ quality: 90 }).toFile(destPath);
+    } catch {
+        await writeTestImage(destPath);
+    }
+}
+
 async function writeTestWebp(destPath) {
     try {
         const sharp = require('sharp');
@@ -57,6 +82,7 @@ async function writeTestWebp(destPath) {
 function createQaFixtures() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexuscompress-qa-'));
     const image = path.join(dir, 'test.jpg');
+    const portrait = path.join(dir, 'portrait.jpg');
     const webp = path.join(dir, 'test.webp');
     const svg = path.join(dir, 'test.svg');
     const pdf1 = path.join(dir, 'page1.pdf');
@@ -69,12 +95,14 @@ function createQaFixtures() {
     return {
         dir,
         image,
+        portrait,
         webp,
         svg,
         pdf1,
         pdf2,
         async ready() {
             await writeTestImage(image);
+            await writeSyntheticPortrait(portrait);
             const ok = await writeTestWebp(webp);
             if (!ok) this.webp = null;
         },
@@ -84,4 +112,4 @@ function createQaFixtures() {
     };
 }
 
-module.exports = { writeTestImage, createQaFixtures, MINIMAL_JPEG };
+module.exports = { writeTestImage, writeSyntheticPortrait, createQaFixtures, MINIMAL_JPEG };

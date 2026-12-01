@@ -206,6 +206,19 @@ if (!fs.existsSync(bgRemovalResources)) {
         throw new Error('verify-dist: missing dist/js/workers/bg-removal-worker.js');
     }
 
+    const enginesSrc = fs.readFileSync(path.join(distDir, 'js/nexus-engines.js'), 'utf8');
+    if (!/bg-removal-worker\.js\?v=/.test(enginesSrc)) {
+        throw new Error(
+            'verify-dist: dist/js/nexus-engines.js must create the bg-removal worker with a ?v= version query'
+        );
+    }
+    const workerSrc = fs.readFileSync(path.join(distDir, 'js/workers/bg-removal-worker.js'), 'utf8');
+    if (!/background-removal\.mjs/.test(workerSrc) || !/location\.search/.test(workerSrc)) {
+        throw new Error(
+            'verify-dist: bg-removal-worker.js must version /vendor/background-removal.mjs via location.search'
+        );
+    }
+
     const lines = headersRaw.split(/\r?\n/);
     let currentPath = '';
     let connectSrcCount = 0;
