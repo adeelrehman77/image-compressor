@@ -1418,7 +1418,11 @@
         group.classList.add('passport-for-list');
         group.querySelectorAll('input[type="radio"]').forEach((input) => {
             const spec = input.closest('label')?.querySelector('.passport-for-row__spec, .compress-for-row__spec');
-            if (spec) spec.textContent = specLine(input.value);
+            if (!spec) return;
+            const line = specLine(input.value);
+            // Spec lines may include <bdi dir="ltr"> wrappers for dims / KB.
+            if (typeof line === 'string' && line.includes('<bdi')) spec.innerHTML = line;
+            else spec.textContent = line;
         });
         syncPhotoForUI();
     }

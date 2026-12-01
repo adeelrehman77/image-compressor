@@ -609,7 +609,7 @@
                     <button type="button" class="uae-portal-card" id="uae-card-presets" data-preset="emirates-id">
                         <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
                         <span class="uae-portal-card__title" data-i18n="uaeCardPresetsTitle">إعدادات حجم البوابات</span>
-                        <span class="uae-portal-card__desc" data-i18n="uaeCardPresetsDesc">الهوية الإماراتية 200 ك.ب، MOHRE 500 ك.ب</span>
+                        <span class="uae-portal-card__desc" data-i18n="uaeCardPresetsDesc">الهوية الإماراتية 200 KB، MOHRE 500 KB</span>
                     </button>
                 </div>
             </section>
@@ -930,24 +930,21 @@
                 <div class="tool-page__work passport-maker-left">
                     <section id="passport-drop-zone" class="drop-zone passport-drop-zone pc-frame-drop" tabindex="0" data-i18n="passportAriaReady" data-i18n-attr="aria-label" aria-label="رفع صورة جواز">
                         <div class="pc-frame-drop__guides" aria-hidden="true">
-                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="passportBioHair">أعلى الرأس</span>
-                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin" data-i18n="passportBioChin">الذقن</span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair"><span class="pc-frame-drop__guide-label" data-i18n="passportBioHair">أعلى الرأس</span></span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin"><span class="pc-frame-drop__guide-label" data-i18n="passportBioChin">الذقن</span></span>
                         </div>
-                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
-                        <p class="drop-zone-title" data-i18n="passportDropTitle">أضف صورة شخصية</p>
-                        <p class="drop-zone-subtitle" data-i18n="passportDropSub">صورة شخصية JPEG أو PNG</p>
-                        <p class="passport-drop-locked-hint is-hidden" id="passport-drop-locked-hint" hidden></p>
-                        <div class="drop-zone-formats" aria-hidden="true">
-                            <span class="drop-zone-format-tag">JPEG</span>
-                            <span class="drop-zone-format-tag">PNG</span>
+                        <div class="pc-frame-drop__body">
+                            <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
+                            <p class="drop-zone-title" data-i18n="passportDropTitle">أضف صورة شخصية</p>
+                            <p class="passport-drop-locked-hint is-hidden" id="passport-drop-locked-hint" hidden></p>
+                            <label class="btn-primary is-clickable">
+                                <span data-i18n="passportChoosePhoto">اختيار صورة</span>
+                                <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
+                            </label>
                         </div>
-                        <label class="btn-primary is-clickable">
-                            <span data-i18n="passportChoosePhoto">اختيار صورة</span>
-                            <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
-                        </label>
                         <p class="drop-zone-privacy" role="status">
                             <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
-                            <span data-i18n="passportPrivacyLine">صورتك لا تغادر هذا الجهاز.</span>
+                            <span data-i18n="passportPrivacyLine">JPEG أو PNG. صورتك لا تغادر هذا الجهاز.</span>
                         </p>
                     </section>
 
@@ -987,11 +984,11 @@
                 <aside class="tool-page__panel passport-maker-right">
                     <select id="uae-preset" class="visually-hidden" tabindex="-1" aria-hidden="true">
                         <option value="" data-i18n="uaePresetNone">بدون</option>
-                        <option value="emirates-id" data-i18n="uaeOptionEmiratesId">الهوية الإماراتية / نسخة الجواز — 200 ك.ب JPEG</option>
-                        <option value="ica-upload" data-i18n="uaeOptionIca">ICA / رفع التأشيرة — 200 ك.ب JPEG</option>
-                        <option value="mohre-portal" data-i18n="uaeOptionMohre">MOHRE / بوابة العمل — 500 ك.ب JPEG</option>
-                        <option value="rta-docs" data-i18n="uaeOptionRta">RTA / رفع المستندات — 500 ك.ب JPEG</option>
-                        <option value="portal-reg" data-i18n="uaeOptionPortalReg">بوابة عامة (WebP) — 500 ك.ب</option>
+                        <option value="emirates-id" data-i18n="uaeOptionEmiratesId">الهوية الإماراتية / نسخة الجواز — 200 KB JPEG</option>
+                        <option value="ica-upload" data-i18n="uaeOptionIca">ICA / رفع التأشيرة — 200 KB JPEG</option>
+                        <option value="mohre-portal" data-i18n="uaeOptionMohre">MOHRE / بوابة العمل — 500 KB JPEG</option>
+                        <option value="rta-docs" data-i18n="uaeOptionRta">RTA / رفع المستندات — 500 KB JPEG</option>
+                        <option value="portal-reg" data-i18n="uaeOptionPortalReg">بوابة عامة (WebP) — 500 KB</option>
                     </select>
                     <select id="passport-preset-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                         <option value="">Select Preset...</option>
@@ -1135,19 +1132,20 @@
                     </div>
                     <section id="pc-drop-zone" class="drop-zone pc-frame-drop" tabindex="0" data-i18n="pcDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة جواز أو هوية للفحص">
                         <div class="pc-frame-drop__guides" aria-hidden="true">
-                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="pcBioHairOutside">أعلى الرأس</span>
-                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin" data-i18n="pcBioChinOutside">الذقن</span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair"><span class="pc-frame-drop__guide-label" data-i18n="pcBioHairOutside">أعلى الرأس</span></span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin"><span class="pc-frame-drop__guide-label" data-i18n="pcBioChinOutside">الذقن</span></span>
                         </div>
-                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
-                        <p class="drop-zone-title" data-i18n="pcDropTitle">أسقط صورة البوابة هنا</p>
-                        <p class="drop-zone-subtitle" data-i18n="pcDropSub">صورة هوية JPEG أو PNG</p>
-                        <div class="pc-drop-actions">
-                            <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">اختر صورة</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
-                            <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">التقاط صورة</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
+                        <div class="pc-frame-drop__body">
+                            <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
+                            <p class="drop-zone-title" data-i18n="pcDropTitle">أسقط صورة البوابة هنا</p>
+                            <div class="pc-drop-actions">
+                                <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">اختر صورة</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
+                                <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">التقاط صورة</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
+                            </div>
                         </div>
                         <p class="pc-privacy-note drop-zone-privacy" role="status">
                             <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
-                            <span data-i18n="pcPrivacyBanner">صورتك تبقى على هذا الجهاز.</span>
+                            <span data-i18n="pcPrivacyBanner">JPEG أو PNG. صورتك تبقى على هذا الجهاز.</span>
                         </p>
                     </section>
                     <div id="pc-preview-wrap" class="pc-preview-wrap is-hidden">
@@ -1191,16 +1189,16 @@
                         <div class="tool-page__panel-block">
                             <p class="tool-page__panel-heading" id="pc-portal-heading" data-i18n="pcPortalLabel">الفحص وفق</p>
                             <div id="pc-portal-list" class="radio-row-list" role="radiogroup" aria-labelledby="pc-portal-heading">
-                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">الهوية الإماراتية / ICA</span><span class="radio-row__spec" data-i18n="pcPortalEmiratesSpec">JPEG · أقل من 200 ك.ب</span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">تأشيرة ICA</span><span class="radio-row__spec" data-i18n="pcPortalUaeVisaSpec">JPEG · أقل من 200 ك.ب</span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">صورة عامل MOHRE</span><span class="radio-row__spec" data-i18n="pcPortalMohreWorkerSpec">JPEG · أقل من 200 ك.ب</span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">مستند MOHRE</span><span class="radio-row__spec" data-i18n="pcPortalMohreDocSpec">JPEG · أقل من 500 ك.ب</span></span></label>
+                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">الهوية الإماراتية / ICA</span><span class="radio-row__spec" data-i18n-html="pcPortalEmiratesSpec"><bdi dir="ltr">JPEG · أقل من 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">تأشيرة ICA</span><span class="radio-row__spec" data-i18n-html="pcPortalUaeVisaSpec"><bdi dir="ltr">JPEG · أقل من 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">صورة عامل MOHRE</span><span class="radio-row__spec" data-i18n-html="pcPortalMohreWorkerSpec"><bdi dir="ltr">JPEG · أقل من 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">مستند MOHRE</span><span class="radio-row__spec" data-i18n-html="pcPortalMohreDocSpec"><bdi dir="ltr">JPEG · أقل من 500 KB</bdi></span></span></label>
                             </div>
                             <select id="pc-portal-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
-                                <option value="emirates-ica" selected data-i18n="pcPortalEmirates">الهوية الإماراتية / ICA (200 ك.ب)</option>
-                                <option value="mohre-worker" data-i18n="pcPortalMohreWorker">صورة عامل MOHRE (200 ك.ب)</option>
-                                <option value="uae-visa" data-i18n="pcPortalUaeVisa">صورة تأشيرة الإمارات (200 ك.ب)</option>
-                                <option value="mohre-doc" data-i18n="pcPortalMohreDoc">مستند MOHRE (500 ك.ب)</option>
+                                <option value="emirates-ica" selected data-i18n="pcPortalEmirates">الهوية الإماراتية / ICA (200 KB)</option>
+                                <option value="mohre-worker" data-i18n="pcPortalMohreWorker">صورة عامل MOHRE (200 KB)</option>
+                                <option value="uae-visa" data-i18n="pcPortalUaeVisa">صورة تأشيرة الإمارات (200 KB)</option>
+                                <option value="mohre-doc" data-i18n="pcPortalMohreDoc">مستند MOHRE (500 KB)</option>
                             </select>
                         </div>
                     </div>
@@ -1211,9 +1209,9 @@
                     <h2 id="pc-req-heading" class="tool-page__about-title" data-i18n="pcReqTitle">متطلبات صورة الهوية الإماراتية</h2>
                     <table class="pc-requirements-table">
                         <tbody>
-                            <tr><th scope="row" data-i18n="pcReqSize">الحجم</th><td id="pc-req-size">35 × 45 mm</td></tr>
-                            <tr><th scope="row" data-i18n="pcReqFormat">الصيغة</th><td id="pc-req-format">JPEG</td></tr>
-                            <tr><th scope="row" data-i18n="pcReqFileSize">حد حجم الملف</th><td id="pc-req-filesize">200 KB</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqSize">الحجم</th><td id="pc-req-size"><bdi dir="ltr">35 × 45 mm</bdi></td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFormat">الصيغة</th><td id="pc-req-format"><bdi dir="ltr">JPEG</bdi></td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFileSize">حد حجم الملف</th><td id="pc-req-filesize"><bdi dir="ltr">200 KB</bdi></td></tr>
                             <tr><th scope="row" data-i18n="pcReqBg">الخلفية</th><td id="pc-req-bg" data-i18n="pcReqBgValue">أبيض صافٍ</td></tr>
                             <tr><th scope="row" data-i18n="pcReqHead">حجم الرأس</th><td id="pc-req-head">70–80%</td></tr>
                         </tbody>
@@ -1223,7 +1221,7 @@
                     <h2 id="pc-faq-heading" class="tool-page__faq-title" data-i18n="pcFaqTitle">الأسئلة الشائعة</h2>
                     <details class="faq-item" open>
                         <summary data-i18n="pcFaq1Q">ما حجم صورة الهوية الإماراتية المطلوب؟</summary>
-                        <div class="faq-answer"><p data-i18n="pcFaq1A">صور الهوية الإماراتية / ICA يجب أن تكون JPEG، وأقل من 200 ك.ب، بخلفية بيضاء سادة، وأن يملأ الوجه نحو 55–85% من ارتفاع الصورة (مع الشعر). استخدم إعداد الهوية الإماراتية / ICA في هذا الفاحص للتحقق قبل الرفع.</p></div>
+                        <div class="faq-answer"><p data-i18n="pcFaq1A">صور الهوية الإماراتية / ICA يجب أن تكون JPEG، وأقل من 200 KB، بخلفية بيضاء سادة، وأن يملأ الوجه نحو 55–85% من ارتفاع الصورة (مع الشعر). استخدم إعداد الهوية الإماراتية / ICA في هذا الفاحص للتحقق قبل الرفع.</p></div>
                     </details>
                     <details class="faq-item">
                         <summary data-i18n="pcFaq2Q">لماذا رُفضت صورتي من ICA أو MOHRE؟</summary>
@@ -1345,8 +1343,8 @@
                                 <span data-i18n="rdCompressToggle">ضغط أيضاً قبل التحميل</span>
                             </label>
                             <select id="rd-compress-portal" class="field-select settings-select field-label-spaced-sm">
-                                <option value="ica" data-i18n="rdCompressIca">أقل من 200 ك.ب (ICA / الهوية)</option>
-                                <option value="mohre" data-i18n="rdCompressMohre">أقل من 500 ك.ب (MOHRE)</option>
+                                <option value="ica" data-i18n="rdCompressIca">أقل من 200 KB (ICA / الهوية)</option>
+                                <option value="mohre" data-i18n="rdCompressMohre">أقل من 500 KB (MOHRE)</option>
                             </select>
                             <button type="button" id="rd-download-btn" class="btn-primary btn-block field-label-spaced-sm rd-download-btn" data-i18n="rdDownload">تحميل المستند المعتَّم</button>
                             <p id="rd-file-size" class="rd-file-size is-hidden" aria-live="polite"></p>
@@ -1532,7 +1530,7 @@
     <div id="tool-panel-heic-converter" class="tool-panel is-hidden" data-tool-panel="heic-converter" role="tabpanel" aria-labelledby="tab-heic-converter" aria-hidden="true" tabindex="-1">
         <div class="tool-page tool-workspace max-width-wrap">
             <header class="tool-page__title-block">
-                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroHeicTitle">محوّل HEIC</h2>
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroHeicTitle">حوّل صور HEIC إلى JPEG</h2>
                 <p class="tool-page__subtitle" data-i18n="heroHeicSub">حوّل صور HEIC من آيفون إلى JPEG أو PNG أو WebP على هذا الجهاز.</p>
             </header>
             <div class="tool-page__workspace">
@@ -1602,7 +1600,7 @@
     <div id="tool-panel-format-converter" class="tool-panel is-hidden" data-tool-panel="format-converter" role="tabpanel" aria-labelledby="tab-format-converter" aria-hidden="true" tabindex="-1">
         <div class="tool-page tool-workspace max-width-wrap">
             <header class="tool-page__title-block">
-                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroFmtTitle">محوّل الصيغ</h2>
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroFmtTitle">حوّل صيغة الصورة</h2>
                 <p class="tool-page__subtitle" data-i18n="heroFmtSub">حوّل JPEG وPNG وWebP وAVIF وGIF على هذا الجهاز.</p>
             </header>
             <div class="tool-page__workspace">
@@ -2112,7 +2110,7 @@
                 </article>
                 <article class="seo-intro-card glass-panel">
                     <h2 class="seo-intro-card__title" id="seo-intro-title-3">جاهز لسير عمل حقيقي</h2>
-                    <p class="seo-intro-card__body" id="seo-intro-3">ضغط دفعات، حدود 200/500 ك.ب لبوابات الإمارات، مقارنة قبل/بعد، وتصدير ZIP — بدون حساب وبدون تثبيت.</p>
+                    <p class="seo-intro-card__body" id="seo-intro-3">ضغط دفعات، حدود 200/500 KB لبوابات الإمارات، مقارنة قبل/بعد، وتصدير ZIP — بدون حساب وبدون تثبيت.</p>
                 </article>
             </div>
         </section>
@@ -2145,13 +2143,13 @@
                 <a href="/tools/remove-background/" class="seo-tool-chip" data-i18n="seoChipRemoveBg">إزالة الخلفية</a>
             </nav>
             <div class="seo-block-compress" data-seo-scope="compress">
-            <h2 class="seo-subheading" data-i18n="seoUaeHeading">رفع بوابات حكومة الإمارات (حدود 200 / 500 ك.ب)</h2>
+            <h2 class="seo-subheading" data-i18n="seoUaeHeading">رفع بوابات حكومة الإمارات (حدود 200 / 500 KB)</h2>
             <p data-i18n-html="seoUaeBody">استخدم <strong>إعدادات بوابات الإمارات</strong> في تبويب <strong>صانع صور الهوية</strong> لقص الهوية الإماراتية وICA. إعدادات MOHRE وRTA والبوابة العامة تفتح <strong>ضاغط الصور</strong> بحجم ملف مناسب — بدون رفع، فتبقى نسخ الجواز والتأشيرة على جهازك.</p>
             <h2 class="seo-subheading" data-i18n="seoBatchHeading">تغيير الحجم، النسبة، والعلامة المائية</h2>
             <p data-i18n-html="seoBatchBody">غيّر الحجم <strong>بالنسبة المئوية</strong> أو اقص إلى <strong>16:9 أو 4:3 أو مربع</strong>. أضف <strong>علامة مائية نصية أو شعار</strong> لدفعة كاملة ثم حمّل ZIP مع شريط تقدم.</p>
             <h2 class="seo-subheading" data-i18n="seoGuidesHeading">أدلة الضغط</h2>
             <ul class="seo-list guide-links">
-                <li><a href="/guides/uae-portal-compression-ar" data-locale-href-en="/guides/uae-portal-compression" data-locale-href-ar="/guides/uae-portal-compression-ar" data-i18n="seoGuideUae">ضغط صور بوابات الإمارات (200/500 ك.ب)</a></li>
+                <li><a href="/guides/uae-portal-compression-ar" data-locale-href-en="/guides/uae-portal-compression" data-locale-href-ar="/guides/uae-portal-compression-ar" data-i18n="seoGuideUae">ضغط صور بوابات الإمارات (200/500 KB)</a></li>
                 <li><a href="/guides/compress-image-to-200kb-ar" data-locale-href-en="/guides/compress-image-to-200kb" data-locale-href-ar="/guides/compress-image-to-200kb-ar">Compress image to 200 KB (Emirates ID / ICA)</a></li>
                 <li><a href="/guides/compress-image-to-500kb-ar" data-locale-href-en="/guides/compress-image-to-500kb" data-locale-href-ar="/guides/compress-image-to-500kb-ar">Compress image to 500 KB (MOHRE)</a></li>
                 <li><a href="/guides/best-image-format-uae-government-portals-ar" data-locale-href-en="/guides/best-image-format-uae-government-portals" data-locale-href-ar="/guides/best-image-format-uae-government-portals-ar" data-i18n="seoGuideUaeFormat">أفضل صيغة صورة لبوابات حكومة الإمارات</a></li>

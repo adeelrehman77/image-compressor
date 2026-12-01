@@ -931,24 +931,21 @@
                 <div class="tool-page__work passport-maker-left">
                     <section id="passport-drop-zone" class="drop-zone passport-drop-zone pc-frame-drop" tabindex="0" data-i18n="passportAriaReady" data-i18n-attr="aria-label" aria-label="Upload passport portrait">
                         <div class="pc-frame-drop__guides" aria-hidden="true">
-                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="passportBioHair">Top of head</span>
-                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin" data-i18n="passportBioChin">Chin</span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair"><span class="pc-frame-drop__guide-label" data-i18n="passportBioHair">Top of head</span></span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin"><span class="pc-frame-drop__guide-label" data-i18n="passportBioChin">Chin</span></span>
                         </div>
-                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
-                        <p class="drop-zone-title" data-i18n="passportDropTitle">Add a portrait photo</p>
-                        <p class="drop-zone-subtitle" data-i18n="passportDropSub">JPEG or PNG portrait</p>
-                        <p class="passport-drop-locked-hint is-hidden" id="passport-drop-locked-hint" hidden></p>
-                        <div class="drop-zone-formats" aria-hidden="true">
-                            <span class="drop-zone-format-tag">JPEG</span>
-                            <span class="drop-zone-format-tag">PNG</span>
+                        <div class="pc-frame-drop__body">
+                            <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
+                            <p class="drop-zone-title" data-i18n="passportDropTitle">Add a portrait photo</p>
+                            <p class="passport-drop-locked-hint is-hidden" id="passport-drop-locked-hint" hidden></p>
+                            <label class="btn-primary is-clickable">
+                                <span data-i18n="passportChoosePhoto">Choose photo</span>
+                                <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
+                            </label>
                         </div>
-                        <label class="btn-primary is-clickable">
-                            <span data-i18n="passportChoosePhoto">Choose photo</span>
-                            <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
-                        </label>
                         <p class="drop-zone-privacy" role="status">
                             <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
-                            <span data-i18n="passportPrivacyLine">Your photo never leaves this device.</span>
+                            <span data-i18n="passportPrivacyLine">JPEG or PNG. Your photo never leaves this device.</span>
                         </p>
                     </section>
 
@@ -1136,19 +1133,20 @@
                     </div>
                     <section id="pc-drop-zone" class="drop-zone pc-frame-drop" tabindex="0" data-i18n="pcDropAria" data-i18n-attr="aria-label" aria-label="Drop a passport or ID photo to check">
                         <div class="pc-frame-drop__guides" aria-hidden="true">
-                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="pcBioHairOutside">Top of head</span>
-                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin" data-i18n="pcBioChinOutside">Chin</span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair"><span class="pc-frame-drop__guide-label" data-i18n="pcBioHairOutside">Top of head</span></span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin"><span class="pc-frame-drop__guide-label" data-i18n="pcBioChinOutside">Chin</span></span>
                         </div>
-                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
-                        <p class="drop-zone-title" data-i18n="pcDropTitle">Drop your portal photo here</p>
-                        <p class="drop-zone-subtitle" data-i18n="pcDropSub">JPEG or PNG ID photo</p>
-                        <div class="pc-drop-actions">
-                            <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">Choose photo</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
-                            <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">Take photo</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
+                        <div class="pc-frame-drop__body">
+                            <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
+                            <p class="drop-zone-title" data-i18n="pcDropTitle">Drop your portal photo here</p>
+                            <div class="pc-drop-actions">
+                                <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">Choose photo</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
+                                <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">Take photo</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
+                            </div>
                         </div>
                         <p class="pc-privacy-note drop-zone-privacy" role="status">
                             <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
-                            <span data-i18n="pcPrivacyBanner">Your photo stays on this device.</span>
+                            <span data-i18n="pcPrivacyBanner">JPEG or PNG. Your photo stays on this device.</span>
                         </p>
                     </section>
                     <div id="pc-preview-wrap" class="pc-preview-wrap is-hidden">
@@ -1192,10 +1190,10 @@
                         <div class="tool-page__panel-block">
                             <p class="tool-page__panel-heading" id="pc-portal-heading" data-i18n="pcPortalLabel">Check against</p>
                             <div id="pc-portal-list" class="radio-row-list" role="radiogroup" aria-labelledby="pc-portal-heading">
-                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">Emirates ID / ICA</span><span class="radio-row__spec" data-i18n="pcPortalEmiratesSpec">JPEG · under 200 KB</span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">ICA visa</span><span class="radio-row__spec" data-i18n="pcPortalUaeVisaSpec">JPEG · under 200 KB</span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">MOHRE worker photo</span><span class="radio-row__spec" data-i18n="pcPortalMohreWorkerSpec">JPEG · under 200 KB</span></span></label>
-                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">MOHRE document</span><span class="radio-row__spec" data-i18n="pcPortalMohreDocSpec">JPEG · under 500 KB</span></span></label>
+                                <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">Emirates ID / ICA</span><span class="radio-row__spec" data-i18n-html="pcPortalEmiratesSpec"><bdi dir="ltr">JPEG · under 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">ICA visa</span><span class="radio-row__spec" data-i18n-html="pcPortalUaeVisaSpec"><bdi dir="ltr">JPEG · under 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">MOHRE worker photo</span><span class="radio-row__spec" data-i18n-html="pcPortalMohreWorkerSpec"><bdi dir="ltr">JPEG · under 200 KB</bdi></span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">MOHRE document</span><span class="radio-row__spec" data-i18n-html="pcPortalMohreDocSpec"><bdi dir="ltr">JPEG · under 500 KB</bdi></span></span></label>
                             </div>
                             <select id="pc-portal-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                                 <option value="emirates-ica" selected data-i18n="pcPortalEmirates">Emirates ID / ICA (200 KB)</option>
@@ -1212,9 +1210,9 @@
                     <h2 id="pc-req-heading" class="tool-page__about-title" data-i18n="pcReqTitle">Emirates ID photo requirements</h2>
                     <table class="pc-requirements-table">
                         <tbody>
-                            <tr><th scope="row" data-i18n="pcReqSize">Size</th><td id="pc-req-size">35 × 45 mm</td></tr>
-                            <tr><th scope="row" data-i18n="pcReqFormat">Format</th><td id="pc-req-format">JPEG</td></tr>
-                            <tr><th scope="row" data-i18n="pcReqFileSize">File size limit</th><td id="pc-req-filesize">200 KB</td></tr>
+                            <tr><th scope="row" data-i18n="pcReqSize">Size</th><td id="pc-req-size"><bdi dir="ltr">35 × 45 mm</bdi></td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFormat">Format</th><td id="pc-req-format"><bdi dir="ltr">JPEG</bdi></td></tr>
+                            <tr><th scope="row" data-i18n="pcReqFileSize">File size limit</th><td id="pc-req-filesize"><bdi dir="ltr">200 KB</bdi></td></tr>
                             <tr><th scope="row" data-i18n="pcReqBg">Background</th><td id="pc-req-bg" data-i18n="pcReqBgValue">Plain white</td></tr>
                             <tr><th scope="row" data-i18n="pcReqHead">Head size</th><td id="pc-req-head">70–80%</td></tr>
                         </tbody>
@@ -1533,7 +1531,7 @@
     <div id="tool-panel-heic-converter" class="tool-panel is-hidden" data-tool-panel="heic-converter" role="tabpanel" aria-labelledby="tab-heic-converter" aria-hidden="true" tabindex="-1">
         <div class="tool-page tool-workspace max-width-wrap">
             <header class="tool-page__title-block">
-                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroHeicTitle">HEIC Converter</h2>
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroHeicTitle">Convert HEIC photos to JPEG</h2>
                 <p class="tool-page__subtitle" data-i18n="heroHeicSub">Convert iPhone HEIC photos to JPEG, PNG, or WebP on this device.</p>
             </header>
             <div class="tool-page__workspace">
@@ -1603,7 +1601,7 @@
     <div id="tool-panel-format-converter" class="tool-panel is-hidden" data-tool-panel="format-converter" role="tabpanel" aria-labelledby="tab-format-converter" aria-hidden="true" tabindex="-1">
         <div class="tool-page tool-workspace max-width-wrap">
             <header class="tool-page__title-block">
-                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroFmtTitle">Format Converter</h2>
+                <h2 class="tool-page__title tool-heading" tabindex="-1" data-i18n="heroFmtTitle">Convert image format</h2>
                 <p class="tool-page__subtitle" data-i18n="heroFmtSub">Convert JPEG, PNG, WebP, AVIF and GIF on this device.</p>
             </header>
             <div class="tool-page__workspace">

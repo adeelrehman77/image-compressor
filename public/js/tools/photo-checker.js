@@ -925,7 +925,9 @@
         icon.innerHTML = iconForStatus(check.status);
         const body = document.createElement('span');
         body.className = 'pc-issue__text';
-        body.textContent = text;
+        // Issue/pass copy may include <bdi dir="ltr"> wrappers for sizes and dimensions.
+        if (typeof text === 'string' && text.includes('<bdi')) body.innerHTML = text;
+        else body.textContent = text;
         li.append(icon, body);
         return li;
     }

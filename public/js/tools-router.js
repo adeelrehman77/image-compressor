@@ -166,11 +166,15 @@
         syncUrl(tool);
     }
 
-    async function navigateToTool(tool) {
+    async function navigateToTool(tool, opts = {}) {
         document.querySelector('.app-main')?.classList.add('tool-switching');
         try {
             await activateTool(tool);
             window.scrollTo(0, 0);
+            // Focus title only on in-app switches — never on initial boot or hash/popstate restore.
+            if (opts.focusTitle) {
+                window.__NEXUS_TOOL_SHELL?.focusToolTitle?.(tool);
+            }
         } catch (err) {
             window.NexusSentry?.captureException?.(err, { tool: 'router', action: 'navigate', target: tool });
         } finally {
@@ -182,7 +186,7 @@
         const link = e.target.closest('.tool-nav-link');
         if (!link) return;
         e.preventDefault();
-        await navigateToTool(link.dataset.tool || 'compress');
+        await navigateToTool(link.dataset.tool || 'compress', { focusTitle: true });
     }
 
     function bindRouter() {
@@ -203,21 +207,23 @@
             const tool = hash ? hashToTool(hash) : null;
             if (tool) {
                 e.preventDefault();
-                await navigateToTool(tool);
+                await navigateToTool(tool, { focusTitle: true });
             }
         });
         document.querySelector('[data-tool-home]')?.addEventListener('click', async (e) => {
             if (location.pathname.endsWith('index.html') || location.pathname.endsWith('/')) {
                 e.preventDefault();
-                await navigateToTool('compress');
+                await navigateToTool('compress', { focusTitle: true });
             }
         });
         document.querySelector('.hero-callout')?.addEventListener('click', onNavClick);
         document.querySelector('#panel-compress')?.addEventListener('click', onNavClick);
-        window.__NEXUS_NAVIGATE_TOOL = navigateToTool;
+        // In-app API (header menus, cross-tool handoffs): focus the title.
+        window.__NEXUS_NAVIGATE_TOOL = (tool) => navigateToTool(tool, { focusTitle: true });
         window.addEventListener('hashchange', () => {
             if (internalNav) return;
-            navigateToTool(parseTool()).catch((err) => {
+            // Browser back/forward / hash restore — do not steal focus to the title.
+            navigateToTool(parseTool(), { focusTitle: false }).catch((err) => {
                 window.NexusSentry?.captureException?.(err, { tool: 'router', action: 'hashchange' });
             });
         });
@@ -225,7 +231,8 @@
 
     async function boot() {
         bindHeaderHeight();
-        await navigateToTool(parseTool());
+        // Initial load / deep link: never focus the title (avoids visible focus box on every page).
+        await navigateToTool(parseTool(), { focusTitle: false });
         preloadToolsIdle();
     }
 

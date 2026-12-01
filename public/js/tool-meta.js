@@ -320,21 +320,23 @@ window.__NEXUS_TOOL_META = {
             });
         }
         if (window.__NEXUS_APPLY_I18N) window.__NEXUS_APPLY_I18N();
+    }
 
-        // Screen-reader landmark: focus the visible tool title after in-app navigation.
+    /** Focus the visible tool title (programmatic landmark). Call only after in-app nav. */
+    function focusToolTitle(tool) {
+        var resolved = VALID[tool] ? tool : 'compress';
         var panel = document.querySelector('[data-tool-panel="' + resolved + '"]:not(.is-hidden)');
         var titleEl =
             panel &&
             (panel.querySelector('.tool-page__title') ||
                 panel.querySelector('.compress-hero__title') ||
                 panel.querySelector('.tool-heading'));
-        if (titleEl) {
-            if (!titleEl.hasAttribute('tabindex')) titleEl.setAttribute('tabindex', '-1');
-            try {
-                titleEl.focus({ preventScroll: true });
-            } catch (err) {
-                /* ignore */
-            }
+        if (!titleEl) return;
+        if (!titleEl.hasAttribute('tabindex')) titleEl.setAttribute('tabindex', '-1');
+        try {
+            titleEl.focus({ preventScroll: true });
+        } catch (err) {
+            /* ignore */
         }
     }
 
@@ -342,6 +344,7 @@ window.__NEXUS_TOOL_META = {
         parseTool: parseToolFromHash,
         applyHeadMeta: applyHeadMeta,
         applyToolState: applyToolState,
+        focusToolTitle: focusToolTitle,
     };
 
     applyHeadMeta(parseToolFromHash());

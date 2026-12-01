@@ -593,7 +593,8 @@ async function main() {
                                 cols = stacked || !sideBySide ? 1 : 2;
                             }
                         }
-                        const drop = panel.querySelector('.tool-page__work .drop-zone:not(.pc-frame-drop)');
+                        // Include frame + standard so desktop heights stay equal (400px).
+                        const drop = panel.querySelector('.tool-page__work .drop-zone');
                         const dropH = drop ? drop.getBoundingClientRect().height : null;
                         const guides = [...panel.querySelectorAll('.pc-frame-drop__guide')].map((g) => {
                             const r = g.getBoundingClientRect();
@@ -606,15 +607,72 @@ async function main() {
                                 frameHeight: frame?.height || 0,
                             };
                         });
+                        const frame = panel.querySelector('.pc-frame-drop');
+                        let frameOverlap = false;
+                        let frameOverlapPair = null;
+                        if (frame) {
+                            const textEls = [...frame.querySelectorAll('p, span, label, button, .drop-zone-title, .pc-frame-drop__guide-label')]
+                                .filter((el) => {
+                                    if (el.closest('.pc-frame-drop__guides') && !el.classList.contains('pc-frame-drop__guide-label')) {
+                                        return el.classList.contains('pc-frame-drop__guide-label');
+                                    }
+                                    const t = (el.textContent || '').trim();
+                                    if (!t) return false;
+                                    // Skip wrappers that only contain a single measured child.
+                                    const kids = [...el.children].filter((c) => (c.textContent || '').trim());
+                                    if (kids.length === 1 && (el.tagName === 'LABEL' || el.classList.contains('pc-drop-actions') || el.classList.contains('drop-zone-privacy') || el.classList.contains('pc-privacy-note'))) {
+                                        return false;
+                                    }
+                                    if (el.classList.contains('pc-frame-drop__guide')) return false;
+                                    const r = el.getBoundingClientRect();
+                                    return r.width > 0 && r.height > 0;
+                                });
+                            const boxes = textEls.map((el) => {
+                                const r = el.getBoundingClientRect();
+                                return {
+                                    el,
+                                    text: (el.textContent || '').trim().slice(0, 40),
+                                    left: r.left,
+                                    right: r.right,
+                                    top: r.top,
+                                    bottom: r.bottom,
+                                };
+                            });
+                            for (let i = 0; i < boxes.length; i++) {
+                                for (let j = i + 1; j < boxes.length; j++) {
+                                    const a = boxes[i];
+                                    const b = boxes[j];
+                                    // Ignore ancestor/descendant pairs.
+                                    if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+                                    const overlap =
+                                        !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+                                    if (overlap) {
+                                        frameOverlap = true;
+                                        frameOverlapPair = [a.text, b.text];
+                                        break;
+                                    }
+                                }
+                                if (frameOverlap) break;
+                            }
+                        }
+                        const reqSize = document.getElementById('pc-req-size');
+                        const reqSizeText = reqSize ? (reqSize.textContent || '').trim() : '';
+                        const reqSizeBdi = reqSize ? !!reqSize.querySelector('bdi[dir="ltr"]') : false;
+                        const activeIsTitle = !!(title && document.activeElement === title);
                         return {
                             ok: true,
                             hasTitle: !!title && !!(title.textContent || '').trim(),
+                            activeIsTitle,
                             cols,
                             secondIsPanel,
                             hasAccordion: !!accordion,
                             hasNestedDetails: !!nestedDetails,
                             dropH,
                             guides,
+                            frameOverlap,
+                            frameOverlapPair,
+                            reqSizeText,
+                            reqSizeBdi,
                             workspaceOk: !!workspace && !!work && !!side,
                         };
                     }, t.tool, vp.cols);
@@ -624,6 +682,8 @@ async function main() {
                     else {
                         if (report.hasTitle) pass(`Phase 6a title ${tag}`);
                         else fail(`Phase 6a missing title ${tag}`);
+                        if (!report.activeIsTitle) pass(`Phase 6a title not focused on load ${tag}`);
+                        else fail(`Phase 6a title focused on initial load ${tag}`);
                         if (report.workspaceOk) pass(`Phase 6a workspace ${tag}`);
                         else fail(`Phase 6a workspace missing ${tag}`);
                         if (report.cols === vp.cols) pass(`Phase 6a ${vp.cols}-col ${tag}`);
@@ -646,12 +706,24 @@ async function main() {
                             const noConcat = !report.guides.some((g) => /head.*chin|شعر.*ذقن/i.test(g.text));
                             if (hairOk && chinOk && noConcat) pass(`Phase 6a frame guides ${tag}`);
                             else fail(`Phase 6a frame guide positions ${tag}`, JSON.stringify({ hairY, chinY, guides: report.guides.map((g) => g.text) }));
+                            if (!report.frameOverlap) pass(`Phase 6a frame no text overlap ${tag}`);
+                            else fail(`Phase 6a frame text overlap ${tag}`, JSON.stringify(report.frameOverlapPair));
+                        }
+                        if (t.tool === 'photo-checker' && locale === 'ar') {
+                            if (report.reqSizeText === '35 × 45 mm' && report.reqSizeBdi) {
+                                pass(`Phase 6a AR req size LTR bdi ${vp.w}`);
+                            } else {
+                                fail(
+                                    `Phase 6a AR req size LTR bdi ${vp.w}`,
+                                    JSON.stringify({ text: report.reqSizeText, bdi: report.reqSizeBdi })
+                                );
+                            }
                         }
                     }
                 }
             }
         }
-        // Desktop only — mobile drop zones are height:auto by design.
+        // Desktop only — mobile drop zones are height:auto by design. All six pages = 400px (±2).
         {
             const rows = dropHeights['1440'].filter((r) => r.h > 0);
             if (rows.length >= 2) {
