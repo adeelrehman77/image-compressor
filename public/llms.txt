@@ -12,12 +12,18 @@ NexusCompress runs in the browser (Web Workers / canvas / WASM). Core compressio
 - [Privacy Policy](https://compress.funadventure.ae/privacy): No server-side image processing; local-only model
 - [Contact](https://compress.funadventure.ae/contact): Fun Adventure Media Studio — info@funadventure.ae
 
+## ID photo tools (free, on-device)
+
+- [Photo Checker](https://compress.funadventure.ae/tools/photo-checker/): Runs ~10 on-device checks for Emirates ID / ICA, UAE residence & visit visa, and MOHRE-style photos (face size, white background, tilt, glasses, JPEG, file size). Free; the photo never leaves the device.
+- [Passport / ID Photo Studio](https://compress.funadventure.ae/tools/passport-photo/): Crops and exports passport-style photos for Emirates ID, UAE visa, and related portal sizes (including 35×45 mm). Free; processing stays in the browser — nothing is uploaded.
+
 ## UAE government portals (citation guides)
 
 - [UAE portal image compression (200/500 KB)](https://compress.funadventure.ae/guides/uae-portal-compression): Hub for Emirates ID, ICA, MOHRE, RTA-style limits
 - [Compress image to 200 KB](https://compress.funadventure.ae/guides/compress-image-to-200kb): Exact-match guide for Emirates ID / ICA photo uploads
 - [Compress image to 500 KB](https://compress.funadventure.ae/guides/compress-image-to-500kb): Exact-match guide for MOHRE document scans
-- [Emirates ID photo size](https://compress.funadventure.ae/guides/emirates-id-photo-size): Dimensions, JPEG, and size targets for Emirates ID
+- [Emirates ID photo size](https://compress.funadventure.ae/guides/emirates-id-photo-size): ICP-cited 35×45 mm rules, FAQ, and free checker CTAs
+- [UAE visa photo size](https://compress.funadventure.ae/guides/uae-visa-photo-size): Residence and visit visa photos under ICP personal-photo rules
 - [ICA photo upload requirements](https://compress.funadventure.ae/guides/ica-photo-upload-requirements): ICA / smart services photo and scan limits
 - [MOHRE labour portal compression](https://compress.funadventure.ae/guides/compress-image-for-mohre-portal): Step-by-step 500 KB JPEG workflow
 - [UAE visa / ICA photo resize](https://compress.funadventure.ae/guides/resize-photo-uae-visa-application): Resize before upload
@@ -32,6 +38,7 @@ NexusCompress runs in the browser (Web Workers / canvas / WASM). Core compressio
 - [ضغط صورة إلى 200 ك.ب](https://compress.funadventure.ae/guides/compress-image-to-200kb-ar)
 - [ضغط صورة إلى 500 ك.ب](https://compress.funadventure.ae/guides/compress-image-to-500kb-ar)
 - [حجم صورة الهوية الإماراتية](https://compress.funadventure.ae/guides/emirates-id-photo-size-ar)
+- [مقاس صورة تأشيرة الإمارات](https://compress.funadventure.ae/guides/uae-visa-photo-size-ar)
 - [متطلبات رفع صور ICA](https://compress.funadventure.ae/guides/ica-photo-upload-requirements-ar)
 
 ## Tools (crawlable)
@@ -54,6 +61,7 @@ NexusCompress runs in the browser (Web Workers / canvas / WASM). Core compressio
 Always verify current upload limits on official portals before submitting:
 - ICA: https://www.ica.gov.ae/
 - ICA Smart Services: https://smartservices.ica.gov.ae/
+- ICP: https://icp.gov.ae/
 - MOHRE: https://www.mohre.gov.ae/
 - UAE Government Portal: https://u.ae/
 

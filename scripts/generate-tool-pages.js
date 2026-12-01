@@ -90,6 +90,45 @@ function loadToolTaglines() {
     }
 }
 
+function stripHtmlToText(html) {
+    return String(html || '')
+        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<style[\s\S]*?<\/style>/gi, '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&apos;/g, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/** Visible FAQ Q/A from a tool panel (must match rendered i18n text exactly). */
+function extractVisibleToolFaq(html, toolId) {
+    const marker = `id="tool-panel-${toolId}"`;
+    const start = html.indexOf(marker);
+    if (start < 0) return [];
+    const next = html.indexOf('id="tool-panel-', start + marker.length);
+    const chunk = html.slice(start, next < 0 ? html.length : next);
+    const faqMatch = chunk.match(
+        /<section[^>]*class="[^"]*tool-page__faq[^"]*"[^>]*>([\s\S]*?)<\/section>/i
+    );
+    if (!faqMatch) return [];
+    const items = [];
+    const itemRe =
+        /<details[^>]*class="[^"]*faq-item[^"]*"[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>\s*<div[^>]*class="[^"]*faq-answer[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/details>/gi;
+    let m;
+    while ((m = itemRe.exec(faqMatch[1])) !== null) {
+        const name = stripHtmlToText(m[1]);
+        const text = stripHtmlToText(m[2]);
+        if (name && text) items.push({ name, text });
+    }
+    return items;
+}
+
 function patchToolSchema(html, toolId, locale) {
     const { metaEn, metaAr } = loadI18n();
     const pack = locale === 'ar' ? metaAr : metaEn;
@@ -122,6 +161,17 @@ function patchToolSchema(html, toolId, locale) {
             }
         ]
     };
+    const faqItems = extractVisibleToolFaq(html, toolId);
+    if (faqItems.length) {
+        graph['@graph'].push({
+            '@type': 'FAQPage',
+            mainEntity: faqItems.map((item) => ({
+                '@type': 'Question',
+                name: item.name,
+                acceptedAnswer: { '@type': 'Answer', text: item.text },
+            })),
+        });
+    }
     const snippet = `<script type="application/ld+json">\n${JSON.stringify(graph, null, 2)}\n    </script>`;
     if (/<script type="application\/ld\+json">[\s\S]*?<\/script>/i.test(html)) {
         return html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, snippet);

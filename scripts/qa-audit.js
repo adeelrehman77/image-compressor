@@ -493,8 +493,13 @@ async function main() {
             tabSelected: document.getElementById('tab-passport-studio')?.getAttribute('aria-selected'),
             tabControls: document.getElementById('tab-passport-studio')?.getAttribute('aria-controls'),
         }));
-        if (hashTitle.includes('Passport')) pass('Direct #passport-studio sets document title immediately');
-        else fail('Hash URL title flash', hashTitle);
+        if (
+            hashTitle.includes('Passport') ||
+            hashTitle.includes('Emirates ID') ||
+            hashTitle.includes('Photo Maker')
+        ) {
+            pass('Direct #passport-studio sets document title immediately');
+        } else fail('Hash URL title flash', hashTitle);
         if (hashSeo.includes('Passport')) pass('Direct hash sets SEO heading before router');
         else fail('Hash URL SEO heading flash', hashSeo.slice(0, 60));
         if (hashAria.panelHidden === 'false' && hashAria.tabSelected === 'true' && hashAria.tabControls === 'tool-panel-passport-studio') {
@@ -513,7 +518,7 @@ async function main() {
         // ── Direct tool page URLs ──
         console.log('\nDirect tool page URLs');
         const toolRoutes = [
-            { path: '/tools/passport-photo/', title: 'Passport', panelId: 'tool-panel-passport-studio', tabId: 'tab-passport-studio' },
+            { path: '/tools/passport-photo/', title: 'Emirates ID', panelId: 'tool-panel-passport-studio', tabId: 'tab-passport-studio' },
             { path: '/tools/remove-background/', title: 'Background', panelId: 'tool-panel-remove-bg', tabId: 'tab-remove-bg' },
             { path: '/tools/pdf-merge/', title: 'PDF', panelId: 'tool-panel-pdf-suite', tabId: 'tab-pdf-suite' }
         ];

@@ -56,13 +56,20 @@ Guide: https://compress.funadventure.ae/guides/compress-image-to-500kb
 ## Other tools (all local)
 
 - Images to PDF, PDF merge/split, PDF helpers
-- Passport / ID Photo Studio with print sheets
-- Photo Checker: ~10 automated compliance checks (face AI models loaded in browser)
+- Passport / ID Photo Studio: free on-device crop/export for Emirates ID, UAE residence/visit visa, and related portal sizes (including 35×45 mm print sheets). Photos never leave the device.
+- Photo Checker: free on-device ~10 automated checks for Emirates ID / ICA, UAE visa, and MOHRE-style photos (face size, white background, tilt, glasses, JPEG, dimensions, file size). Face AI models load in the browser; the photo is never uploaded.
 - Document Redactor: black-out sensitive regions
 - HEIC Converter (CSP-safe self-hosted stack)
 - Format converter, cropper, collage maker
 - Remove background (local AI)
 - AI upscaler (Real-ESRGAN ONNX in browser)
+
+## ID photo guides
+
+- https://compress.funadventure.ae/guides/emirates-id-photo-size — ICP-cited Emirates ID size, FAQ, free checker/maker CTAs
+- https://compress.funadventure.ae/guides/emirates-id-photo-size-ar — Arabic edition
+- https://compress.funadventure.ae/guides/uae-visa-photo-size — UAE residence & visit visa photo size under ICP rules
+- https://compress.funadventure.ae/guides/uae-visa-photo-size-ar — Arabic edition
 
 ## Privacy claim (accurate wording)
 

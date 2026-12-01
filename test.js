@@ -789,7 +789,11 @@ createTestImage().then(() => {
                 (photoStudioRoute.hash !== '#photo-studio' && photoStudioRoute.pathname !== '/tools/passport-photo/') ||
                 photoStudioRoute.tabSelected !== 'true' ||
                 photoStudioRoute.panelHidden !== false ||
-                !photoStudioRoute.title.includes('Passport')
+                !(
+                    photoStudioRoute.title.includes('Passport') ||
+                    photoStudioRoute.title.includes('Emirates ID') ||
+                    photoStudioRoute.title.includes('Photo Maker')
+                )
             ) {
                 throw new Error(`#photo-studio routing failed: ${JSON.stringify(photoStudioRoute)}`);
             }

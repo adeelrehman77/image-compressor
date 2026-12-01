@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 180" role="img" aria-labelledby="t1 d1">
+  <title id="t1">Correct ID photo framing</title>
+  <desc id="d1">White background portrait frame with a centred silhouette filling most of the height</desc>
+  <rect width="140" height="180" fill="#ffffff" stroke="#09789C" stroke-width="3"/>
+  <ellipse cx="70" cy="62" rx="28" ry="32" fill="none" stroke="#15212B" stroke-width="2.5"/>
+  <path d="M38 118 C38 88 102 88 102 118 L102 160 L38 160 Z" fill="none" stroke="#15212B" stroke-width="2.5"/>
+  <line x1="18" y1="28" x2="122" y2="28" stroke="#09789C" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <line x1="18" y1="148" x2="122" y2="148" stroke="#09789C" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+  <text x="70" y="172" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#18794E">Correct</text>
+</svg>

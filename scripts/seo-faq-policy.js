@@ -7,8 +7,10 @@
  *
  * Rules:
  * - index.html and ar/index.html: WebSite + WebApplication only (no FAQPage, no Question JSON-LD).
- * - Each tool or product FAQ: exactly one FAQPage on a dedicated /guides/*.html URL.
- * - Tool panels: visible FAQ copy only; link to the guide for JSON-LD.
+ * - Dedicated /guides/*.html URLs may include FAQPage for guide FAQs.
+ * - Dedicated /tools/{slug}/ pages may include FAQPage built from the same visible i18n FAQ
+ *   strings (see scripts/generate-tool-pages.js). Do not put FAQ JSON-LD inside tool panels on the SPA.
+ * - Tool panels on the SPA: visible FAQ copy only; no application/ld+json inside panels.
  */
 const fs = require('fs');
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 180" role="img" aria-labelledby="t3 d3">
+  <title id="t3">Head tilted</title>
+  <desc id="d3">Portrait silhouette rotated to show unacceptable head tilt</desc>
+  <rect width="140" height="180" fill="#ffffff" stroke="#C0352B" stroke-width="3"/>
+  <g transform="rotate(18 70 90)">
+    <ellipse cx="70" cy="58" rx="26" ry="30" fill="none" stroke="#15212B" stroke-width="2.5"/>
+    <path d="M40 112 C40 84 100 84 100 112 L100 152 L40 152 Z" fill="none" stroke="#15212B" stroke-width="2.5"/>
+  </g>
+  <text x="70" y="172" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#C0352B">Tilted</text>
+</svg>

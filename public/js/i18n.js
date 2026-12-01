@@ -2425,7 +2425,7 @@ window.__NEXUS_I18N_META = {
             'images-to-pdf': 'Images to PDF — Free Online | NexusCompress',
             'pdf-suite': 'PDF Merge & Split — Free Online | NexusCompress',
             svg: 'SVG Optimizer — Free Online | NexusCompress',
-            'passport-studio': 'Passport & Visa Photo Studio — Free Online | NexusCompress',
+            'passport-studio': 'Emirates ID & Visa Photo Maker — Free, Online, 35×45 mm',
             'heic-converter': 'HEIC Converter — Free Online | NexusCompress',
             'format-converter': 'Image Format Converter — Free Online | NexusCompress',
             'image-cropper': 'Image Cropper — Free Online | NexusCompress',
@@ -2444,7 +2444,7 @@ window.__NEXUS_I18N_META = {
                 'NexusCompress — merge multiple PDFs or split pages to ZIP in your browser. Free and private.',
             svg: 'NexusCompress — optimize SVG vector files online. Strip metadata client-side.',
             'passport-studio':
-                'NexusCompress — passport and visa photos for UAE Emirates ID and government portals. Free and private.',
+                'Convert your photo to the correct Emirates ID and UAE visa size (35×45 mm), free, on your device. No upload.',
             'heic-converter':
                 'NexusCompress — convert iPhone HEIC and HEIF photos to JPEG, PNG, or WebP in your browser. No uploads, batch conversion, free.',
             'format-converter':
@@ -2484,7 +2484,7 @@ window.__NEXUS_I18N_META = {
             'images-to-pdf': 'تحويل صور إلى PDF | NexusCompress',
             'pdf-suite': 'دمج وتقسيم PDF | NexusCompress',
             svg: 'تحسين SVG | NexusCompress',
-            'passport-studio': 'صور جواز وتأشيرة الإمارات | NexusCompress',
+            'passport-studio': 'صانع صور الهوية والتأشيرة — مجاني، أونلاين، 35×45 مم',
             'heic-converter': 'محوّل HEIC | NexusCompress',
             'format-converter': 'محوّل صيغ الصور | NexusCompress',
             'image-cropper': 'مقص الصور | NexusCompress',
@@ -2503,7 +2503,7 @@ window.__NEXUS_I18N_META = {
                 'NexusCompress — دمج PDF أو استخراج الصفحات كـ ZIP في متصفحك. مجاني وخاص.',
             svg: 'NexusCompress — تحسين ملفات SVG وإزالة البيانات الوصفية في متصفحك.',
             'passport-studio':
-                'NexusCompress — صور جواز وهوية إماراتية بمقاسات البوابات الحكومية. مجاني وخاص.',
+                'حوّل صورتك إلى مقاس الهوية الإماراتية وتأشيرة الإمارات الصحيح (35×45 مم) مجاناً على جهازك. بدون رفع.',
             'heic-converter':
                 'NexusCompress — تحويل صور iPhone HEIC/HEIF إلى JPEG أو PNG أو WebP في متصفحك. بدون رفع، دفعات، مجاني.',
             'format-converter':

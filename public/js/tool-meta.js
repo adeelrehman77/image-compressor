@@ -20,7 +20,7 @@ window.__NEXUS_TOOL_META = {
         'images-to-pdf': 'Images to PDF — Free Online | NexusCompress',
         'pdf-suite': 'PDF Merge & Split — Free Online | NexusCompress',
         svg: 'SVG Optimizer — Free Online | NexusCompress',
-        'passport-studio': 'Passport & Visa Photo Studio — Free Online | NexusCompress',
+        'passport-studio': 'Emirates ID & Visa Photo Maker — Free, Online, 35×45 mm',
         'heic-converter': 'HEIC Converter — Free Online | NexusCompress',
         'format-converter': 'Image Format Converter — Free Online | NexusCompress',
         'image-cropper': 'Image Cropper — Free Online | NexusCompress',
@@ -39,7 +39,7 @@ window.__NEXUS_TOOL_META = {
             'NexusCompress — merge multiple PDFs or split pages to ZIP in your browser. Free, private PDF tools — no uploads, no account.',
         svg: 'NexusCompress — optimize SVG vector files online. Strip metadata and bloat client-side — free, private, no install.',
         'passport-studio':
-            'NexusCompress — create passport and visa photos for India Passport Seva, VFS, and UAE Emirates ID. Free, private, ICAO-ready exports.',
+            'Convert your photo to the correct Emirates ID and UAE visa size (35×45 mm), free, on your device. No upload.',
         'heic-converter':
             'NexusCompress — convert iPhone HEIC and HEIF photos to JPEG, PNG, or WebP in your browser. No uploads, batch conversion, free.',
         'format-converter':

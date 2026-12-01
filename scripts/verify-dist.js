@@ -457,4 +457,64 @@ function collectHtmlPages() {
     );
 }
 
+/** FAQPage JSON-LD on tool pages must match visible FAQ copy verbatim. */
+function assertToolPageFaqJsonLdMatchesVisible() {
+    const scriptRe = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi;
+    let checked = 0;
+    for (const page of collectHtmlPages()) {
+        if (!page.rel.includes(`${path.sep}tools${path.sep}`) && !page.rel.includes('/tools/')) {
+            // Windows-safe: also match tools/ in relative path
+            if (!/tools[/\\][^/\\]+[/\\]index\.html$/.test(page.rel)) continue;
+        }
+        if (!/tools[/\\][^/\\]+[/\\]index\.html$/.test(page.rel)) continue;
+        const html = fs.readFileSync(path.join(distDir, page.rel), 'utf8');
+        let m;
+        scriptRe.lastIndex = 0;
+        while ((m = scriptRe.exec(html)) !== null) {
+            let data;
+            try {
+                data = JSON.parse(m[1]);
+            } catch (err) {
+                throw new Error(`verify-dist: ${page.url} invalid JSON-LD: ${err.message}`);
+            }
+            const nodes = Array.isArray(data['@graph'])
+                ? data['@graph']
+                : data['@type'] === 'FAQPage'
+                  ? [data]
+                  : [];
+            for (const node of nodes) {
+                if (node['@type'] !== 'FAQPage') continue;
+                const entities = node.mainEntity || [];
+                if (!entities.length) {
+                    throw new Error(`verify-dist: ${page.url} FAQPage has no mainEntity`);
+                }
+                for (const q of entities) {
+                    const question = q.name;
+                    const answer = q.acceptedAnswer && q.acceptedAnswer.text;
+                    if (!question || !answer) {
+                        throw new Error(`verify-dist: ${page.url} FAQPage Question missing name/text`);
+                    }
+                    if (!html.includes(question)) {
+                        throw new Error(
+                            `verify-dist: ${page.url} FAQPage question missing from HTML: ${question.slice(0, 80)}`
+                        );
+                    }
+                    if (!html.includes(answer)) {
+                        throw new Error(
+                            `verify-dist: ${page.url} FAQPage answer missing from HTML: ${answer.slice(0, 80)}`
+                        );
+                    }
+                }
+                checked += 1;
+            }
+        }
+    }
+    if (checked < 1) {
+        throw new Error('verify-dist: expected at least one tool page FAQPage JSON-LD block');
+    }
+    console.log(`verify-dist: FAQPage match OK — ${checked} tool-page FAQPage block(s)`);
+}
+
+assertToolPageFaqJsonLdMatchesVisible();
+
 console.log(`verify-dist: OK (v${pkgVersion}) — dist/index.html & dist/ar/index.html`);
