@@ -16,7 +16,7 @@ const {
     patchArHeroGuideLink,
     patchArSchema,
 } = require('./apply-static-i18n');
-const { getVersion, versionBadgeAr } = require('./version');
+const { getVersion } = require('./version');
 
 const root = path.join(__dirname, '../public');
 const defaultSrc = path.join(root, 'index.html');
@@ -160,10 +160,6 @@ function buildArIndex(opts = {}) {
 
     const ver = getVersion();
     html = html.replace(/data-app-version="[^"]*"/g, `data-app-version="${ver}"`);
-    html = html.replace(
-        /(<span class="compress-hero__badge" id="compress-version-badge" data-i18n="versionBadgeDefault">)[^<]+(<\/span>)/,
-        `$1${versionBadgeAr(ver)}$2`
-    );
 
     // Fail build if English compress hero leaked into Arabic output
     if (/compress images\. Instantly/i.test(html) || /Shrink JPEG, PNG, WebP/i.test(html)) {

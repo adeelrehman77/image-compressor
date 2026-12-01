@@ -11,7 +11,7 @@ window.__NEXUS_TOOL_META = {
         'image-cropper': 'Crop, rotate & flip images — free & private',
         'collage-maker': 'Combine photos into collages — free & private',
         'remove-bg': 'Remove image backgrounds with local AI — free & private',
-        'photo-checker': 'UAE portal photo compliance — 10 checks, 100% local',
+        'photo-checker': 'Emirates ID & UAE Visa Photo Checker',
         redactor: 'Redact ID & passport scans — 100% local',
         'ai-upscaler': 'AI image upscaler 2×/4× — Real-ESRGAN in browser',
     },
@@ -26,7 +26,7 @@ window.__NEXUS_TOOL_META = {
         'image-cropper': 'Image Cropper — Free Online | NexusCompress',
         'collage-maker': 'Photo Collage Maker — Free Online | NexusCompress',
         'remove-bg': 'Remove Background — Free Online | NexusCompress',
-        'photo-checker': 'UAE Photo Compliance Checker — Free Online | NexusCompress',
+        'photo-checker': 'Emirates ID & UAE Visa Photo Checker — Free Online | NexusCompress',
         redactor: 'Secure Document Redactor — Free Online | NexusCompress',
         'ai-upscaler': 'AI Image Upscaler — Free Online | NexusCompress',
     },
@@ -51,7 +51,7 @@ window.__NEXUS_TOOL_META = {
         'remove-bg':
             'NexusCompress — remove photo backgrounds with local AI in your browser. Transparent PNG export, optional background replace, edge feathering — no upload.',
         'photo-checker':
-            'NexusCompress — check Emirates ID, ICA & MOHRE photos before upload. 10 automated compliance tests with face AI — free, private, in-browser.',
+            'Check your Emirates ID, UAE visa or MOHRE photo before you upload: face size, white background, file size and dimensions. Free, runs in your browser, nothing is uploaded.',
         redactor:
             'NexusCompress — black out passport numbers, ID numbers, and MRZ lines on UAE documents before sharing. Free, private, in-browser redaction.',
         'ai-upscaler':
@@ -143,7 +143,7 @@ window.__NEXUS_TOOL_META = {
                 'Conversion uses the browser\'s built-in OffscreenCanvas API — no server involved, no account required, and no files are ever transmitted. Download individually or grab all results as a ZIP.',
         },
         'photo-checker': {
-            h1: 'NexusCompress — UAE Photo Compliance Checker',
+            h1: 'Emirates ID & UAE Visa Photo Checker',
             title1: 'Know before you upload',
             intro1:
                 'ICA, Emirates ID, and MOHRE portals reject photos that fail strict biometric rules. Run 10 automated checks on your portrait before submitting — face size, centreing, eyes open, white background, file size, and more.',

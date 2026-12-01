@@ -1708,7 +1708,7 @@ html:not(.dark) .file-actions .download-btn {
         display: none;
     }
 
-    .chip-success > span:not(.icon-sm) {
+    .site-header-meta .chip-success > span:not(.icon-sm) {
         display: none;
     }
 

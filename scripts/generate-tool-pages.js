@@ -162,6 +162,44 @@ function patchSeoToolChips(html) {
     return out;
 }
 
+/** Demote compressor hero H1 and promote the active tool panel heading to the sole H1. */
+function patchToolPageHeadings(html, toolId) {
+    let out = html.replace(
+        /<h1(\s+class="compress-hero__title")>/i,
+        '<p$1 role="presentation">'
+    );
+    const heroOpen = out.search(/class="compress-hero__title"/i);
+    if (heroOpen !== -1) {
+        const closeIdx = out.indexOf('</h1>', heroOpen);
+        if (closeIdx !== -1) {
+            out = `${out.slice(0, closeIdx)}</p>${out.slice(closeIdx + 5)}`;
+        }
+    }
+
+    const panelId = `tool-panel-${toolId}`;
+    const panelStart = out.indexOf(`id="${panelId}"`);
+    if (panelStart === -1) return out;
+    const nextPanel = out.indexOf('id="tool-panel-', panelStart + 16);
+    const panelEnd = nextPanel === -1 ? out.length : nextPanel;
+    const panelChunk = out.slice(panelStart, panelEnd);
+    const headingRe = /<h2(\s+class="tool-heading"[^>]*>)([\s\S]*?)<\/h2>/i;
+    if (!headingRe.test(panelChunk)) return out;
+    const patchedChunk = panelChunk.replace(headingRe, '<h1$1$2</h1>');
+    return out.slice(0, panelStart) + patchedChunk + out.slice(panelEnd);
+}
+
+function hideCompressScoped(html) {
+    return html
+        .replace(/(<[^>]+data-seo-scope="compress"[^>]*class=")([^"]*)(")/gi, (m, a, cls, c) => {
+            if (/\bis-hidden\b/.test(cls)) return m;
+            return `${a}${cls} is-hidden${c}`;
+        })
+        .replace(/(<[^>]+class=")([^"]*)("[^>]*data-seo-scope="compress")/gi, (m, a, cls, c) => {
+            if (/\bis-hidden\b/.test(cls)) return m;
+            return `${a}${cls} is-hidden${c}`;
+        });
+}
+
 function patchInitialTabState(html, toolId) {
     let out = html;
     out = out.replace(
@@ -237,6 +275,8 @@ function generate({ srcIndex, outDir }) {
         en = patchToolSchema(en, route.id, 'en');
         en = patchSeoToolChips(en);
         en = patchInitialTabState(en, route.id);
+        en = patchToolPageHeadings(en, route.id);
+        en = hideCompressScoped(en);
         en = injectBootstrap(en, route.id);
         writePage(outDir, `tools/${route.slug}/index.html`, en);
 

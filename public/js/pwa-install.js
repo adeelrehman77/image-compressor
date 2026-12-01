@@ -15,6 +15,7 @@
 
     function showBanner() {
         if (shown || !deferredPrompt || isDismissed()) return;
+        if (window.__NEXUS_WORK_BUSY) return;
         shown = true;
         const banner = document.getElementById('pwa-install-banner');
         if (banner) banner.classList.remove('is-hidden');
@@ -23,11 +24,9 @@
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        // Show after 30 seconds if user hasn't compressed anything yet
-        setTimeout(showBanner, 30000);
+        // Banner is shown only after a successful download (see __nexusShowPwaPrompt).
     });
 
-    // Also expose so app.js can call it after first compression
     window.__nexusShowPwaPrompt = showBanner;
 
     window.addEventListener('DOMContentLoaded', () => {

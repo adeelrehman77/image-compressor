@@ -248,4 +248,47 @@ if (!fs.existsSync(path.join(distDir, 'js/tool-routes.js'))) {
     }
 }
 
+// Guard: every generated tool page has exactly one <h1>, not the homepage compressor hero
+{
+    const { ROUTES } = require('./tool-routes');
+    const stripTags = (s) =>
+        String(s)
+            .replace(/<[^>]+>/g, '')
+            .replace(/&amp;/g, '&')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    const enHeroMatch = enHtmlRaw.match(/<h1\b[^>]*class="[^"]*compress-hero__title[^"]*"[^>]*>([\s\S]*?)<\/h1>/i)
+        || enHtmlRaw.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+    const arHeroMatch = arHtmlRaw.match(/<h1\b[^>]*class="[^"]*compress-hero__title[^"]*"[^>]*>([\s\S]*?)<\/h1>/i)
+        || arHtmlRaw.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+    const enHeroText = enHeroMatch ? stripTags(enHeroMatch[1]) : '';
+    const arHeroText = arHeroMatch ? stripTags(arHeroMatch[1]) : '';
+
+    for (const route of ROUTES) {
+        for (const locale of ['en', 'ar']) {
+            const rel = locale === 'ar'
+                ? `ar/tools/${route.slug}/index.html`
+                : `tools/${route.slug}/index.html`;
+            const file = path.join(distDir, rel);
+            if (!fs.existsSync(file)) {
+                throw new Error(`verify-dist: missing ${rel}`);
+            }
+            const html = fs.readFileSync(file, 'utf8');
+            const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+            if (h1s.length !== 1) {
+                throw new Error(`verify-dist: ${rel} must have exactly one <h1> (found ${h1s.length})`);
+            }
+            const h1Text = stripTags(h1s[0][1]);
+            const banned = locale === 'ar' ? arHeroText : enHeroText;
+            if (banned && h1Text === banned) {
+                throw new Error(`verify-dist: ${rel} <h1> must not equal homepage compressor hero text`);
+            }
+            if (!h1Text) {
+                throw new Error(`verify-dist: ${rel} <h1> is empty`);
+            }
+        }
+    }
+}
+
 console.log(`verify-dist: OK (v${pkgVersion}) — dist/index.html & dist/ar/index.html`);

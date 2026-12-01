@@ -64,8 +64,6 @@ Do not invent a `pages:deploy` script — this project uses Workers static asset
 - i18n: `window.__NEXUS_TF(key, vars)` for translations, `window.__NEXUS_I18N` for raw strings
 - Tool routing: `window.__NEXUS_NAVIGATE_TOOL(toolId)` to switch tabs
 - Compression: `window.__NEXUS_APPLY_COMPRESSION_VALUES(preset)`, `window.__NEXUS_COMPRESS_ADD_FILES(files)`
-- Goal picker: `public/js/goal-picker.js` — checks `nexus-onboarded` localStorage key
-
 ---
 
 ## Tools — All 13 Tabs

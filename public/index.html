@@ -102,57 +102,6 @@
 
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K59TSM95" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
-    <!-- Feature 1: Goal Picker — shown on first visit only, hidden by goal-picker.js if nexus-onboarded set -->
-    <div id="goal-picker" class="goal-picker-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="goal-picker-heading">
-        <div class="goal-picker-panel">
-            <h2 id="goal-picker-heading" data-i18n="goalPickerTitle">What do you want to do?</h2>
-            <p data-i18n="goalPickerSub">We'll set everything up for you.</p>
-            <div class="goal-picker-grid">
-                <button class="goal-card" data-goal="whatsapp">
-                    <span class="goal-card__icon">💬</span>
-                    <span class="goal-card__title" data-i18n="goalWhatsapp">Make photo smaller for WhatsApp</span>
-                    <span class="goal-card__hint" data-i18n="goalWhatsappHint">Shrinks to under 300 KB — stays sharp on any phone</span>
-                </button>
-                <button class="goal-card" data-goal="portal">
-                    <span class="goal-card__icon">🏛️</span>
-                    <span class="goal-card__title" data-i18n="goalPortal">Upload to UAE government portal</span>
-                    <span class="goal-card__hint" data-i18n="goalPortalHint">Emirates ID, ICA, MOHRE, RTA — correct size automatically</span>
-                </button>
-                <button class="goal-card" data-goal="passport">
-                    <span class="goal-card__icon">📸</span>
-                    <span class="goal-card__title" data-i18n="goalPassport">Prepare a passport or ID photo</span>
-                    <span class="goal-card__hint" data-i18n="goalPassportHint">Correct crop, dimensions, and file size limit</span>
-                </button>
-                <button class="goal-card" data-goal="print">
-                    <span class="goal-card__icon">🖨️</span>
-                    <span class="goal-card__title" data-i18n="goalPrint">Print passport photos at home</span>
-                    <span class="goal-card__hint" data-i18n="goalPrintHint">4×6 print sheet, multiple copies, crop guides</span>
-                </button>
-                <button class="goal-card" data-goal="redact">
-                    <span class="goal-card__icon">🔒</span>
-                    <span class="goal-card__title" data-i18n="goalRedact">Hide sensitive info before sharing</span>
-                    <span class="goal-card__hint" data-i18n="goalRedactHint">Black out passport numbers, ID numbers, MRZ lines</span>
-                </button>
-                <button class="goal-card" data-goal="heic">
-                    <span class="goal-card__icon">📱</span>
-                    <span class="goal-card__title" data-i18n="goalHeic">Convert iPhone photos (HEIC)</span>
-                    <span class="goal-card__hint" data-i18n="goalHeicHint">Turn HEIC files into JPEG, PNG, or WebP instantly</span>
-                </button>
-                <button class="goal-card" data-goal="email">
-                    <span class="goal-card__icon">📧</span>
-                    <span class="goal-card__title" data-i18n="goalEmail">Send photos by email</span>
-                    <span class="goal-card__hint" data-i18n="goalEmailHint">Under 1 MB, loads fast in any inbox</span>
-                </button>
-                <button class="goal-card" data-goal="website">
-                    <span class="goal-card__icon">🌐</span>
-                    <span class="goal-card__title" data-i18n="goalWebsite">Compress images for a website</span>
-                    <span class="goal-card__hint" data-i18n="goalWebsiteHint">WebP format, smaller files, better SEO scores</span>
-                </button>
-            </div>
-            <button class="goal-picker-skip btn-ghost" id="goal-picker-skip" data-i18n="goalPickerSkip">Skip — take me to the full studio →</button>
-        </div>
-    </div>
-
     <div class="ambient-bg" aria-hidden="true"></div>
     <div class="grid-overlay" aria-hidden="true"></div>
     <div id="toast-root" class="toast-root" role="region" aria-live="polite" aria-label="Notifications"></div>
@@ -190,7 +139,6 @@
         </div>
         <div class="site-header-tools-wrap max-width-wrap">
             <nav class="site-header-tools" aria-label="Studio tools">
-                <p class="tool-tabs-swipe-hint" data-i18n="tabScrollHint" aria-hidden="true">Swipe for more tools →</p>
                 <div class="tool-tabs-wrapper">
                 <div class="tool-tabs" role="tablist" aria-label="Studio tools">
                     <button type="button" id="tab-compress" class="tool-tab tool-nav-link active" data-tool="compress" role="tab" aria-selected="true" aria-controls="tool-panel-compress" tabindex="0">
@@ -263,7 +211,6 @@
                 </h1>
                 <p class="compress-hero__sub" data-i18n="heroSubCompress">Shrink JPEG, PNG, WebP &amp; AVIF in your browser — nothing ever leaves your device.</p>
             </div>
-            <span class="compress-hero__badge chip chip-neutral" id="compress-version-badge" data-i18n="versionBadgeDefault">v20260626.1936 — Free</span>
         </header>
 
         <aside class="hero-callout" id="uae-callout" aria-label="Featured tool for UAE users">
@@ -1089,12 +1036,12 @@
         <div class="tool-workspace photo-checker-workspace max-width-wrap">
             <div class="pc-privacy-banner chip chip-success" role="status">
                 <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="pcPrivacyBanner">🔒 Photo analysis runs entirely in your browser — nothing is uploaded</span>
+                <span data-i18n="pcPrivacyBanner">Photo analysis runs entirely in your browser — nothing is uploaded</span>
             </div>
             <div class="tool-header">
                 <div class="tool-header-title">
                     <span class="tool-emoji" aria-hidden="true">✅</span>
-                    <h2 class="tool-heading" data-i18n="heroPhotoCheckerTitle">UAE Photo Compliance Checker</h2>
+                    <h2 class="tool-heading" data-i18n="pcPageH1">Emirates ID &amp; UAE Visa Photo Checker</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPhotoCheckerSub">10 automated checks for ICA, Emirates ID &amp; MOHRE portal photos — 100% in your browser, nothing uploaded.</p>
                 <div class="tool-badges">
@@ -1128,7 +1075,10 @@
                             <span class="drop-zone-format-tag">HEIC</span>
                         </div>
                         <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste from clipboard (Ctrl+V / ⌘V)</p>
-                        <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">Choose photo</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
+                        <div class="pc-drop-actions">
+                            <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">Choose photo</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
+                            <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">Take photo</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
+                        </div>
                     </section>
                     <div id="pc-preview-wrap" class="pc-preview-wrap is-hidden">
                         <p class="pc-bio-label-outside pc-bio-label-outside--hair" data-i18n="pcBioHairOutside">↑ Top of hair</p>
@@ -1151,7 +1101,7 @@
                             <option value="uae-visa" data-i18n="pcPortalUaeVisa">UAE visa photo (200 KB)</option>
                             <option value="mohre-doc" data-i18n="pcPortalMohreDoc">MOHRE document (500 KB)</option>
                         </select>
-                        <button type="button" id="pc-run-btn" class="btn-primary btn-block" data-i18n="pcCheckPhoto">Check this photo</button>
+                        <button type="button" id="pc-run-btn" class="btn-primary btn-block is-hidden" data-i18n="pcCheckPhoto" hidden>Check this photo</button>
                         <button type="button" id="pc-reset-btn" class="btn-secondary btn-block is-hidden" data-i18n="pcCheckAnother">Check another photo</button>
                     </div>
                     <p id="pc-status" class="tool-status" aria-live="polite"></p>
@@ -1174,14 +1124,38 @@
                             <span id="pc-verdict-badge" class="pc-verdict-badge" aria-live="polite"></span>
                         </header>
                         <p id="pc-score" class="pc-score" aria-live="polite"></p>
-                        <ol id="pc-check-list" class="pc-check-list" aria-label="Compliance checks"></ol>
                         <div id="pc-cta-wrap" class="pc-cta-wrap is-hidden">
                             <p id="pc-studio-fixes" class="pc-studio-fixes is-hidden"></p>
                             <button type="button" id="pc-cta-btn" class="btn-primary btn-block"></button>
                         </div>
+                        <ol id="pc-check-list" class="pc-check-list" aria-label="Compliance checks"></ol>
                     </div>
                 </aside>
             </div>
+            <section class="pc-faq-section" aria-labelledby="pc-faq-heading">
+                <h2 id="pc-faq-heading" class="faq-title" data-i18n="pcFaqTitle">Frequently Asked Questions</h2>
+                <details class="faq-item" open>
+                    <summary data-i18n="pcFaq1Q">What photo size does Emirates ID need?</summary>
+                    <div class="faq-answer"><p data-i18n="pcFaq1A">Emirates ID / ICA photos should be JPEG, under 200 KB, with a plain white background, and the face filling about 55–85% of the photo height (including hair). Use the Emirates ID / ICA preset in this checker to verify before you upload.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary data-i18n="pcFaq2Q">Why was my photo rejected by ICA or MOHRE?</summary>
+                    <div class="faq-answer"><p data-i18n="pcFaq2A">Common reasons this checker covers: background not white, face too small or off-centre, eyes closed, head tilted, glasses, file too large, or wrong format (JPEG required). Fix the failed items and re-check.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary data-i18n="pcFaq3Q">Is my photo uploaded anywhere?</summary>
+                    <div class="faq-answer"><p data-i18n="pcFaq3A">No. The check runs entirely in your browser — your photo never leaves this device.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary data-i18n="pcFaq4Q">Can I wear glasses in my Emirates ID photo?</summary>
+                    <div class="faq-answer"><p data-i18n="pcFaq4A">We recommend removing glasses. ICA and Emirates ID photos typically require no glasses; this checker flags glasses approximately.</p></div>
+                </details>
+                <details class="faq-item">
+                    <summary data-i18n="pcFaq5Q">What does “Could not verify” mean?</summary>
+                    <div class="faq-answer"><p data-i18n="pcFaq5A">The AI could not find a face clearly enough to measure that item. Use a well-lit, front-facing photo and try again.</p></div>
+                </details>
+                <p class="guide-related"><a href="guides/uae-photo-compliance-checker" data-locale-href-en="guides/uae-photo-compliance-checker" data-locale-href-ar="guides/uae-photo-compliance-checker-ar" data-i18n="pcSeoGuideLink">Emirates ID photo requirements guide</a></p>
+            </section>
             <details class="seo-block seo-tool-panel-block">
             <summary data-i18n="seoBlockToggle">About this tool</summary>
             <section aria-labelledby="pc-seo-h2">
@@ -1191,7 +1165,6 @@
                 <p>The checker runs 10 automated tests: face detection, face size (55–85% of frame with hair), horizontal centering, eyes open, head tilt under 5 degrees, correct file format, file size under portal limit, minimum image dimensions, white background, and glasses detection. All checks run in your browser — your photo is never uploaded.</p>
                 <h3>Which UAE portals does it check against?</h3>
                 <p>The checker supports Emirates ID / ICA (200 KB limit), MOHRE worker photos (200 KB), UAE visa photos (200 KB), and MOHRE document uploads (500 KB).</p>
-                <p class="guide-related"><a href="guides/uae-photo-compliance-checker" data-locale-href-en="guides/uae-photo-compliance-checker" data-locale-href-ar="guides/uae-photo-compliance-checker-ar" data-i18n="pcSeoGuideLink">Full FAQ guide (structured data for search) →</a></p>
             </section>
             </details>
         </div>
@@ -1323,7 +1296,7 @@
                 <p>Black fill is more secure than blur. Blurred text can sometimes be partially recovered using image processing techniques. For maximum security, always use black fill over passport numbers, ID numbers, and MRZ lines.</p>
                 <h3>Does this tool upload my documents?</h3>
                 <p>No. All redaction is performed entirely inside your browser using the HTML5 Canvas API. Your documents are never sent to any server, stored anywhere, or seen by anyone. The tool works even without an internet connection once the page has loaded.</p>
-                <p class="guide-related"><a href="guides/redact-emirates-id-documents" data-locale-href-en="guides/redact-emirates-id-documents" data-locale-href-ar="guides/redact-emirates-id-documents-ar" data-i18n="rdSeoGuideLink">Full FAQ guide (structured data for search) →</a></p>
+                <p class="guide-related"><a href="guides/redact-emirates-id-documents" data-locale-href-en="guides/redact-emirates-id-documents" data-locale-href-ar="guides/redact-emirates-id-documents-ar" data-i18n="rdSeoGuideLink">How to redact ID documents</a></p>
             </section>
             </details>
         </div>
@@ -1484,7 +1457,7 @@
                 <p>AI upscaling works best on photos, portraits, and natural images. It is particularly effective for rescuing old low-resolution photos, upscaling AI-generated images for print, enhancing product photos from suppliers, and improving scanned document clarity before portal uploads.</p>
                 <h3>Does the upscaler work offline?</h3>
                 <p>Once the AI model has been downloaded on first use (~5 MB), it is cached in your browser. All subsequent upscaling runs entirely offline — no internet connection is needed.</p>
-                <p class="guide-related"><a href="guides/ai-image-upscaler-browser" data-locale-href-en="guides/ai-image-upscaler-browser" data-locale-href-ar="guides/ai-image-upscaler-browser-ar" data-i18n="upSeoGuideLink">Full FAQ guide (structured data for search) →</a></p>
+                <p class="guide-related"><a href="guides/ai-image-upscaler-browser" data-locale-href-en="guides/ai-image-upscaler-browser" data-locale-href-ar="guides/ai-image-upscaler-browser-ar" data-i18n="upSeoGuideLink">AI upscaler guide</a></p>
             </section>
             </details>
         </div>
@@ -2148,9 +2121,9 @@
 
         <aside class="ad-slot ad-slot--in-content glass-panel" data-nexus-ad="inContent" aria-label="Advertisement"></aside>
 
-        <section class="faq-section glass-panel" aria-labelledby="faq-heading">
+        <section class="faq-section glass-panel" data-seo-scope="compress" aria-labelledby="faq-heading">
             <h2 id="faq-heading" class="faq-title" data-i18n="faqTitle">Frequently Asked Questions</h2>
-            <p class="guide-related"><a href="guides/nexuscompress-image-compressor-faq" data-locale-href-en="guides/nexuscompress-image-compressor-faq" data-locale-href-ar="guides/nexuscompress-image-compressor-faq-ar" data-i18n="compressSeoGuideLink">Full FAQ guide (structured data for search) →</a></p>
+            <p class="guide-related"><a href="guides/nexuscompress-image-compressor-faq" data-locale-href-en="guides/nexuscompress-image-compressor-faq" data-locale-href-ar="guides/nexuscompress-image-compressor-faq-ar" data-i18n="compressSeoGuideLink">Image compression FAQ</a></p>
 
             <details class="faq-item" open>
                 <summary data-i18n="faq1Summary">How do I compress a JPEG without losing quality?</summary>
@@ -2306,7 +2279,6 @@
     </div>
 
     <script src="js/app.js?v=20260626.1936" defer></script>
-    <script src="js/goal-picker.js?v=20260626.1936" defer></script>
     <!-- Cloudflare Web Analytics (production only — skip localhost / CI) -->
     <script>
     (function () {

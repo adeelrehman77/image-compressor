@@ -53,6 +53,11 @@ window.NexusTools = (function () {
             file_name: filename,
             tool_name: toolName,
         });
+        try {
+            window.__nexusShowPwaPrompt?.();
+        } catch (_) {
+            /* ignore */
+        }
     }
 
     function downloadBlob(blob, filename, toolName = 'unknown') {

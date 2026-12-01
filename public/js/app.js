@@ -170,29 +170,21 @@
 
     async function loadVersion() {
         const el = document.getElementById('app-version');
-        const heroBadge = document.getElementById('compress-version-badge');
-        if (!el && !heroBadge) return;
+        if (!el) return;
         try {
             const res = await fetch(`/version.json?${Date.now()}`, { cache: 'no-store' });
             if (res.ok) {
                 const data = await res.json();
                 const { version, buildId } = data;
                 const label = buildId ? `v${version} (${buildId})` : `v${version}`;
-                if (el) {
-                    el.textContent = label;
-                    el.title = data.builtAt ? `Built ${data.builtAt}` : '';
-                }
-                if (heroBadge) {
-                    heroBadge.textContent = `${label} — ${tf('badgeFree', null, 'Free')}`;
-                    heroBadge.title = data.builtAt || '';
-                }
+                el.textContent = label;
+                el.title = data.builtAt ? `Built ${data.builtAt}` : '';
                 document.documentElement.dataset.appVersion = version;
                 document.documentElement.dataset.buildId = buildId || '';
                 window.NexusSentry?.setAppVersion?.(`${version}+${buildId || 'local'}`);
             }
         } catch {
-            if (el) el.textContent = 'v2';
-            if (heroBadge) heroBadge.textContent = `v2 — ${tf('badgeFree', null, 'Free')}`;
+            el.textContent = 'v2';
         }
     }
 
@@ -1009,6 +1001,7 @@
         }
 
         idle.busy = true;
+        window.__NEXUS_WORK_BUSY = true;
         task.status = 'processing';
         updateTaskStatus(id, tf('statusProcessing', null, 'Processing…'), 'processing');
 
@@ -1027,6 +1020,7 @@
 
     function handleWorkerMessage(worker, e) {
         worker.busy = false;
+        window.__NEXUS_WORK_BUSY = workers.some((w) => w.busy) || state.queue.length > 0;
         const data = e.data;
         const { id, success } = data;
         const task = state.tasks.get(id);
@@ -1336,8 +1330,6 @@
         card.classList.add('result-card--ready');
         selectTask(task.id);
         syncWorkflowUI();
-        // Trigger PWA install prompt after first successful compression
-        setTimeout(() => window.__nexusShowPwaPrompt?.(), 1500);
         const compareBtn = card.querySelector('.compare-view-btn');
         if (compareBtn) {
             compareBtn.disabled = false;
