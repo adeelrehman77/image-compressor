@@ -359,7 +359,7 @@ html:not(.dark) .codec-badge {
 .compare-label__title {
     font-weight: 700;
     font-size: 0.68rem;
-    text-transform: uppercase;
+    text-transform: none /* photo-desk: sentence case */;
     letter-spacing: 0.04em;
     color: var(--text-muted);
 }
@@ -1233,7 +1233,7 @@ html:not(.dark) .tool-heading {
     color: var(--muted, var(--text-muted));
     border: 1px solid var(--border, var(--surface-border));
     letter-spacing: 0.04em;
-    text-transform: uppercase;
+    text-transform: none /* photo-desk: sentence case */;
 }
 .drop-paste-hint,
 .drop-zone-paste-hint {
@@ -1724,7 +1724,7 @@ input[type="range"],
     color: var(--muted, var(--text-muted));
     border: 1px solid var(--border, var(--surface-border));
     letter-spacing: 0.04em;
-    text-transform: uppercase;
+    text-transform: none /* photo-desk: sentence case */;
 }
 .drop-zone-paste-hint {
     font-size: 0.72rem;
@@ -1883,7 +1883,7 @@ html:not(.dark) .batch-progress-wrap {
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--muted, var(--text-muted));
-    text-transform: uppercase;
+    text-transform: none /* photo-desk: sentence case */;
     letter-spacing: 0.04em;
 }
 .settings-card + .settings-card {
@@ -2403,7 +2403,7 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
 
 /* ── Collage Maker ── */
 .collage-layout-section { margin-bottom: var(--space-5, 1.25rem); }
-.collage-section-label { margin-bottom: var(--space-2, 0.5rem); text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--text-xs, 0.75rem); color: var(--text-muted); }
+.collage-section-label { margin-bottom: var(--space-2, 0.5rem); text-transform: none /* photo-desk: sentence case */; letter-spacing: 0.06em; font-size: var(--text-xs, 0.75rem); color: var(--text-muted); }
 .collage-layout-grid { display: flex; gap: var(--space-2, 0.5rem); flex-wrap: wrap; }
 .collage-layout-btn {
     background: var(--surface);

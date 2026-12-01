@@ -246,7 +246,7 @@
                 const rm = document.createElement('button');
                 rm.type = 'button';
                 rm.className = 'collage-slot-remove btn-ghost btn-sm';
-                rm.textContent = '✕';
+                rm.innerHTML = '<svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#x"></use></svg>';
                 rm.setAttribute('aria-label', tf('collageRemovePhoto', { n: i + 1 }, 'Remove photo'));
                 rm.addEventListener('click', (e) => {
                     e.stopPropagation();

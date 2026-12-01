@@ -29,7 +29,12 @@ function fail(msg, detail) {
 
 async function clickTab(page, tool) {
     await page.evaluate((t) => {
-        document.querySelector(`.tool-nav-link[data-tool="${t}"]`)?.click();
+        const menuLink = document.querySelector(`.tools-menu__panel a[data-tool="${t}"]`);
+        const headerLink = document.querySelector(`.site-header__link[data-tool="${t}"]`);
+        const legacy = document.querySelector(`.tool-nav-link[data-tool="${t}"]`);
+        const el = menuLink || headerLink || legacy;
+        if (el) el.click();
+        else if (typeof window.__NEXUS_NAVIGATE_TOOL === 'function') window.__NEXUS_NAVIGATE_TOOL(t);
     }, tool);
     await page.waitForFunction(
         (t) => !document.querySelector(`[data-tool-panel="${t}"]`)?.classList.contains('is-hidden'),
@@ -91,12 +96,24 @@ async function main() {
             'photo-checker', 'redactor', 'ai-upscaler', 'heic-converter',
             'format-converter', 'image-cropper', 'collage-maker', 'remove-bg'
         ];
+        // Open All tools menu once to verify disclosure + crawlable links
+        const menuOpened = await page.evaluate(() => {
+            const btn = document.getElementById('tools-menu-btn');
+            if (!btn) return false;
+            btn.click();
+            const panel = document.getElementById('tools-menu-panel');
+            return panel && !panel.hidden && panel.querySelectorAll('a[data-tool]').length >= 13;
+        });
+        if (menuOpened) pass('All tools menu opens with 13+ tool links');
+        else fail('All tools menu missing or incomplete');
+        await page.evaluate(() => document.getElementById('tools-menu-btn')?.click());
+
         for (const tool of tabs) {
             await clickTab(page, tool);
             const visible = await page.evaluate((t) => {
                 const panel = document.querySelector(`[data-tool-panel="${t}"]`);
-                const link = document.querySelector(`.tool-nav-link[data-tool="${t}"]`);
-                return panel && !panel.classList.contains('is-hidden') && link?.classList.contains('active');
+                const current = document.querySelector(`[data-tools-menu] a[data-tool="${t}"][aria-current="page"], .site-header__link[data-tool="${t}"][aria-current="page"], .tool-nav-link[data-tool="${t}"].active`);
+                return panel && !panel.classList.contains('is-hidden') && !!current;
             }, tool);
             if (visible) pass(`Tab switch: ${tool}`);
             else fail(`Tab switch failed: ${tool}`);

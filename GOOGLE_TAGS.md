@@ -139,16 +139,18 @@ There was **no** explicit `G-F6BE6DN4D4` tag in this container. Leak path:
 
 ### Fix in GTM-K59TSM95
 
-**Removed** (2026-08-10 — preferred over pause):
+**Deleted in the GTM workspace on 2026-08-10**, but **published later in container Version 12 on 2026-12-01** (“Photo funnel events, cleanup”):
 
 - `Google Ads - AW-668399104` (Google Tag)
 - `Media Studio Download` / `Google Ads - Media Studio Download` (Ads conversions)
+- `Google Ads - Conversion Linker` (removed in the same Version 12 publish)
+- Plus new photo-funnel GA4 events shipped in that version
 
 Keep active:
 
 - **`Google Tag G-C7MSE78KWN`**
 - **`GA4 - tool_conversion`** (event)
-- Optional: `Google Ads - Conversion Linker` (no Fun Adventure GA4 leak; safe to keep or remove)
+- Photo funnel events published in Version 12 (2026-12-01)
 
 Verified: compress Network shows `tid=G-C7MSE78KWN` only — **no** `tid=G-F6BE6DN4D4`.
 

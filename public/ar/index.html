@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark" data-theme="dark" data-app-version="20260626.1936">
+<html lang="ar" dir="rtl" data-theme="light" data-app-version="20260626.1936">
 <head>
     <meta charset="UTF-8">
     <script src="../js/sentry-init.js?v=20260626.1936" defer></script>
@@ -7,16 +7,15 @@
     <meta name="description" content="NexusCompress — ضاغط صور مجاني. تصغير JPEG وPNG وWebP وAVIF في متصفحك — بدون رفع، 100% خاص.">
     <meta name="application-name" content="NexusCompress">
     <meta name="keywords" content="ضغط صور، ضاغط صور مجاني، تصغير الصور، هوية إماراتية، ICA، ضغط JPEG، بوابات الإمارات، MOHRE">
-    <meta name="theme-color" content="#0B0C10" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F161C" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F5F7F8" media="(prefers-color-scheme: light)">
     <link rel="canonical" href="https://compress.funadventure.ae/ar/">
     <link rel="alternate" hreflang="en" href="https://compress.funadventure.ae/">
     <link rel="alternate" hreflang="ar-AE" href="https://compress.funadventure.ae/ar/">
     <link rel="alternate" hreflang="x-default" href="https://compress.funadventure.ae/">
     <link rel="preload" href="../css/app.css?v=20260626.1936" as="style">
-    <link rel="preload" href="../css/files/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="../css/files/dm-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="../css/files/syne-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../css/files/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../css/files/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
     <meta property="og:url" content="https://compress.funadventure.ae/ar/">
     <meta property="og:site_name" content="NexusCompress">
     <meta property="og:title" content="ضاغط صور مجاني | NexusCompress">
@@ -33,13 +32,14 @@
     <meta name="twitter:description" content="NexusCompress — ضاغط صور مجاني. تصغير JPEG وPNG وWebP وAVIF في متصفحك — بدون رفع، 100% خاص.">
     <meta name="twitter:image" content="https://compress.funadventure.ae/og-image.png">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <!-- Google Search Console: add verification meta tag from Search Console → Settings → Ownership verification -->
+    <!-- Google Search Console: add verification meta tag from Search Console > Settings > Ownership verification -->
     <title>ضاغط صور مجاني | NexusCompress</title>
     <!-- locale.js stays sync: sets lang/dir/__NEXUS_LOCALE before paint (critical for /ar/ RTL) -->
     <script src="../js/locale.js?v=20260626.1936"></script>
     <script src="../js/i18n.js?v=20260626.1936" defer></script>
     <script src="../js/tool-meta.js?v=20260626.1936" defer></script>
     <script src="../js/tool-routes.js?v=20260626.1936" defer></script>
+    <script src="../js/site-header.js?v=20260626.1936" defer></script>
     <!-- SEO: #hash tools share this URL — never add FAQPage JSON-LD here (see scripts/seo-faq-policy.js). -->
     <script type="application/ld+json">
     {
@@ -103,126 +103,111 @@
 
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K59TSM95" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
-    <div class="ambient-bg" aria-hidden="true"></div>
-    <div class="grid-overlay" aria-hidden="true"></div>
     <div id="toast-root" class="toast-root" role="region" aria-live="polite" aria-label="Notifications"></div>
 
     <header class="site-header">
-        <div class="site-header-brand max-width-wrap">
-            <a href="./" class="site-logo" data-tool-home>
-                <span class="logo-dot" aria-hidden="true"></span>
-                <span class="site-logo-text">
-                    <span class="site-logo-name site-logo-name--brand">NexusCompress</span>
-                    <span class="site-logo-tag" id="site-logo-tag" data-i18n="siteLogoTag">ضغط الصور في متصفحك — بدون رفع</span>
-                </span>
+        <div class="site-header__inner max-width-wrap">
+            <a href="/" class="site-logo" data-tool="compress" data-tool-home data-locale-home>
+                <svg class="brand-mark" width="16" height="20" viewBox="0 0 16 20" aria-hidden="true" focusable="false">
+                    <rect class="brand-mark__frame" x="1" y="1" width="14" height="18" fill="none" stroke-width="1.5"/>
+                    <line class="brand-mark__guide" x1="3" y1="5" x2="13" y2="5" stroke-width="1.5"/>
+                    <line class="brand-mark__guide" x1="3" y1="15" x2="13" y2="15" stroke-width="1.5"/>
+                </svg>
+                <span class="site-logo-name">NexusCompress</span>
             </a>
-            <div class="site-header-meta">
-                <nav class="lang-switch" aria-label="Language">
-                    <a href="/" class="lang-switch__link" data-locale-link="en" hreflang="en">EN</a>
-                    <span class="lang-switch__sep" aria-hidden="true">·</span>
-                    <a href="/ar/" class="lang-switch__link" data-locale-link="ar" hreflang="ar-AE">العربية</a>
-                </nav>
-                <span class="chip chip-success" title="الملفات على جهازك — لا يُرفع شيء" data-i18n="filesPrivateTitle" data-i18n-attr="title">
-                    <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    <span class="hide-mobile" data-i18n="filesPrivate">ملفاتك تبقى على جهازك</span>
-                </span>
-                <a href="../privacy" class="chip chip-muted" data-i18n="privacyPolicy">سياسة الخصوصية</a>
-                <button type="button" id="theme-toggle" class="theme-toggle-btn" data-i18n="themeToggleLight" data-i18n-attr="aria-label" aria-label="التبديل إلى الوضع الفاتح" aria-pressed="false" title="Switch to light theme">
-                    <svg class="theme-icon theme-icon-sun icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="4" stroke-width="2"/>
-                        <path stroke-linecap="round" stroke-width="2" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-                    </svg>
-                    <svg class="theme-icon theme-icon-moon icon-sm is-hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                    </svg>
+
+            <nav class="site-header__nav" aria-label="Primary">
+                <a class="site-header__link" href="/tools/photo-checker/" data-tool="photo-checker" data-i18n="navPhotoChecker">فاحص الصور</a>
+                <a class="site-header__link" href="/tools/passport-photo/" data-tool="passport-studio" data-i18n="navIdPhotoMaker">صانع صور الهوية</a>
+                <a class="site-header__link" href="/" data-tool="compress" data-i18n="navCompressor">الضاغط</a>
+                <div class="tools-menu" data-tools-menu>
+                    <button type="button" id="tools-menu-btn" class="site-header__menu-btn" aria-expanded="false" aria-controls="tools-menu-panel" data-i18n="navAllTools">كل الأدوات</button>
+                    <div id="tools-menu-panel" class="tools-menu__panel" role="menu" hidden>
+                        <p class="tools-menu__group-label" data-i18n="navGroupImages">الصور</p>
+                        <a role="menuitem" href="/" data-tool="compress" data-i18n="navToolCompress">ضاغط الصور</a>
+                        <a role="menuitem" href="/tools/heic-converter/" data-tool="heic-converter" data-i18n="navToolHeic">HEIC إلى JPEG</a>
+                        <a role="menuitem" href="/tools/format-converter/" data-tool="format-converter" data-i18n="navToolFormat">محوّل الصيغ</a>
+                        <a role="menuitem" href="/tools/image-cropper/" data-tool="image-cropper" data-i18n="navToolCropper">مقص الصور</a>
+                        <a role="menuitem" href="/tools/remove-background/" data-tool="remove-bg" data-i18n="navToolRemoveBg">إزالة الخلفية</a>
+                        <a role="menuitem" href="/tools/ai-upscaler/" data-tool="ai-upscaler" data-i18n="navToolUpscaler">تكبير بالذكاء الاصطناعي</a>
+                        <a role="menuitem" href="/tools/collage-maker/" data-tool="collage-maker" data-i18n="navToolCollage">صانع الكولاج</a>
+                        <a role="menuitem" href="/tools/svg-optimizer/" data-tool="svg" data-i18n="navToolSvg">تحسين SVG</a>
+                        <p class="tools-menu__group-label" data-i18n="navGroupIdPhotos">صور الهوية</p>
+                        <a role="menuitem" href="/tools/photo-checker/" data-tool="photo-checker" data-i18n="navToolPhotoChecker">فاحص الصور</a>
+                        <a role="menuitem" href="/tools/passport-photo/" data-tool="passport-studio" data-i18n="navToolPassport">صانع صور الهوية</a>
+                        <p class="tools-menu__group-label" data-i18n="navGroupPdf">PDF</p>
+                        <a role="menuitem" href="/tools/images-to-pdf/" data-tool="images-to-pdf" data-i18n="navToolImagesToPdf">صور إلى PDF</a>
+                        <a role="menuitem" href="/tools/pdf-merge/" data-tool="pdf-suite" data-i18n="navToolPdfSuite">دمج وتقسيم PDF</a>
+                        <p class="tools-menu__group-label" data-i18n="navGroupPrivacy">الخصوصية</p>
+                        <a role="menuitem" href="/tools/document-redactor/" data-tool="redactor" data-i18n="navToolRedactor">إخفاء أرقام الهوية في المستندات</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="site-header__mobile">
+                <div class="tools-menu tools-menu--mobile" data-tools-menu>
+                    <button type="button" id="tools-menu-btn-mobile" class="site-header__menu-btn" aria-expanded="false" aria-controls="tools-menu-panel-mobile" data-i18n="navTools">الأدوات</button>
+                    <div id="tools-menu-panel-mobile" class="tools-menu__panel" role="menu" hidden>
+                        <p class="tools-menu__group-label" data-i18n="navGroupImages">الصور</p>
+                        <a role="menuitem" href="/" data-tool="compress" data-i18n="navToolCompress">ضاغط الصور</a>
+                        <a role="menuitem" href="/tools/heic-converter/" data-tool="heic-converter" data-i18n="navToolHeic">HEIC إلى JPEG</a>
+                        <a role="menuitem" href="/tools/format-converter/" data-tool="format-converter" data-i18n="navToolFormat">محوّل الصيغ</a>
+                        <a role="menuitem" href="/tools/image-cropper/" data-tool="image-cropper" data-i18n="navToolCropper">مقص الصور</a>
+                        <a role="menuitem" href="/tools/remove-background/" data-tool="remove-bg" data-i18n="navToolRemoveBg">إزالة الخلفية</a>
+                        <a role="menuitem" href="/tools/ai-upscaler/" data-tool="ai-upscaler" data-i18n="navToolUpscaler">تكبير بالذكاء الاصطناعي</a>
+                        <a role="menuitem" href="/tools/collage-maker/" data-tool="collage-maker" data-i18n="navToolCollage">صانع الكولاج</a>
+                        <a role="menuitem" href="/tools/svg-optimizer/" data-tool="svg" data-i18n="navToolSvg">تحسين SVG</a>
+                        <p class="tools-menu__group-label" data-i18n="navGroupIdPhotos">صور الهوية</p>
+                        <a role="menuitem" href="/tools/photo-checker/" data-tool="photo-checker" data-i18n="navToolPhotoChecker">فاحص الصور</a>
+                        <a role="menuitem" href="/tools/passport-photo/" data-tool="passport-studio" data-i18n="navToolPassport">صانع صور الهوية</a>
+                        <p class="tools-menu__group-label" data-i18n="navGroupPdf">PDF</p>
+                        <a role="menuitem" href="/tools/images-to-pdf/" data-tool="images-to-pdf" data-i18n="navToolImagesToPdf">صور إلى PDF</a>
+                        <a role="menuitem" href="/tools/pdf-merge/" data-tool="pdf-suite" data-i18n="navToolPdfSuite">دمج وتقسيم PDF</a>
+                        <p class="tools-menu__group-label" data-i18n="navGroupPrivacy">الخصوصية</p>
+                        <a role="menuitem" href="/tools/document-redactor/" data-tool="redactor" data-i18n="navToolRedactor">إخفاء أرقام الهوية في المستندات</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="site-header__actions">
+                <a href="/ar/" class="site-header__lang site-header__lang--full lang-to-ar" data-locale-link="ar" hreflang="ar-AE" data-i18n="langSwitchToAr">العربية</a>
+                <a href="/" class="site-header__lang site-header__lang--full lang-to-en" data-locale-link="en" hreflang="en" data-i18n="langSwitchToEn">English</a>
+                <a href="/ar/" class="site-header__lang site-header__lang--short lang-to-ar" data-locale-link="ar" hreflang="ar-AE" data-i18n="langSwitchShortAr" data-i18n-attr-aria="langSwitchToAr" aria-label="العربية">ع</a>
+                <a href="/" class="site-header__lang site-header__lang--short lang-to-en" data-locale-link="en" hreflang="en" data-i18n="langSwitchShortEn" data-i18n-attr-aria="langSwitchToEn" aria-label="English">EN</a>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn btn-ghost" data-i18n="themeToggleDark" data-i18n-attr="aria-label" aria-label="التبديل إلى الوضع الداكن" aria-pressed="true" title="Switch to dark theme">
+                    <svg class="theme-icon theme-icon-sun icon is-hidden" aria-hidden="true"><use href="/icons/sprite.svg#sun"></use></svg>
+                    <svg class="theme-icon theme-icon-moon icon" aria-hidden="true"><use href="/icons/sprite.svg#moon"></use></svg>
                 </button>
             </div>
         </div>
-        <div class="site-header-tools-wrap max-width-wrap">
-            <nav class="site-header-tools" aria-label="Studio tools">
-                <div class="tool-tabs-wrapper">
-                <div class="tool-tabs" role="tablist" aria-label="Studio tools">
-                    <button type="button" id="tab-compress" class="tool-tab tool-nav-link active" data-tool="compress" role="tab" aria-selected="true" aria-controls="tool-panel-compress" tabindex="0">
-                        <span class="tool-tab__icon" aria-hidden="true">🖼️</span>
-                        <span class="tool-tab__label" data-i18n="tabCompress" data-i18n-short="tabCompressShort">ضاغط الصور</span>
-                    </button>
-                    <button type="button" id="tab-images-to-pdf" class="tool-tab tool-nav-link" data-tool="images-to-pdf" role="tab" aria-selected="false" aria-controls="tool-panel-images-to-pdf" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">📄</span>
-                        <span class="tool-tab__label" data-i18n="tabImagesToPdf" data-i18n-short="tabImagesToPdfShort">صور إلى PDF</span>
-                    </button>
-                    <button type="button" id="tab-pdf-suite" class="tool-tab tool-nav-link" data-tool="pdf-suite" role="tab" aria-selected="false" aria-controls="tool-panel-pdf-suite" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">🔗</span>
-                        <span class="tool-tab__label" data-i18n="tabPdfSuite" data-i18n-short="tabPdfSuiteShort">دمج PDF</span>
-                    </button>
-                    <button type="button" id="tab-svg" class="tool-tab tool-nav-link" data-tool="svg" role="tab" aria-selected="false" aria-controls="tool-panel-svg" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">📐</span>
-                        <span class="tool-tab__label" data-i18n="tabSvg" data-i18n-short="tabSvgShort">تحسين SVG</span>
-                    </button>
-                    <button type="button" id="tab-passport-studio" class="tool-tab tool-nav-link tool-tab--featured" data-tool="passport-studio" role="tab" aria-selected="false" aria-controls="tool-panel-passport-studio" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">📸</span>
-                        <span class="tool-tab__label" data-i18n="tabPhotoStudio" data-i18n-short="tabPhotoStudioShort">استوديو صور الهوية</span>
-                        <span class="tool-tab__badge" data-i18n="tabPassportBadge">الإمارات</span>
-                    </button>
-                    <button type="button" id="tab-photo-checker" class="tool-tab tool-nav-link tool-tab--featured" data-tool="photo-checker" role="tab" aria-selected="false" aria-controls="tool-panel-photo-checker" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">✅</span>
-                        <span class="tool-tab__label" data-i18n="tabPhotoChecker" data-i18n-short="tabPhotoCheckerShort">فاحص الصور</span>
-                    </button>
-                    <button type="button" id="tab-redactor" class="tool-tab tool-nav-link" data-tool="redactor" role="tab" aria-selected="false" aria-controls="tool-panel-redactor" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">🔏</span>
-                        <span class="tool-tab__label" data-i18n="tabRedactor" data-i18n-short="tabRedactorShort">تعتيم المستندات</span>
-                    </button>
-                    <button type="button" id="tab-ai-upscaler" class="tool-tab tool-nav-link tool-tab--featured" data-tool="ai-upscaler" role="tab" aria-selected="false" aria-controls="tool-panel-ai-upscaler" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">🔬</span>
-                        <span class="tool-tab__label" data-i18n="tabUpscaler" data-i18n-short="tabUpscalerShort">تكبير بالذكاء الاصطناعي</span>
-                    </button>
-                    <button type="button" id="tab-heic-converter" class="tool-tab tool-nav-link" data-tool="heic-converter" role="tab" aria-selected="false" aria-controls="tool-panel-heic-converter" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">📱</span>
-                        <span class="tool-tab__label" data-i18n="tabHeic" data-i18n-short="tabHeicShort">محوّل HEIC</span>
-                    </button>
-                    <button type="button" id="tab-format-converter" class="tool-tab tool-nav-link" data-tool="format-converter" role="tab" aria-selected="false" aria-controls="tool-panel-format-converter" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">🔄</span>
-                        <span class="tool-tab__label" data-i18n="tabFormat" data-i18n-short="tabFormatShort">محوّل الصيغ</span>
-                    </button>
-                    <button type="button" id="tab-image-cropper" class="tool-tab tool-nav-link" data-tool="image-cropper" role="tab" aria-selected="false" aria-controls="tool-panel-image-cropper" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">✂️</span>
-                        <span class="tool-tab__label" data-i18n="tabCropper" data-i18n-short="tabCropperShort">مقص الصور</span>
-                    </button>
-                    <button type="button" id="tab-collage-maker" class="tool-tab tool-nav-link" data-tool="collage-maker" role="tab" aria-selected="false" aria-controls="tool-panel-collage-maker" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">🖼️</span>
-                        <span class="tool-tab__label" data-i18n="tabCollage" data-i18n-short="tabCollageShort">صانع الكولاج</span>
-                    </button>
-                    <button type="button" id="tab-remove-bg" class="tool-tab tool-nav-link tool-tab--featured" data-tool="remove-bg" role="tab" aria-selected="false" aria-controls="tool-panel-remove-bg" tabindex="-1">
-                        <span class="tool-tab__icon" aria-hidden="true">🪄</span>
-                        <span class="tool-tab__label" data-i18n="tabRemoveBg" data-i18n-short="tabRemoveBgShort">إزالة الخلفية</span>
-                    </button>
-                </div>
-                </div>
-            </nav>
-        </div>
     </header>
+
+    <!-- Hidden legacy tab hooks for router/qa (visually removed; keep ids for aria-controls) -->
+    <div class="tool-tabs is-visually-hidden" role="tablist" aria-hidden="true">
+        <button type="button" id="tab-compress" class="tool-tab tool-nav-link active" data-tool="compress" tabindex="-1" aria-selected="true" aria-controls="tool-panel-compress"></button>
+        <button type="button" id="tab-images-to-pdf" class="tool-tab tool-nav-link" data-tool="images-to-pdf" tabindex="-1" aria-selected="false" aria-controls="tool-panel-images-to-pdf"></button>
+        <button type="button" id="tab-pdf-suite" class="tool-tab tool-nav-link" data-tool="pdf-suite" tabindex="-1" aria-selected="false" aria-controls="tool-panel-pdf-suite"></button>
+        <button type="button" id="tab-svg" class="tool-tab tool-nav-link" data-tool="svg" tabindex="-1" aria-selected="false" aria-controls="tool-panel-svg"></button>
+        <button type="button" id="tab-passport-studio" class="tool-tab tool-nav-link" data-tool="passport-studio" tabindex="-1" aria-selected="false" aria-controls="tool-panel-passport-studio"></button>
+        <button type="button" id="tab-photo-checker" class="tool-tab tool-nav-link" data-tool="photo-checker" tabindex="-1" aria-selected="false" aria-controls="tool-panel-photo-checker"></button>
+        <button type="button" id="tab-redactor" class="tool-tab tool-nav-link" data-tool="redactor" tabindex="-1" aria-selected="false" aria-controls="tool-panel-redactor"></button>
+        <button type="button" id="tab-ai-upscaler" class="tool-tab tool-nav-link" data-tool="ai-upscaler" tabindex="-1" aria-selected="false" aria-controls="tool-panel-ai-upscaler"></button>
+        <button type="button" id="tab-heic-converter" class="tool-tab tool-nav-link" data-tool="heic-converter" tabindex="-1" aria-selected="false" aria-controls="tool-panel-heic-converter"></button>
+        <button type="button" id="tab-format-converter" class="tool-tab tool-nav-link" data-tool="format-converter" tabindex="-1" aria-selected="false" aria-controls="tool-panel-format-converter"></button>
+        <button type="button" id="tab-image-cropper" class="tool-tab tool-nav-link" data-tool="image-cropper" tabindex="-1" aria-selected="false" aria-controls="tool-panel-image-cropper"></button>
+        <button type="button" id="tab-collage-maker" class="tool-tab tool-nav-link" data-tool="collage-maker" tabindex="-1" aria-selected="false" aria-controls="tool-panel-collage-maker"></button>
+        <button type="button" id="tab-remove-bg" class="tool-tab tool-nav-link" data-tool="remove-bg" tabindex="-1" aria-selected="false" aria-controls="tool-panel-remove-bg"></button>
+    </div>
 
     <main class="app-main">
     <div id="tool-panel-compress" class="tool-panel" data-tool-panel="compress" role="tabpanel" aria-labelledby="tab-compress" tabindex="0">
     <div class="compress-workspace max-width-wrap">
         <header class="compress-hero">
             <div class="compress-hero__text">
-                <h1 class="compress-hero__title">
-                    <span class="compress-hero__line"><span class="compress-hero__accent">NexusCompress</span><span data-i18n="heroCompressL1Suffix"> — اضغط الصور.</span></span>
-                    <span class="compress-hero__line" data-i18n="heroCompressL2">فوراً. بخصوصية تامة.</span>
-                </h1>
-                <p class="compress-hero__sub" data-i18n="heroSubCompress">صغّر JPEG وPNG وWebP وAVIF في متصفحك — لا شيء يغادر جهازك أبداً.</p>
+                <h1 class="compress-hero__title" data-i18n="homeHeroTitle">اضغط الصور في متصفحك</h1>
+                <p class="compress-hero__sub" data-i18n="homeHeroSub">JPEG وPNG وWebP وAVIF. ملفاتك لا تغادر هذا الجهاز أبداً.</p>
             </div>
         </header>
-
-        <aside class="hero-callout" id="uae-callout" aria-label="Featured tool for UAE users">
-            <p class="hero-callout__text" data-i18n="uaeCallout">🇦🇪 رفع حكومي في الإمارات؟ هوية إماراتية وICA وصور جواز — استخدم استوديو صور الهوية. مسح مستندات؟ MOHRE وRTA يفتحان الضاغط.</p>
-            <div class="hero-callout__actions">
-                <a href="#photo-studio" class="hero-callout__link tool-nav-link" data-tool="passport-studio" data-i18n="openPhotoStudio">فتح استوديو صور الهوية</a>
-                <a href="../guides/uae-portal-compression-ar" class="hero-callout__link hero-callout__link--muted" data-locale-href-en="../guides/best-image-format-uae-government-portals" data-locale-href-ar="../guides/uae-portal-compression-ar" data-i18n="uaeGuideLink">دليل بوابات الإمارات</a>
-                <button type="button" class="hero-callout__dismiss" data-i18n="dismissUaeCallout" data-i18n-attr="aria-label" aria-label="إغلاق تنبيه الإمارات" onclick="var el=document.getElementById('uae-callout');if(el){el.style.display='none';}try{localStorage.setItem('nexus-uae-dismissed','1');}catch(e){}">×</button>
-            </div>
-        </aside>
-        <script>try{if(localStorage.getItem('nexus-uae-dismissed'))document.getElementById('uae-callout').style.display='none';}catch(e){}</script>
 
         <div class="app-grid compress-app-grid">
             <nav class="workflow-steps workflow-steps--redesign compress-workflow-strip" aria-label="How it works">
@@ -231,12 +216,12 @@
                         <span class="workflow-steps__num" aria-hidden="true">1</span>
                         <span class="workflow-steps__label"><strong data-i18n="stepAdd">إضافة ملفات</strong></span>
                     </div>
-                    <span class="workflow-steps__arrow" aria-hidden="true">→</span>
+                    <span class="workflow-steps__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#arrow-right"></use></svg></span>
                     <div class="workflow-steps__item" data-step="settings">
                         <span class="workflow-steps__num" aria-hidden="true">2</span>
                         <span class="workflow-steps__label"><strong data-i18n="stepConfigure">الإعدادات</strong></span>
                     </div>
-                    <span class="workflow-steps__arrow" aria-hidden="true">→</span>
+                    <span class="workflow-steps__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#arrow-right"></use></svg></span>
                     <div class="workflow-steps__item" data-step="download">
                         <span class="workflow-steps__num" aria-hidden="true">3</span>
                         <span class="workflow-steps__label"><strong data-i18n="stepReview">مراجعة وتصدير</strong></span>
@@ -267,6 +252,27 @@
                             <span data-i18n="chooseFolder">اختيار مجلد</span>
                             <input type="file" id="folder-input" class="is-hidden" webkitdirectory directory multiple>
                         </label>
+                    </div>
+                </section>
+
+                <section class="uae-portal-cards" aria-labelledby="uae-cards-heading">
+                    <h2 id="uae-cards-heading" class="uae-portal-cards__heading" data-i18n="uaeCardsHeading">ترفع إلى بوابة إماراتية؟</h2>
+                    <div class="uae-portal-cards__grid">
+                        <a class="uae-portal-card" href="/tools/photo-checker/" data-tool="photo-checker">
+                            <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg>
+                            <span class="uae-portal-card__title" data-i18n="uaeCardCheckTitle">افحص صورة هوية</span>
+                            <span class="uae-portal-card__desc" data-i18n="uaeCardCheckDesc">الهوية الإماراتية، تأشيرة ICA، MOHRE</span>
+                        </a>
+                        <a class="uae-portal-card" href="/tools/passport-photo/" data-tool="passport-studio">
+                            <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
+                            <span class="uae-portal-card__title" data-i18n="uaeCardMakeTitle">اصنع صورة هوية</span>
+                            <span class="uae-portal-card__desc" data-i18n="uaeCardMakeDesc">قص، خلفية بيضاء، ورقة طباعة</span>
+                        </a>
+                        <button type="button" class="uae-portal-card" id="uae-card-presets" data-preset="emirates-id">
+                            <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
+                            <span class="uae-portal-card__title" data-i18n="uaeCardPresetsTitle">إعدادات حجم البوابات</span>
+                            <span class="uae-portal-card__desc" data-i18n="uaeCardPresetsDesc">الهوية الإماراتية 200 ك.ب، MOHRE 500 ك.ب</span>
+                        </button>
                     </div>
                 </section>
 
@@ -305,7 +311,7 @@
                                     <button type="button" id="view-table" class="view-btn" aria-pressed="false" data-i18n="viewTable">جدول</button>
                                 </div>
                                 <button type="button" id="clear-all-btn" class="btn-danger is-hidden" data-i18n="clearAll">مسح الكل</button>
-                                <button type="button" id="print-contact-btn" class="btn-print is-hidden" data-i18n="printContactSheet">🖨️ طباعة ورقة الاتصال</button>
+                                <button type="button" id="print-contact-btn" class="btn-print is-hidden" data-i18n="printContactSheet">طباعة ورقة الاتصال</button>
                                 <button type="button" id="download-all-btn" class="btn-primary is-hidden">
                                     <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                                     <span data-i18n="downloadZip">تحميل ZIP</span>
@@ -314,7 +320,7 @@
                         </div>
                     </header>
                     <div id="compress-preview-empty" class="empty-state-friendly compress-preview-empty">
-                        <div class="empty-state-friendly__icon">🖼️</div>
+                        <div class="empty-state-friendly__icon"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#image"></use></svg></div>
                         <p class="empty-state-friendly__title" data-i18n="emptyPreviewTitle">لم تُحدَّد صورة بعد</p>
                         <p class="empty-state-friendly__hint" data-i18n="emptyPreviewHint">أضف ملفاً وحدّده لرؤية مقارنة قبل/بعد هنا.</p>
                     </div>
@@ -342,7 +348,7 @@
                             <div id="compress-preview-handle" class="compare-handle" aria-hidden="true"></div>
                             <div class="compare-stage-labels">
                                 <div id="compare-label-original" class="compare-stage-label compare-stage-label--before"></div>
-                                <span id="compare-drag-hint" class="compare-drag-hint is-hidden" aria-hidden="true" data-i18n="compareDragHint">← اسحب →</span>
+                                <span id="compare-drag-hint" class="compare-drag-hint is-hidden" aria-hidden="true" data-i18n="compareDragHint">اسحب للمقارنة</span>
                                 <div id="compare-label-compressed" class="compare-stage-label compare-stage-label--after"></div>
                             </div>
                         </div>
@@ -359,7 +365,7 @@
                     <div class="results-section__body">
                         <!-- Feature 4: Success banner -->
                         <div id="compress-success-banner" class="compress-success-banner is-hidden" role="status">
-                            <span class="compress-success-banner__icon">✅</span>
+                            <span class="compress-success-banner__icon"><svg class="icon icon--success" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg></span>
                             <div class="compress-success-banner__text">
                                 <strong id="compress-success-title" data-i18n="successTitle">تم!</strong>
                                 <span id="compress-success-detail"></span>
@@ -411,16 +417,16 @@
                 <div class="settings-card" id="compress-quick-presets-card" data-settings-card data-default-open data-always-open>
                     <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true" data-i18n="quickPresetsToggleAria" data-i18n-attr="aria-label" aria-label="تبديل الإعدادات المسبقة السريعة">
                         <span class="settings-card__header-left">
-                            <span class="settings-card__icon" aria-hidden="true">⚡</span>
+                            <svg class="icon settings-card__icon" aria-hidden="true"><use href="/icons/sprite.svg#zap"></use></svg>
                             <span data-i18n="quickPresetsTitle">إعدادات سريعة</span>
                         </span>
                         <span class="settings-chevron is-open" aria-hidden="true">▲</span>
                     </button>
                     <div class="settings-card__body">
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="emirates-id" data-i18n="presetEmiratesId">🇦🇪 الهوية الإماراتية / ICA (200 ك.ب)</button>
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="mohre" data-i18n="presetMohre">🏢 مستند MOHRE (500 ك.ب)</button>
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="whatsapp" data-i18n="presetWhatsapp">💬 صورة واتساب</button>
-                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="web" data-i18n="presetWeb">🌐 موقع / WebP</button>
+                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="emirates-id" data-i18n="presetEmiratesId">الهوية الإماراتية / ICA (200 ك.ب)</button>
+                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="mohre" data-i18n="presetMohre">مستند MOHRE (500 ك.ب)</button>
+                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="whatsapp" data-i18n="presetWhatsapp">صورة واتساب</button>
+                        <button type="button" class="btn-secondary btn-block preset-btn" data-preset="web" data-i18n="presetWeb">موقع / WebP</button>
                         <button type="button" class="btn-secondary btn-block preset-btn" data-preset="email" data-i18n="presetEmail">بريد</button>
                     </div>
                 </div>
@@ -428,7 +434,7 @@
                 <div class="settings-card" data-settings-card data-default-collapsed-mobile="true" data-mode-advanced>
                     <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
                         <span class="settings-card__header-left">
-                            <span class="settings-icon" aria-hidden="true">⚙️</span>
+                            <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
                             <span data-i18n="compressionSettings">إعدادات الضغط</span>
                         </span>
                         <span class="settings-chevron" aria-hidden="true">▾</span>
@@ -524,7 +530,7 @@
                 <div class="settings-card" data-settings-card data-default-collapsed-mobile="true" data-mode-advanced>
                     <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
                         <span class="settings-card__header-left">
-                            <span class="settings-icon" aria-hidden="true">🏷️</span>
+                            <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#stamp"></use></svg>
                             <span data-i18n="watermarkBatch">علامة مائية (دفعة)</span>
                         </span>
                         <span class="settings-chevron" aria-hidden="true">▾</span>
@@ -570,18 +576,15 @@
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">📄</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#files"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroItpTitle">صور إلى PDF</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroItpSub">دمج مسوح JPEG/PNG في ملف PDF واحد لبوابات الإمارات — يعمل محلياً في متصفحك.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
             <div class="tool-layout tool-layout-single">
                 <div class="main-col compress-main-col">
                     <section class="drop-zone" id="itp-drop" tabindex="0" data-i18n="itpDropAria" data-i18n-attr="aria-label" aria-label="اسحب الصور هنا أو اختر ملفات">
-                        <div class="drop-zone-icon" aria-hidden="true">📄</div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="itpDropTitle">اسحب الصور للتحويل إلى PDF</p>
                         <p class="drop-zone-subtitle" data-i18n="itpDropSub">كل صورة تصبح صفحة — الترتيب من الأعلى للأسفل</p>
                         <div class="drop-zone-formats" aria-hidden="true">
@@ -599,7 +602,7 @@
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">📐</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
                                 <span data-i18n="itpPageSettings">إعدادات الصفحة</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -623,25 +626,22 @@
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">🔗</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#merge"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroPdfTitle">دمج وتقسيم PDF</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPdfSub">دمج ملفات PDF أو استخراج الصفحات — خاص بالكامل في متصفحك.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
             <div class="tool-layout tool-layout-wide">
                 <div class="main-col compress-main-col">
                     <div class="pdf-suite-tabs" role="tablist" data-i18n="pdfToolsAria" data-i18n-attr="aria-label" aria-label="أدوات PDF">
                         <button type="button" class="pdf-tab active" data-pdf-tab="merge" role="tab" aria-selected="true" data-i18n="pdfTabMerge">دمج</button>
                         <button type="button" class="pdf-tab" data-pdf-tab="split" role="tab" aria-selected="false" data-i18n="pdfTabSplit">تقسيم</button>
-                        <button type="button" class="pdf-tab" data-pdf-tab="to-images" role="tab" aria-selected="false" data-i18n="pdfTabToImages">🖼️ PDF إلى صور</button>
-                        <button type="button" class="pdf-tab" data-pdf-tab="to-md" role="tab" aria-selected="false" data-i18n="pdfTabToMd">📝 PDF إلى Markdown</button>
+                        <button type="button" class="pdf-tab" data-pdf-tab="to-images" role="tab" aria-selected="false" data-i18n="pdfTabToImages">PDF إلى صور</button>
+                        <button type="button" class="pdf-tab" data-pdf-tab="to-md" role="tab" aria-selected="false" data-i18n="pdfTabToMd">PDF إلى Markdown</button>
                     </div>
                     <div id="pdf-panel-merge" class="pdf-tab-panel">
                         <section class="drop-zone" id="pdf-merge-drop" tabindex="0" data-i18n="pdfMergeDropAria" data-i18n-attr="aria-label" aria-label="اسحب ملفات PDF للدمج">
-                            <div class="drop-zone-icon" aria-hidden="true">🔗</div>
+                            <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                             <p class="drop-zone-title" data-i18n="pdfMergeTitle">دمج PDF</p>
                             <p class="drop-zone-subtitle" data-i18n="pdfMergeSub">اختر ملفين PDF أو أكثر بالترتيب المطلوب</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
@@ -652,7 +652,7 @@
                     </div>
                     <div id="pdf-panel-split" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf-split-drop" tabindex="0" data-i18n="pdfSplitDropAria" data-i18n-attr="aria-label" aria-label="اسحب PDF للتقسيم">
-                            <div class="drop-zone-icon" aria-hidden="true">✂️</div>
+                            <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                             <p class="drop-zone-title" data-i18n="pdfSplitTitle">تقسيم PDF</p>
                             <p class="drop-zone-subtitle" data-i18n="pdfSplitSub">استخراج كل صفحة كملف منفصل (ZIP إن كان أكثر من صفحة)</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
@@ -662,7 +662,7 @@
                     </div>
                     <div id="pdf-panel-to-images" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf2img-drop" tabindex="0" data-i18n="pdf2imgDropAria" data-i18n-attr="aria-label" aria-label="أسقط PDF لاستخراج الصفحات كصور">
-                            <div class="drop-zone-icon" aria-hidden="true">🖼️</div>
+                            <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                             <p class="drop-zone-title" data-i18n="pdf2imgTitle">PDF إلى صور</p>
                             <p class="drop-zone-subtitle" data-i18n="pdf2imgSub">استخراج كل صفحة كـ JPEG أو PNG — في متصفحك</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
@@ -682,7 +682,7 @@
                     </div>
                     <div id="pdf-panel-to-md" class="pdf-tab-panel is-hidden">
                         <section class="drop-zone" id="pdf2md-drop" tabindex="0" data-i18n="pdf2mdDropAria" data-i18n-attr="aria-label" aria-label="أسقط PDF للتحويل إلى Markdown">
-                            <div class="drop-zone-icon" aria-hidden="true">📝</div>
+                            <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                             <p class="drop-zone-title" data-i18n="pdf2mdTitle">PDF إلى Markdown</p>
                             <p class="drop-zone-subtitle" data-i18n="pdf2mdSub">استخراج النص من صفحات PDF كـ Markdown — في متصفحك</p>
                             <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">PDF</span></div>
@@ -707,7 +707,7 @@
                     <div id="pdf-sidebar-merge" class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⚙️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
                                 <span data-i18n="pdfMergeSettings">إعدادات الدمج</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -720,7 +720,7 @@
                     <div id="pdf-sidebar-split" class="settings-card is-hidden" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">✂️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#scissors"></use></svg>
                                 <span data-i18n="pdfSplitSettings">إعدادات التقسيم</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -733,7 +733,7 @@
                     <div id="pdf-sidebar-to-images" class="settings-card is-hidden" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">🖼️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#image"></use></svg>
                                 <span data-i18n="pdf2imgSettings">إعدادات الاستخراج</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -760,7 +760,7 @@
                     <div id="pdf-sidebar-to-md" class="settings-card is-hidden" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">📝</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#file"></use></svg>
                                 <span data-i18n="pdf2mdSettings">إعدادات التحويل</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -815,18 +815,15 @@
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">✏️</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#file-type"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroSvgTitle">تحسين SVG</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroSvgSub">إزالة البيانات الوصفية والزوائد من ملفات SVG قبل النشر.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
             <div class="tool-layout tool-layout-single">
                 <div class="main-col compress-main-col">
                     <section class="drop-zone" id="svg-drop" tabindex="0" data-i18n="svgDropAria" data-i18n-attr="aria-label" aria-label="اسحب ملف SVG هنا أو اختر واحداً">
-                        <div class="drop-zone-icon" aria-hidden="true">📐</div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="svgDropTitle">اسحب ملف SVG</p>
                         <p class="drop-zone-subtitle" data-i18n="svgDropSub">قارن الحجم قبل/بعد فوراً</p>
                         <div class="drop-zone-formats" aria-hidden="true"><span class="drop-zone-format-tag">SVG</span></div>
@@ -850,7 +847,7 @@
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⚙️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
                                 <span data-i18n="svgOptimizer">المُحسّن</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -869,14 +866,10 @@
         <div id="passport-studio-workspace" class="tool-workspace passport-workspace max-width-wrap">
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">🪪</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroPassportTitle">استوديو صور الهوية</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPassportSub">إعدادات بوابات الإمارات، قص الهوية الإماراتية، جواز الهند، OCI، وورق VFS — أدوات الصور الحكومية في استوديو واحد.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-uae">UAE · India</span>
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
             <div class="app-grid compress-app-grid">
                 <div class="main-col compress-main-col">
@@ -922,7 +915,7 @@
                     <div class="settings-card settings-card--uae" data-settings-card data-default-open="true">
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">🇦🇪</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
                                 <span data-i18n="uaePresets">إعدادات بوابات الإمارات</span>
                                 <span class="uae-label" data-i18n="popular">الأكثر استخداماً</span>
                             </span>
@@ -946,7 +939,7 @@
                                 <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="portal-reg" data-uae-action="document"><span data-i18n="uaePresetGeneral">بوابة عامة</span><span class="preset-size" data-i18n="uaePresetGeneralSize">500 ك.ب WebP</span></button>
                             </div>
                             <div class="uae-info-card">
-                                <p class="uae-info-title" data-i18n="uaeInfoTitle">🔒 مستندات الهوية تبقى خاصة</p>
+                                <p class="uae-info-title" data-i18n="uaeInfoTitle">مستندات الهوية تبقى خاصة</p>
                                 <p class="uae-info-body" data-i18n="uaeInfoBody">نسخ الجواز والتأشيرة تُعالج بالكامل في متصفحك. لا يُرفع شيء إلى أي خادم.</p>
                             </div>
                             <p class="field-hint field-label-spaced-sm" data-i18n="photoStudioDocHint">Compressing scanned documents (MOHRE, RTA, contracts)? MOHRE / RTA / General presets switch to the <strong>Image Compressor</strong> tab automatically.</p>
@@ -955,15 +948,15 @@
 
                     <select id="passport-preset-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                         <option value="">Select Preset...</option>
-                        <option value="india-passport-seva">🇮🇳 India: Passport Seva Digital (630×810 px)</option>
-                        <option value="india-oci-vfs">🇮🇳 India: OCI / e-Visa / VFS Print (2×2 inches / 51×51 mm)</option>
-                        <option value="uae-emirates">🇦🇪 UAE: Emirates ID &amp; Visa (35×45 mm)</option>
+                        <option value="india-passport-seva">India: Passport Seva Digital (630×810 px)</option>
+                        <option value="india-oci-vfs">India: OCI / e-Visa / VFS Print (2×2 inches / 51×51 mm)</option>
+                        <option value="uae-emirates">UAE: Emirates ID &amp; Visa (35×45 mm)</option>
                     </select>
 
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">🇮🇳</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
                                 <span data-i18n="passportIndiaPresets">إعدادات الهند</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -981,7 +974,7 @@
                     <div id="passport-sidebar-crop" class="settings-card is-hidden" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">🔍</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#eye"></use></svg>
                                 <span data-i18n="passportCropAlign">القص والمحاذاة</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1003,7 +996,7 @@
                     <div id="passport-sidebar-export" class="settings-card is-hidden" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">📤</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg>
                                 <span data-i18n="passportExport">تصدير</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1023,7 +1016,7 @@
                                 <input type="checkbox" id="passport-crop-marks">
                                 <span data-i18n="printShowCropMarks">إظهار علامات القص</span>
                             </label>
-                            <button type="button" id="passport-print-window" class="btn-print btn-block field-label-spaced-sm" data-i18n="printPhotoSheet">🖨️ طباعة ورقة الصور</button>
+                            <button type="button" id="passport-print-window" class="btn-print btn-block field-label-spaced-sm" data-i18n="printPhotoSheet">طباعة ورقة الصور</button>
                         </div>
                     </div>
                 </aside>
@@ -1039,14 +1032,10 @@
             </div>
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">✅</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg>
                     <h2 class="tool-heading" data-i18n="pcPageH1">فاحص صور الهوية الإماراتية والتأشيرة</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPhotoCheckerSub">10 فحوصات آلية لصور ICA والهوية الإماراتية وMOHRE — بالكامل في متصفحك، دون رفع.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-uae">UAE</span>
-                    <span class="chip chip-ai" data-i18n="pcHeroBadge">الإمارات · ذكاء</span>
-                </div>
             </div>
             <div class="tool-layout photo-checker-grid">
                 <div class="main-col compress-main-col">
@@ -1054,9 +1043,9 @@
                         <div class="ai-loading-state">
                             <div class="ai-loading-spinner"></div>
                             <div class="ai-loading-steps">
-                                <p class="ai-loading-step is-active" id="pc-step-1" data-i18n="aiStep1">⬇️ جارٍ تحميل نموذج الذكاء الاصطناعي…</p>
-                                <p class="ai-loading-step" id="pc-step-2" data-i18n="aiStep2">🧠 جارٍ تحميل الشبكة العصبية…</p>
-                                <p class="ai-loading-step" id="pc-step-3" data-i18n="aiStep3">✅ جاهز</p>
+                                <p class="ai-loading-step is-active" id="pc-step-1" data-i18n="aiStep1">جارٍ تحميل نموذج الذكاء الاصطناعي…</p>
+                                <p class="ai-loading-step" id="pc-step-2" data-i18n="aiStep2">جارٍ تحميل الشبكة العصبية…</p>
+                                <p class="ai-loading-step" id="pc-step-3" data-i18n="aiStep3">جاهز</p>
                             </div>
                             <p class="ai-loading-note" data-i18n="aiLoadingFirstTime">المرة الأولى فقط — يُخزَّن النموذج بعد ذلك (~2 ميغا)</p>
                         </div>
@@ -1065,7 +1054,7 @@
                         <p data-i18n="pcModelsError">تعذّر تحميل النماذج. تحقق من الاتصال أو استخدم القائمة اليدوية أدناه.</p>
                     </div>
                     <section id="pc-drop-zone" class="drop-zone" tabindex="0" data-i18n="pcDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة جواز أو هوية للفحص">
-                        <div class="drop-zone-icon" aria-hidden="true">✅</div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="pcDropTitle">أسقط صورة البوابة هنا</p>
                         <p class="drop-zone-subtitle" data-i18n="pcDropSub">JPEG أو PNG فقط — يُحلّل محلياً بذكاء اكتشاف الوجه</p>
                         <div class="drop-zone-formats" aria-hidden="true">
@@ -1112,7 +1101,7 @@
                 <aside class="compress-sidebar sidebar pc-results-sidebar">
                     <div id="pc-results-empty" class="pc-results-empty glass-panel">
                         <div class="empty-state-friendly">
-                            <div class="empty-state-friendly__icon">✅</div>
+                            <div class="empty-state-friendly__icon"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg></div>
                             <p class="empty-state-friendly__title" data-i18n="emptyCheckerTitle">لم تُفحص صورة بعد</p>
                             <p class="empty-state-friendly__hint" data-i18n="emptyCheckerHint">ارفع صورة جواز أو هوية لإجراء الفحص العشري.</p>
                         </div>
@@ -1174,17 +1163,14 @@
         <div class="tool-workspace redactor-workspace max-width-wrap">
             <div class="redactor-privacy-banner chip chip-success" role="status">
                 <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="rdPrivacyBanner">🔒 مستندك لا يغادر جهازك أبداً — كل التعتيم يتم في متصفحك</span>
+                <span data-i18n="rdPrivacyBanner">مستندك لا يغادر جهازك أبداً — كل التعتيم يتم في متصفحك</span>
             </div>
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">🔏</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#eraser"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroRedactorTitle">تعتيم المستندات الآمن</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroRedactorSub">اعتِم أرقام الجواز والهوية وخطوط MRZ وبيانات البنك قبل المشاركة مع جهات العمل أو الوسطاء.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
             <div id="rd-unsupported" class="rd-unsupported is-hidden" role="alert">
                 <p data-i18n="rdUnsupported">متصفحك لا يدعم هذه الأداة (يلزم Canvas API). يرجى التحديث.</p>
@@ -1193,7 +1179,7 @@
                 <div class="main-col compress-main-col">
 
                     <section id="rd-drop-zone" class="drop-zone" tabindex="0" data-i18n="rdDropAria" data-i18n-attr="aria-label" aria-label="أسقط مستنداً للتعتيم">
-                        <div class="drop-zone-icon" aria-hidden="true">🔏</div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="rdDropTitle">أسقط مسح المستند هنا</p>
                         <p class="drop-zone-subtitle" data-i18n="rdDropSub">اعتِم الحقول الحساسة قبل المشاركة — محلي 100%</p>
                         <div class="drop-zone-formats" aria-hidden="true">
@@ -1218,23 +1204,23 @@
                             </div>
                             <div id="rd-box-menu" class="rd-box-menu is-hidden" role="menu">
                                 <button type="button" data-rd-box-action="black" role="menuitem" data-i18n="rdBlackFill">■ تعتيم أسود</button>
-                                <button type="button" data-rd-box-action="blur" role="menuitem" title="Black fill is more secure than blur" data-i18n="rdBlur">⬛ تمويه</button>
-                                <button type="button" data-rd-box-action="delete" role="menuitem" data-i18n="rdDeleteBox">✕ حذف هذا المربع</button>
+                                <button type="button" data-rd-box-action="blur" role="menuitem" title="Black fill is more secure than blur" data-i18n="rdBlur">تمويه</button>
+                                <button type="button" data-rd-box-action="delete" role="menuitem" data-i18n="rdDeleteBox">حذف هذا المربع</button>
                             </div>
                         </div>
                         <p id="rd-pdf-note" class="rd-pdf-note is-hidden field-hint" data-i18n-html="rdPdfNoteHtml">PDF → يُصدَّر كـ <strong>JPEG</strong> بعد التعتيم. تُحمَّل الصفحة الأولى فقط. للمستندات متعددة الصفحات، استخدم <strong>PDF → صور</strong> أولاً.</p>
                     </div>
                     <div id="rd-bottom-sheet" class="rd-bottom-sheet is-hidden" role="dialog" aria-label="Redaction options">
                         <button type="button" data-rd-box-action="black" class="rd-sheet-btn" data-i18n="rdBlackFill">■ تعتيم أسود</button>
-                        <button type="button" data-rd-box-action="blur" class="rd-sheet-btn" data-i18n="rdBlur">⬛ تمويه</button>
-                        <button type="button" data-rd-box-action="delete" class="rd-sheet-btn" data-i18n="rdDeleteBox">✕ حذف هذا المربع</button>
+                        <button type="button" data-rd-box-action="blur" class="rd-sheet-btn" data-i18n="rdBlur">تمويه</button>
+                        <button type="button" data-rd-box-action="delete" class="rd-sheet-btn" data-i18n="rdDeleteBox">حذف هذا المربع</button>
                     </div>
                 </div>
                 <aside class="compress-sidebar sidebar">
                     <div class="settings-card" data-settings-card data-default-open>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⚡</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#zap"></use></svg>
                                 <span data-i18n="rdQuickPresets">إعدادات التعتيم السريع</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1257,7 +1243,7 @@
                     <div id="rd-export-card" class="settings-card is-hidden" data-settings-card data-default-open>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⬇️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
                                 <span data-i18n="rdExportTitle">تصدير</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1279,8 +1265,8 @@
                             </select>
                             <button type="button" id="rd-download-btn" class="btn-primary btn-block field-label-spaced-sm rd-download-btn" data-i18n="rdDownload">تحميل المستند المعتَّم</button>
                             <p id="rd-file-size" class="rd-file-size is-hidden" aria-live="polite"></p>
-                            <p class="field-hint rd-permanent-note" data-i18n="rdPermanent">✓ التعتيم دائم — لا يمكن استرجاع البيانات المخفية من الملف المحمّل</p>
-                            <p class="field-hint rd-blur-tip" data-i18n="rdBlurTip">ℹ️ التعتيم الأسود أكثر أماناً من التمويه — قد يُسترجَع التمويه أحياناً بأدوات متخصصة</p>
+                            <p class="field-hint rd-permanent-note" data-i18n="rdPermanent">التعتيم دائم — لا يمكن استرجاع البيانات المخفية من الملف المحمّل</p>
+                            <p class="field-hint rd-blur-tip" data-i18n="rdBlurTip">التعتيم الأسود أكثر أماناً من التمويه — قد يُسترجَع التمويه أحياناً بأدوات متخصصة</p>
                         </div>
                     </div>
                 </aside>
@@ -1319,31 +1305,28 @@
         <div class="tool-workspace up-workspace max-width-wrap">
             <div class="up-privacy-banner chip chip-success" role="status">
                 <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="upPrivacyBanner">🔒 صورتك لا تغادر هذا الجهاز — التكبير بالذكاء الاصطناعي يعمل بالكامل في متصفحك</span>
+                <span data-i18n="upPrivacyBanner">صورتك لا تغادر هذا الجهاز — التكبير بالذكاء الاصطناعي يعمل بالكامل في متصفحك</span>
             </div>
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">🔬</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#maximize-2"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroUpscalerTitle">تكبير الصور بالذكاء الاصطناعي</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroUpscalerSub">كبّر الصور ٢× أو ٤× باستخدام Real-ESRGAN — تفاصيل أوضح، بدون رفع، يعمل على جهازك.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-ai" data-i18n="upHeroBadge">ذكاء اصطناعي · محلي</span>
-                </div>
             </div>
             <div id="up-model-progress" class="up-model-progress is-hidden" role="status" aria-live="polite">
                 <div class="ai-loading-state">
                     <div class="ai-loading-spinner"></div>
                     <div class="ai-loading-steps">
-                        <p class="ai-loading-step is-active" id="up-step-1" data-i18n="aiStep1">⬇️ جارٍ تحميل نموذج الذكاء الاصطناعي…</p>
-                        <p class="ai-loading-step" id="up-step-2" data-i18n="aiStep2">🧠 جارٍ تحميل الشبكة العصبية…</p>
-                        <p class="ai-loading-step" id="up-step-3" data-i18n="aiStep3">✅ جاهز</p>
+                        <p class="ai-loading-step is-active" id="up-step-1" data-i18n="aiStep1">جارٍ تحميل نموذج الذكاء الاصطناعي…</p>
+                        <p class="ai-loading-step" id="up-step-2" data-i18n="aiStep2">جارٍ تحميل الشبكة العصبية…</p>
+                        <p class="ai-loading-step" id="up-step-3" data-i18n="aiStep3">جاهز</p>
                     </div>
                     <p class="ai-loading-note" id="up-model-label" data-i18n="aiLoadingFirstTime">المرة الأولى فقط — يُخزَّن النموذج بعد ذلك (~2 ميغا)</p>
                 </div>
                 <div class="progress-track progress-bar-track" aria-hidden="true"><div id="up-model-bar" class="progress-fill progress-bar-fill" style="width:0%"></div></div>
             </div>
-            <p id="up-model-badge" class="up-model-badge chip chip-success is-hidden" aria-live="polite">Model ready ✓</p>
+            <p id="up-model-badge" class="up-model-badge chip chip-success is-hidden" aria-live="polite">Model ready</p>
             <div id="up-model-error" class="up-model-error is-hidden" role="alert">
                 <p data-i18n="upModelError">تعذّر تحميل نموذج الذكاء الاصطناعي. تحقق من اتصالك وحاول مرة أخرى.</p>
                 <button type="button" id="up-model-retry" class="btn-secondary btn-sm is-hidden" data-i18n="upModelRetry">إعادة المحاولة</button>
@@ -1352,7 +1335,7 @@
                 <div class="up-main-col compress-main-col">
 
                     <section id="up-drop-zone" class="drop-zone" tabindex="0" data-i18n="upDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة للتكبير">
-                        <div class="drop-zone-icon" aria-hidden="true">🔬</div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="upDropTitle">أسقط صورتك هنا</p>
                         <p class="drop-zone-subtitle" data-i18n="upDropSub">JPEG أو PNG أو WebP — تكبير محلي بـ Real-ESRGAN</p>
                         <div class="drop-zone-formats" aria-hidden="true">
@@ -1394,7 +1377,7 @@
                             <div id="up-compare-handle" class="compare-handle" aria-hidden="true"></div>
                             <div class="compare-stage-labels">
                                 <div id="up-compare-label-before" class="compare-stage-label compare-stage-label--before"></div>
-                                <span class="compare-drag-hint" aria-hidden="true" data-i18n="compareDragHint">← اسحب →</span>
+                                <span class="compare-drag-hint" aria-hidden="true" data-i18n="compareDragHint">اسحب للمقارنة</span>
                                 <div id="up-compare-label-after" class="compare-stage-label compare-stage-label--after"></div>
                             </div>
                         </div>
@@ -1467,13 +1450,10 @@
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">📱</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#file-image"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroHeicTitle">محوّل HEIC</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroHeicSub">حوّل صور iPhone بصيغة HEIC وHEIF إلى JPEG أو PNG أو WebP — بالكامل في متصفحك، بدون رفع.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
             <div class="tool-layout">
                 <div class="main-col compress-main-col">
@@ -1499,7 +1479,7 @@
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⚙️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
                                 <span data-i18n="outputSettings">إعدادات الإخراج</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1519,7 +1499,7 @@
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">ℹ️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#info"></use></svg>
                                 <span data-i18n="howItWorks">كيف يعمل</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1537,13 +1517,10 @@
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">🔄</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#rotate-cw"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroFmtTitle">محوّل الصيغ</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroFmtSub">حوّل JPEG وPNG وWebP وAVIF وGIF إلى أي صيغة حديثة — دفعات، في المتصفح، بدون رفع.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
             <div class="tool-layout">
                 <div class="main-col compress-main-col">
@@ -1574,7 +1551,7 @@
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⚙️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
                                 <span data-i18n="outputSettings">إعدادات الإخراج</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1595,7 +1572,7 @@
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">ℹ️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#info"></use></svg>
                                 <span data-i18n="howItWorks">كيف يعمل</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1613,18 +1590,15 @@
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">✂️</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroCropperTitle">مقص الصور</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroCropperSub">قص وتدوير وقلب الصور في متصفحك — ثم حمّل أو أرسل إلى الضاغط.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
             <div class="tool-layout tool-layout-wide cropper-app-grid">
                 <div class="main-col compress-main-col">
                     <section id="crop-drop-zone" class="drop-zone" tabindex="0" data-i18n="cropDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة للقص">
-                        <div class="drop-zone-icon" aria-hidden="true">✂️</div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="cropDropTitle">أسقط صورة للقص</p>
                         <p class="drop-zone-subtitle" data-i18n="cropDropSub">JPEG أو PNG أو WebP — أو الصق من الحافظة (Ctrl+V / ⌘V)</p>
                         <div class="drop-zone-formats" aria-hidden="true">
@@ -1638,8 +1612,8 @@
                     </section>
                     <div id="crop-workspace" class="crop-workspace is-hidden">
                         <div class="crop-toolbar">
-                            <button type="button" id="crop-rotate-left" class="btn-ghost btn-sm" data-i18n="cropRotateLeft">↺ 90°</button>
-                            <button type="button" id="crop-rotate-right" class="btn-ghost btn-sm" data-i18n="cropRotateRight">↻ 90°</button>
+                            <button type="button" id="crop-rotate-left" class="btn-ghost btn-sm" data-i18n="cropRotateLeft">تدوير لليسار 90°</button>
+                            <button type="button" id="crop-rotate-right" class="btn-ghost btn-sm" data-i18n="cropRotateRight">تدوير لليمين 90°</button>
                             <button type="button" id="crop-flip-h" class="btn-ghost btn-sm" data-i18n="cropFlipH">قلب أفقي</button>
                             <button type="button" id="crop-flip-v" class="btn-ghost btn-sm" data-i18n="cropFlipV">قلب عمودي</button>
                             <button type="button" id="crop-reset" class="btn-secondary btn-sm" data-i18n="cropReset">إعادة تعيين</button>
@@ -1654,7 +1628,7 @@
                     <div class="settings-card" data-settings-card data-default-open>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">📐</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
                                 <span data-i18n="cropAspectTitle">نسبة القص</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1683,7 +1657,7 @@
                     <div class="settings-card" data-settings-card data-default-open>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⚙️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
                                 <span data-i18n="outputSettings">إعدادات الإخراج</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1713,13 +1687,10 @@
         <div class="tool-workspace max-width-wrap">
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">🖼️</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#grid"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroCollageTitle">صانع كولاج الصور</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroCollageSub">اجمع عدة صور في صورة واحدة — بدون رفع، يعمل في متصفحك.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-success" data-i18n="badgeFreePrivate">مجاني · خاص</span>
-                </div>
             </div>
 
             <div class="collage-layout-section">
@@ -1776,7 +1747,7 @@
                     <div class="settings-card" data-settings-card data-default-open>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">📐</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#crop"></use></svg>
                                 <span data-i18n="collageCanvasSize">حجم اللوحة</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1803,7 +1774,7 @@
                     <div class="settings-card" data-settings-card data-default-open>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">🎨</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#palette"></use></svg>
                                 <span data-i18n="collageSpacingStyle">المسافات والأسلوب</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1843,7 +1814,7 @@
                     <div class="settings-card is-hidden" id="collage-slot-settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">🖼️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#image"></use></svg>
                                 <span id="collage-slot-settings-title" data-i18n="collageSlotSettingsTitle">إعدادات الصورة المحددة</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1871,7 +1842,7 @@
                     <div class="settings-card" data-settings-card data-default-open>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⬇️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
                                 <span data-i18n="collageExportTitle">تصدير</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -1903,17 +1874,14 @@
         <div class="tool-workspace rbg-workspace max-width-wrap">
             <div class="rbg-privacy-banner chip chip-success" role="status">
                 <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span data-i18n="rbgPrivacyBanner">🔒 صورتك لا تغادر جهازك — الذكاء الاصطناعي يعمل محلياً في متصفحك</span>
+                <span data-i18n="rbgPrivacyBanner">صورتك لا تغادر جهازك — الذكاء الاصطناعي يعمل محلياً في متصفحك</span>
             </div>
             <div class="tool-header">
                 <div class="tool-header-title">
-                    <span class="tool-emoji" aria-hidden="true">🪄</span>
+                    <svg class="icon tool-header__icon" aria-hidden="true"><use href="/icons/sprite.svg#wand-2"></use></svg>
                     <h2 class="tool-heading" data-i18n="heroRemoveBgTitle">إزالة الخلفية</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroRemoveBgSub">امسح خلفية الصور بالذكاء الاصطناعي محلياً — حمّل PNG شفاف بدون رفع.</p>
-                <div class="tool-badges">
-                    <span class="chip chip-ai" data-i18n="rbgHeroBadge">ذكاء اصطناعي · محلي</span>
-                </div>
             </div>
 
             <p id="rbg-wasm-warn" class="rbg-wasm-warn chip chip-warn is-hidden" role="alert" data-i18n="rbgWasmWarn">متصفحك لا يدعم WebAssembly — إزالة الخلفية تتطلب متصفحاً حديثاً.</p>
@@ -1922,9 +1890,9 @@
                 <div class="ai-loading-state">
                     <div class="ai-loading-spinner"></div>
                     <div class="ai-loading-steps">
-                        <p class="ai-loading-step is-active" id="rbg-step-1" data-i18n="rbgStep1">⬇️ تحميل نموذج الذكاء الاصطناعي…</p>
-                        <p class="ai-loading-step" id="rbg-step-2" data-i18n="rbgStep2">🧠 تجهيز الشبكة العصبية…</p>
-                        <p class="ai-loading-step" id="rbg-step-3" data-i18n="rbgStep3">✅ جاهز</p>
+                        <p class="ai-loading-step is-active" id="rbg-step-1" data-i18n="rbgStep1">تحميل نموذج الذكاء الاصطناعي…</p>
+                        <p class="ai-loading-step" id="rbg-step-2" data-i18n="rbgStep2">تجهيز الشبكة العصبية…</p>
+                        <p class="ai-loading-step" id="rbg-step-3" data-i18n="rbgStep3">جاهز</p>
                     </div>
                     <p class="ai-loading-note" data-i18n="rbgModelFirstTime">الزيارة الأولى تنزّل ~40 ميغابايت — تُخزّن في متصفحك بعد ذلك</p>
                 </div>
@@ -1940,7 +1908,7 @@
             <div class="tool-layout tool-layout-wide" id="remove-bg-layout">
                 <div class="main-col compress-main-col">
                     <section id="rbg-drop-zone" class="drop-zone" tabindex="0" data-i18n="rbgDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة لإزالة الخلفية">
-                        <div class="drop-zone-icon" aria-hidden="true">🪄</div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="rbgDropTitle">أسقط صورة لإزالة الخلفية</p>
                         <p class="drop-zone-subtitle" data-i18n="rbgDropSub">JPEG أو PNG أو WebP — صورة واحدة في كل مرة</p>
                         <div class="drop-zone-formats" aria-hidden="true">
@@ -1987,7 +1955,7 @@
                     <div class="settings-card" data-settings-card data-default-open>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">⬇️</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>
                                 <span data-i18n="rbgExportTitle">إعدادات التصدير</span>
                             </span>
                             <span class="settings-chevron is-open" aria-hidden="true">▾</span>
@@ -2000,7 +1968,7 @@
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">🎨</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#palette"></use></svg>
                                 <span data-i18n="rbgBgReplaceTitle">استبدال الخلفية</span>
                             </span>
                             <span class="settings-chevron" aria-hidden="true">▾</span>
@@ -2014,7 +1982,7 @@
                                 <label class="rbg-bg-swatch rbg-bg-swatch-custom" title="Custom colour">
                                     <input type="color" value="#ffffff" id="rbg-bg-custom-color" aria-label="Custom colour">
                                 </label>
-                                <button type="button" class="rbg-bg-swatch rbg-bg-swatch-image" data-bg-mode="image" aria-label="Upload background image" title="Upload image">📷</button>
+                                <button type="button" class="rbg-bg-swatch rbg-bg-swatch-image" data-bg-mode="image" aria-label="Upload background image" title="Upload image"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#camera"></use></svg></button>
                             </div>
                             <input type="file" id="rbg-bg-image-input" class="is-hidden" accept="image/*">
                         </div>
@@ -2022,7 +1990,7 @@
                     <div class="settings-card" data-settings-card>
                         <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="false">
                             <span class="settings-card__header-left">
-                                <span class="settings-icon" aria-hidden="true">✨</span>
+                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#sparkles"></use></svg>
                                 <span data-i18n="rbgEdgeTitle">تحسين الحواف</span>
                             </span>
                             <span class="settings-chevron" aria-hidden="true">▾</span>
@@ -2214,7 +2182,7 @@
                 </div>
                 <div class="compare-modal-labels">
                     <span class="compare-label compare-label-original" data-i18n="compareOriginal">الأصل</span>
-                    <span class="compare-label compare-label-hint" data-i18n="compareDragHint">← اسحب →</span>
+                    <span class="compare-label compare-label-hint" data-i18n="compareDragHint">اسحب للمقارنة</span>
                     <span class="compare-label compare-label-compressed" data-i18n="compareCompressed">المضغوط</span>
                 </div>
             </div>
@@ -2235,7 +2203,7 @@
     </script>
     <div id="pwa-install-banner" class="pwa-install-banner is-hidden" role="complementary" aria-label="Install NexusCompress">
         <div class="pwa-install-banner__content">
-            <span class="pwa-install-banner__icon" aria-hidden="true">📲</span>
+            <span class="pwa-install-banner__icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg></span>
             <div class="pwa-install-banner__text">
                 <strong data-i18n="pwaInstallTitle">تثبيت NexusCompress</strong>
                 <span data-i18n="pwaInstallSub">أضفه إلى الشاشة الرئيسية للوصول الفوري</span>
@@ -2243,7 +2211,7 @@
         </div>
         <div class="pwa-install-banner__actions">
             <button type="button" id="pwa-install-btn" class="btn-primary pwa-install-banner__install" data-i18n="pwaInstallBtn">تثبيت</button>
-            <button type="button" id="pwa-dismiss-btn" class="pwa-install-banner__dismiss" data-i18n="pwaDismissAria" data-i18n-attr="aria-label" aria-label="إغلاق مطالبة التثبيت">✕</button>
+            <button type="button" id="pwa-dismiss-btn" class="pwa-install-banner__dismiss" data-i18n="pwaDismissAria" data-i18n-attr="aria-label" aria-label="إغلاق مطالبة التثبيت"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#x"></use></svg></button>
         </div>
     </div>
 

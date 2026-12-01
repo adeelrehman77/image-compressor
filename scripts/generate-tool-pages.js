@@ -165,10 +165,10 @@ function patchSeoToolChips(html) {
 /** Demote compressor hero H1 and promote the active tool panel heading to the sole H1. */
 function patchToolPageHeadings(html, toolId) {
     let out = html.replace(
-        /<h1(\s+class="compress-hero__title")>/i,
+        /<h1([^>]*class="[^"]*compress-hero__title[^"]*"[^>]*)>/i,
         '<p$1 role="presentation">'
     );
-    const heroOpen = out.search(/class="compress-hero__title"/i);
+    const heroOpen = out.search(/class="[^"]*compress-hero__title[^"]*"/i);
     if (heroOpen !== -1) {
         const closeIdx = out.indexOf('</h1>', heroOpen);
         if (closeIdx !== -1) {

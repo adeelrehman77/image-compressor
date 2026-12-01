@@ -73,9 +73,13 @@ assertFile('index.html', [
     'id="tab-image-cropper"',
     'id="tab-collage-maker"',
     'id="tab-remove-bg"',
+    'id="tools-menu-panel"',
     'data-pdf-tab="to-images"',
-    'guides/best-image-format-uae-government-portals',
-    'UAE portal guide',
+    'Compress images in your browser',
+    'uae-portal-cards',
+    'Check an ID photo',
+    'site-header__inner',
+    '/icons/sprite.svg',
     `data-app-version="${pkgVersion}"`,
     `id="app-version"`,
 ]);
@@ -84,7 +88,7 @@ if (enHtmlRaw.includes('دليل بوابات الإمارات') && !enHtmlRaw.i
     throw new Error('verify-dist: dist/index.html must not contain Arabic hero guide label');
 }
 
-const { AR_HERO_SUB } = require('./generate-ar-index');
+const { AR_HERO_SUB, AR_HERO_TITLE } = require('./generate-ar-index');
 
 assertFile('ar/index.html', [
     'id="tab-photo-checker"',
@@ -96,13 +100,11 @@ assertFile('ar/index.html', [
     'id="tab-image-cropper"',
     'id="tab-collage-maker"',
     'id="tab-remove-bg"',
+    'id="tools-menu-panel"',
     'data-pdf-tab="to-images"',
-    ' — اضغط الصور.',
-    'فوراً. بخصوصية تامة.',
+    AR_HERO_TITLE || 'اضغط الصور في متصفحك',
     AR_HERO_SUB,
-    'دليل بوابات الإمارات',
-    '../guides/uae-portal-compression-ar',
-    '../guides/best-image-format-uae-government-portals',
+    'uae-portal-cards',
     `data-app-version="${pkgVersion}"`,
     `v${pkgVersion}`,
 ]);
@@ -111,7 +113,11 @@ const arHtml = fs.readFileSync(path.join(distDir, 'ar/index.html'), 'utf8');
 assertHashDocumentHasNoFaqSchema(arHtml, 'dist/ar/index.html');
 assertToolPanelsHaveNoFaqSchema(arHtml, 'dist/ar/index.html');
 
-if (/compress images\. Instantly/i.test(arHtml) || /Shrink JPEG, PNG, WebP &amp; AVIF in your browser/i.test(arHtml)) {
+if (
+    /Compress images in your browser/i.test(arHtml) ||
+    /compress images\. Instantly/i.test(arHtml) ||
+    /Shrink JPEG, PNG, WebP &amp; AVIF in your browser/i.test(arHtml)
+) {
     throw new Error('verify-dist: dist/ar/index.html still contains English compress hero');
 }
 

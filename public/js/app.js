@@ -146,7 +146,7 @@
         window.__NEXUS_APPLY_COMPRESSION_VALUES = applyCompressionValues;
         window.__NEXUS_SAVE_SETTINGS = saveSettings;
         syncPresetButtons();
-        applyTheme(localStorage.getItem('nexus-theme') || 'dark');
+        applyTheme(localStorage.getItem('nexus-theme') || 'light');
         scheduleIdle(registerServiceWorker, 6000);
         loadVersion();
         const yearEl = document.getElementById('footer-year');
@@ -1173,12 +1173,12 @@
                 <p class="error-msg is-hidden" role="alert"></p>
             </div>
             <div class="file-actions result-actions">
-                <button type="button" class="icon-btn exif-info-btn" aria-label="EXIF info for ${escapeHtml(task.file.name)}" title="View metadata">ℹ️</button>
-                <button type="button" class="icon-btn compare-view-btn is-hidden" disabled aria-label="Compare ${escapeHtml(task.file.name)}">👁</button>
-                <button type="button" class="icon-btn rerun-btn is-hidden" disabled aria-label="Re-run ${escapeHtml(task.file.name)}">↻</button>
-                <a class="icon-btn download-btn is-hidden" download aria-label="Download ${escapeHtml(task.file.name)}">⬇</a>
-                <button type="button" class="btn-print print-btn is-hidden" aria-label="Print ${escapeHtml(task.file.name)}">${tf('printSingle', null, '🖨️ Print')}</button>
-                <button type="button" class="icon-btn remove-btn" aria-label="Remove ${escapeHtml(task.file.name)}">✕</button>
+                <button type="button" class="icon-btn exif-info-btn" aria-label="EXIF info for ${escapeHtml(task.file.name)}" title="View metadata"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#info"></use></svg></button>
+                <button type="button" class="icon-btn compare-view-btn is-hidden" disabled aria-label="Compare ${escapeHtml(task.file.name)}"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#eye"></use></svg></button>
+                <button type="button" class="icon-btn rerun-btn is-hidden" disabled aria-label="Re-run ${escapeHtml(task.file.name)}"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#rotate-cw"></use></svg></button>
+                <a class="icon-btn download-btn is-hidden" download aria-label="Download ${escapeHtml(task.file.name)}"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg></a>
+                <button type="button" class="btn-print print-btn is-hidden" aria-label="Print ${escapeHtml(task.file.name)}">${tf('printSingle', null, 'Print')}</button>
+                <button type="button" class="icon-btn remove-btn" aria-label="Remove ${escapeHtml(task.file.name)}"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#x"></use></svg></button>
             </div>
         `;
         card._nexusFile = task.file;
@@ -1256,7 +1256,7 @@
             <td class="saved-cell">—</td>
             <td><span class="status-badge status-ready">Ready</span></td>
             <td class="table-actions">
-                <button type="button" class="btn-link compare-row is-hidden" disabled>👁 Compare</button>
+                <button type="button" class="btn-link compare-row is-hidden" disabled><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#eye"></use></svg> Compare</button>
                 <button type="button" class="btn-link recompress-row">Again</button>
                 <button type="button" class="btn-link remove-row">Remove</button>
                 <a class="btn-link download-row is-hidden" download>Save</a>
@@ -1298,7 +1298,7 @@
 
         const codecBadge = card.querySelector('.codec-badge');
         if (codecBadge && task.codecLabel && task.codecLabel !== 'Canvas') {
-            codecBadge.textContent = `⚡ ${task.codecLabel}`;
+            codecBadge.textContent = task.codecLabel;
             codecBadge.classList.remove('is-hidden');
         } else if (codecBadge) {
             codecBadge.classList.add('is-hidden');
@@ -1791,7 +1791,7 @@
             const pct = Math.max(0, Math.round(t.savedRatio));
             detail = tf('successSingle', { size: sizeStr, pct }, `Your photo is now ${sizeStr} — reduced by ${pct}%.`);
             if (t.compressedSize < 200 * 1024) {
-                detail += tf('successPortalReady', null, ' ✓ Ready to upload to UAE portals.');
+                detail += tf('successPortalReady', null, ' Ready to upload to UAE portals.');
             }
         } else {
             let savedBytes = 0;
@@ -1806,7 +1806,7 @@
             detail = tf('successBatch', { n, saved: savedStr, pct: avgPct }, `${n} photos compressed — saved ${savedStr} total (${avgPct}% smaller on average).`);
             const allUnder200 = doneTasks.every((t) => t.compressedSize < 200 * 1024);
             if (allUnder200) {
-                detail += tf('successPortalReady', null, ' ✓ Ready to upload to UAE portals.');
+                detail += tf('successPortalReady', null, ' Ready to upload to UAE portals.');
             }
         }
 
@@ -2095,7 +2095,7 @@
         if (hint) {
             const mobile = window.matchMedia('(max-width: 780px)').matches;
             hint.classList.toggle('is-hidden', !mobile);
-            hint.textContent = tf('compareDragHint', null, '← drag →');
+            hint.textContent = tf('compareDragHint', null, 'Drag to compare');
         }
     }
 

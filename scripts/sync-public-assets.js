@@ -7,7 +7,7 @@ const publicDir = path.join(root, 'public');
 function extractFontFilesFromCss(cssPath) {
     if (!fs.existsSync(cssPath)) return [];
     const css = fs.readFileSync(cssPath, 'utf8');
-    const re = /url\(\.\/files\/([^)]+\.(?:woff2|woff))\)/g;
+    const re = /url\(\.?\/?files\/([^)]+\.(?:woff2|woff))\)/g;
     const files = new Set();
     let match;
     while ((match = re.exec(css)) !== null) files.add(match[1]);

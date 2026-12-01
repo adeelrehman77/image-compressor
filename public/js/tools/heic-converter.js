@@ -161,7 +161,7 @@
                 const ext = mimeToExt(outputFormat);
                 const outName = item.file.name.replace(/\.(heic|heif)$/i, `.${ext}`);
 
-                setBadge(item, 'status-success', tf('statusDone', null, '✓ Done'));
+                setBadge(item, 'status-success', tf('statusDone', null, 'Done'));
 
                 const li = document.getElementById(item.id);
                 if (li) {
@@ -171,7 +171,7 @@
                         const smaller = saved > 0
                             ? tf('outputSmaller', { pct: saved }, ` (${saved}% smaller)`)
                             : '';
-                        sizeEl.textContent = `→ ${formatBytes(resultBlob.size)}${smaller}`;
+                        sizeEl.textContent = `${formatBytes(resultBlob.size)}${smaller}`;
                         sizeEl.classList.remove('is-hidden');
                     }
                     const dlBtn = li.querySelector('.heic-dl-btn');

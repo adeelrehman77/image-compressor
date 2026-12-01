@@ -39,6 +39,10 @@
             } else {
                 el.textContent = val;
             }
+            if (el.dataset.i18nAttrAria) {
+                var ariaVal = t(el.dataset.i18nAttrAria);
+                if (ariaVal) el.setAttribute('aria-label', ariaVal);
+            }
         });
         applyToolTabShortLabels();
 

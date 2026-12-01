@@ -734,11 +734,20 @@
         }
     }
 
+    function spriteIcon(id, cls) {
+        return `<svg class="icon ${cls}" aria-hidden="true"><use href="/icons/sprite.svg#${id}"></use></svg>`;
+    }
+
     function iconForStatus(status) {
-        if (status === 'pass') return '✅';
-        if (status === 'fail') return '❌';
-        if (status === 'skip') return '❔';
-        return '⚠️';
+        if (status === 'pass') return spriteIcon('check-circle', 'icon--success');
+        if (status === 'fail') return spriteIcon('x-circle', 'icon--error');
+        if (status === 'skip') return spriteIcon('circle-help', 'icon--muted');
+        return spriteIcon('alert-triangle', 'icon--warn');
+    }
+
+    function setVerdictBadge(badge, iconId, iconCls, label) {
+        badge.innerHTML = spriteIcon(iconId, iconCls);
+        badge.appendChild(document.createTextNode(` ${label}`));
     }
 
     function renderCheckRow(check, visible) {
@@ -748,7 +757,7 @@
         const tipKey = CHECK_TIP_KEYS[check.id];
         const tipText = tipKey ? tf(tipKey, null, '') : '';
         const tipBtn = tipText
-            ? `<span class="pc-check-tip-wrap"><button type="button" class="pc-check-tip-btn" aria-label="${tf('pcTipAria', null, 'What this check means')}">ℹ️</button><span class="pc-check-tip-popup" role="tooltip">${tipText}</span></span>`
+            ? `<span class="pc-check-tip-wrap"><button type="button" class="pc-check-tip-btn" aria-label="${tf('pcTipAria', null, 'What this check means')}">${spriteIcon('info', 'icon--info')}</button><span class="pc-check-tip-popup" role="tooltip">${tipText}</span></span>`
             : '';
         li.innerHTML = `
             <span class="pc-check-icon" aria-hidden="true">${iconForStatus(check.status)}</span>
@@ -809,12 +818,12 @@
             const unverifiedIds = checksCsv(checks, 'skip');
             lastFailedChecks = failedIds;
             if (verdict === 'fail') {
-                badge.textContent = `❌ ${tf('pcFail', null, 'FAIL')}`;
+                setVerdictBadge(badge, 'x-circle', 'icon--error', tf('pcFail', null, 'FAIL'));
                 badge.classList.add('pc-verdict-badge--fail');
                 score.textContent = thingsToFixMessage(fixCount);
                 score.classList.add('pc-score--fail');
             } else if (verdict === 'incomplete') {
-                badge.textContent = `❔ ${tf('pcIncomplete', null, 'INCOMPLETE')}`;
+                setVerdictBadge(badge, 'circle-help', 'icon--muted', tf('pcIncomplete', null, 'INCOMPLETE'));
                 badge.classList.add('pc-verdict-badge--review');
                 score.textContent = tf(
                     'pcScoreIncomplete',
@@ -823,12 +832,12 @@
                 );
                 score.classList.add('pc-score--review');
             } else if (verdict === 'review') {
-                badge.textContent = `⚠️ ${tf('pcReview', null, 'REVIEW')}`;
+                setVerdictBadge(badge, 'alert-triangle', 'icon--warn', tf('pcReview', null, 'REVIEW'));
                 badge.classList.add('pc-verdict-badge--review');
                 score.textContent = thingsToFixMessage(fixCount);
                 score.classList.add('pc-score--review');
             } else {
-                badge.textContent = `✅ ${tf('pcPass', null, 'PASS')}`;
+                setVerdictBadge(badge, 'check-circle', 'icon--success', tf('pcPass', null, 'PASS'));
                 badge.classList.add('pc-verdict-badge--pass');
                 score.textContent = tf('pcScorePass', { passed, total }, 'Ready to upload');
                 score.classList.add('pc-score--pass');

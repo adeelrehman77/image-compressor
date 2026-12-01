@@ -4,6 +4,7 @@ dist/
 *.log
 test-image.jpg
 qa-assets/
+qa-screenshots/
 /tmp/
 .env
 .env.*

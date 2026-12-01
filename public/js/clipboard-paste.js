@@ -29,7 +29,7 @@
     }
 
     function pasteToast() {
-        toast(tf('toastPasted', null, '📋 Image pasted from clipboard'), 'info');
+        toast(tf('toastPasted', null, 'Image pasted from clipboard'), 'info');
     }
 
     async function blobFromClipboardItem(item) {

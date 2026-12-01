@@ -120,19 +120,25 @@ function patchArHeroGuideLink(html, dict) {
 
 /** First compress-panel H1 + sub: fully Arabic in static HTML (SEO / no-JS). */
 function applyArCompressHero(html, dict) {
-    const line1 = dict.heroCompressL1Suffix || ' — اضغط الصور.';
-    const line2 = dict.heroCompressL2 || 'فوراً. بخصوصية تامة.';
+    const title = dict.homeHeroTitle || 'اضغط الصور في متصفحك';
     const sub =
+        dict.homeHeroSub ||
         dict.heroSubCompress ||
-        'صغّر JPEG وPNG وWebP وAVIF في متصفحك — لا شيء يغادر جهازك أبداً.';
-    const h1 = `<h1 class="compress-hero__title">
-                    <span class="compress-hero__line"><span class="compress-hero__accent">NexusCompress</span><span data-i18n="heroCompressL1Suffix">${line1}</span></span>
-                    <span class="compress-hero__line" data-i18n="heroCompressL2">${line2}</span>
-                </h1>`;
-    return html.replace(
-        /(<div id="tool-panel-compress"[\s\S]*?<header class="compress-hero">\s*<div class="compress-hero__text">\s*)<h1 class="compress-hero__title">[\s\S]*?<\/h1>(\s*<p class="compress-hero__sub" data-i18n="heroSubCompress">)[^<]*(<\/p>)/,
-        `$1${h1}$2${sub}$3`
+        'JPEG وPNG وWebP وAVIF. ملفاتك لا تغادر هذا الجهاز أبداً.';
+    let out = html.replace(
+        /(<div id="tool-panel-compress"[\s\S]*?<header class="compress-hero">\s*<div class="compress-hero__text">\s*)<h1\b[^>]*>[\s\S]*?<\/h1>/,
+        `$1<h1 class="compress-hero__title" data-i18n="homeHeroTitle">${title}</h1>`
     );
+    out = out.replace(
+        /(<p class="compress-hero__sub"[^>]*>)[^<]*(<\/p>)/,
+        `$1${sub}$2`
+    );
+    // Ensure data-i18n key on subtitle
+    out = out.replace(
+        /<p class="compress-hero__sub"(?![^>]*data-i18n)/,
+        '<p class="compress-hero__sub" data-i18n="homeHeroSub"'
+    );
+    return out;
 }
 
 /** Arabic JSON-LD snippets for /ar/ page. */

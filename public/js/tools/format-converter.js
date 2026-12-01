@@ -165,7 +165,7 @@
                 const baseName = item.file.name.replace(/\.[^.]+$/, '');
                 const outName = `${baseName}.${ext}`;
 
-                setBadge(item, 'status-success', tf('statusDone', null, '✓ Done'));
+                setBadge(item, 'status-success', tf('statusDone', null, 'Done'));
 
                 const li = document.getElementById(item.id);
                 if (li) {
@@ -175,7 +175,7 @@
                         let suffix = '';
                         if (saved > 0) suffix = tf('outputSmaller', { pct: saved }, ` (${saved}% smaller)`);
                         else if (saved < 0) suffix = tf('outputLarger', { pct: Math.abs(saved) }, ` (${Math.abs(saved)}% larger)`);
-                        sizeEl.textContent = `→ ${formatBytes(blob.size)}${suffix}`;
+                        sizeEl.textContent = `${formatBytes(blob.size)}${suffix}`;
                         sizeEl.classList.remove('is-hidden');
                     }
                     const dlBtn = li.querySelector('.fconv-dl-btn');

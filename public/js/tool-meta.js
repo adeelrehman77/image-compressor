@@ -262,6 +262,13 @@ window.__NEXUS_TOOL_META = {
     }
 
     function applyToolState(tool) {
+        window.__NEXUS_ACTIVE_TOOL = tool;
+        try {
+            document.dispatchEvent(new CustomEvent('nexus:tool-change', { detail: { tool } }));
+        } catch (e) { /* ignore */ }
+        if (typeof window.__NEXUS_MARK_HEADER_TOOL === 'function') {
+            window.__NEXUS_MARK_HEADER_TOOL();
+        }
         var m = window.__NEXUS_TOOL_META;
         if (!m) return;
         var resolved = VALID[tool] ? tool : 'compress';

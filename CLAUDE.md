@@ -111,45 +111,66 @@ When adding a new tool tab, update ALL of these:
 
 ---
 
-## Design System — Key Rules
+## Design System — Key Rules (Phase 4 “photo desk”)
+
+Light theme is the default. Dark is opt-in via the header toggle (`nexus-theme` in localStorage). Do not auto-switch on `prefers-color-scheme`.
 
 ### Always Use Tokens
 ```css
 /* CORRECT */
-border-radius: var(--radius-lg, 12px);
-font-size: var(--text-sm, 0.75rem);
-color: var(--color-success, #22c55e);
+border-radius: var(--radius-lg, 8px);
+font-size: var(--text-sm, 0.875rem);
+color: var(--color-success);
 
-/* WRONG — hardcoded values */
-border-radius: 12px;
-font-size: 0.75rem;
-color: #22c55e;
+/* WRONG — hardcoded values / old neon green */
+border-radius: 999px;
+color: #3dff8f;
 ```
 
-### CSS Variable Reference
+### Colour tokens
 ```
---bg              page background
---surface         card/panel background
---surface-border  borders (alias: --border)
---text            primary text
---text-muted      secondary text (alias: --muted)
---accent          brand green (#9aa8e8 dark / #4a5fc1 light)
---success         success green
---error           error red
---warn            warning amber
+Light: --bg #F5F7F8 · --surface #FFFFFF · --surface-border #D9DEE2 · --divider #E6EAED
+       --text #15212B · --text-muted #4A5862
+       --accent #09789C (AA-adjusted from #0A7EA4) · --accent-hover #075E7B · --accent-dim rgba(10,126,164,0.08)
+       --success #18794E · --warn #B4540A · --error #C0352B
+Dark:  --bg #0F161C · --surface #17212A · --surface-border #2A3742 · --divider #22303A
+       --text #E6ECF0 · --text-muted #9AAAB6
+       --accent #4FB3D6 · --accent-hover #7CC8E3 · --success #4CC38A · --warn #E59A4E · --error #F07167
+Primary button text: #FFFFFF on light accent; #0F161C on dark accent.
+Aliases: --muted → --text-muted, --border → --surface-border, --color-* → semantic colours.
+Contrast gate: scripts/check-contrast.js (part of npm test).
+```
 
---radius-xs/sm/md/lg/xl/pill   border radius scale
---text-xs/sm/ui/base/md/lg/xl/2xl/3xl   font size scale
---space-1 through --space-12   spacing scale
---color-success/error/warn/info/ai   semantic colours (dark mode aware)
-```
+### Type
+- IBM Plex Sans + IBM Plex Sans Arabic (400/500/600), self-hosted via `@fontsource` → `public/css/files/`
+- `--font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif` (Arabic first in `[dir=rtl]`)
+- Scale: `--text-sm/base/lg/xl/2xl/3xl` → 14/16/20/25/31/39px
+- Body 16px / lh 1.55 (Arabic 1.8); headings weight 600; sentence case only — no `text-transform: uppercase`
+- `.num { font-variant-numeric: tabular-nums }` for KB/px/mm/%
+
+### Shape / depth
+- Radius 8px buttons/inputs/cards; 6px segmented; 4px photo frames. No pills except true circles.
+- No glow, gradient washes, ambient/grid backgrounds, or card hover lift. Shadow only on selected segmented item.
+- Focus: 2px solid `var(--accent)`, 2px offset.
 
 ### Button Classes
-- `.btn-primary` — green pill, main CTA (colour: `--accent`, text: `#000` dark / `#fff` light)
-- `.btn-secondary` — outlined pill, secondary actions
-- `.btn-ghost` — no border, icon buttons and subtle actions
-- `.btn-danger` — red outlined, destructive actions (clear, delete)
-- `.btn-print` — subtle, print actions
+- `.btn-primary` — accent fill, primary fg text, weight 600, radius 8px, min-height 48px (52px main CTA)
+- `.btn-secondary` — surface/transparent, 1.5px solid `--text`
+- `.btn-ghost` — no border; icon buttons min 44×44
+- `.btn-danger` — `--error` outline
+- No trailing arrows in button/link copy (EN or AR)
+
+### Icons (no emoji in UI)
+- Lucide outline icons in `public/icons/sprite.svg` (`<symbol>` per icon, `stroke="currentColor"`, width 1.5)
+- Usage: `<svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg>`
+- Status colours via `.icon--success|--error|--warn|--muted`
+- Emoji gate: `test.js` fails if i18n or dist HTML visible text contains Extended_Pictographic / regional indicators
+
+### Header
+- Single 56px bar (`.site-header`); sticky only ≥1024px
+- Desktop: Photo checker / ID photo maker / Compressor / All tools menu / language / theme
+- Mobile: Tools menu + short language + theme; touch targets ≥44px
+- Menu links are real `<a href>` from `scripts/tool-routes.js`; in-app switch via `window.__NEXUS_NAVIGATE_TOOL`
 
 ### Layout Classes
 - `.tool-layout` — 2-col grid (1fr + 300px sidebar)
@@ -160,7 +181,9 @@ color: #22c55e;
 ### Drop Zone Structure
 ```html
 <div class="drop-zone" id="{tool}-drop">
-  <div class="drop-zone-icon">📁</div>
+  <div class="drop-zone-icon" aria-hidden="true">
+    <svg class="icon icon-lg"><use href="/icons/sprite.svg#upload"></use></svg>
+  </div>
   <p class="drop-zone-title" data-i18n="...">Drop files here</p>
   <p class="drop-zone-subtitle" data-i18n="...">Subtitle text</p>
   <div class="drop-zone-formats">
@@ -176,10 +199,12 @@ color: #22c55e;
 <div class="settings-card">
   <div class="settings-card__header" aria-expanded="true">
     <div class="settings-card__header-left">
-      <span class="settings-card__icon">⚙️</span>
+      <svg class="icon settings-card__icon" aria-hidden="true"><use href="/icons/sprite.svg#settings"></use></svg>
       <span data-i18n="cardTitle">Card Title</span>
     </div>
-    <button class="settings-card__toggle btn-ghost">▲</button>
+    <button class="settings-card__toggle btn-ghost" aria-label="Toggle">
+      <svg class="icon"><use href="/icons/sprite.svg#chevron-up"></use></svg>
+    </button>
   </div>
   <div class="settings-card__body">
     <!-- settings fields here -->
@@ -190,8 +215,8 @@ color: #22c55e;
 ### Privacy Banner (for sensitive tools)
 ```html
 <div class="redactor-privacy-banner chip chip-success" role="status">
-  <svg><!-- lock icon --></svg>
-  <span data-i18n="toolPrivacyBanner">🔒 Your files never leave this device</span>
+  <svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+  <span data-i18n="toolPrivacyBanner">Your files never leave this device</span>
 </div>
 ```
 

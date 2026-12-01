@@ -235,7 +235,7 @@
                 wrap?.classList.add('is-hidden');
                 err?.classList.add('is-hidden');
                 badge?.classList.remove('is-hidden');
-                if (badge) badge.textContent = tf('upModelReady', null, 'Model ready ✓');
+                if (badge) badge.textContent = tf('upModelReady', null, 'Model ready');
             }, 600);
         } else if (state === 'error') {
             wrap?.classList.add('is-hidden');

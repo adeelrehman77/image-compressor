@@ -22,8 +22,9 @@ const root = path.join(__dirname, '../public');
 const defaultSrc = path.join(root, 'index.html');
 const defaultOut = path.join(root, 'ar', 'index.html');
 
+const AR_HERO_TITLE = 'اضغط الصور في متصفحك';
 const AR_HERO_SUB =
-    'صغّر JPEG وPNG وWebP وAVIF في متصفحك — لا شيء يغادر جهازك أبداً.';
+    'JPEG وPNG وWebP وAVIF. ملفاتك لا تغادر هذا الجهاز أبداً.';
 
 function up(ref) {
     return ref
@@ -153,7 +154,12 @@ function buildArIndex(opts = {}) {
     html = applyStaticI18n(html, ar);
     html = applySeoIntro(html, seoAr.compress);
 
-    const arHero = { ...ar, heroSubCompress: AR_HERO_SUB };
+    const arHero = {
+        ...ar,
+        homeHeroTitle: AR_HERO_TITLE,
+        homeHeroSub: AR_HERO_SUB,
+        heroSubCompress: AR_HERO_SUB,
+    };
     html = applyArCompressHero(html, arHero);
     html = patchArGuideHrefs(html);
     html = patchArHeroGuideLink(html, ar);
@@ -162,12 +168,17 @@ function buildArIndex(opts = {}) {
     html = html.replace(/data-app-version="[^"]*"/g, `data-app-version="${ver}"`);
 
     // Fail build if English compress hero leaked into Arabic output
-    if (/compress images\. Instantly/i.test(html) || /Shrink JPEG, PNG, WebP/i.test(html)) {
+    if (
+        /Compress images in your browser/i.test(html) ||
+        /Your files never leave this device/i.test(html) ||
+        /compress images\. Instantly/i.test(html) ||
+        /Shrink JPEG, PNG, WebP/i.test(html)
+    ) {
         throw new Error(
             'generate-ar-index: Arabic page still contains English compress hero — check applyArCompressHero regex'
         );
     }
-    if (!html.includes('اضغط الصور') || !html.includes(AR_HERO_SUB)) {
+    if (!html.includes(AR_HERO_TITLE) || !html.includes(AR_HERO_SUB)) {
         throw new Error('generate-ar-index: Arabic hero H1/subtitle missing from output');
     }
     if (!html.includes('id="tab-image-cropper"')) {
@@ -185,7 +196,7 @@ function buildArIndex(opts = {}) {
     return out;
 }
 
-module.exports = { buildArIndex, AR_HERO_SUB };
+module.exports = { buildArIndex, AR_HERO_SUB, AR_HERO_TITLE };
 
 if (require.main === module) {
     buildArIndex();
