@@ -23,27 +23,12 @@
         'glasses',
     ];
 
-    const STUDIO_FIX_KEYS = {
-        faceSize: 'pcFixFaceSize',
-        faceCentered: 'pcFixCentered',
-        headTilt: 'pcFixTilt',
-        dimensions: 'pcFixDimensions',
-        fileSize: 'pcFixFileSize',
-    };
-
-    const STAGGER_MS = 120;
-    const CHECK_TIP_KEYS = {
-        faceDetected: 'pcTip_faceDetected',
-        faceSize: 'pcTip_faceSize',
-        faceCentered: 'pcTip_faceCentered',
-        eyesOpen: 'pcTip_eyesOpen',
-        headTilt: 'pcTip_headTilt',
-        fileFormat: 'pcTip_fileFormat',
-        fileSize: 'pcTip_fileSize',
-        dimensions: 'pcTip_dimensions',
-        background: 'pcTip_background',
-        glasses: 'pcTip_glasses',
-    };
+    /** Issues the ID photo maker can repair (crop, white background, JPEG export). */
+    const FIXABLE_ORDER = ['background', 'faceSize', 'faceCentered', 'fileSize', 'fileFormat', 'dimensions'];
+    /** Issues that need a new photo. */
+    const UNFIXABLE_ORDER = ['faceDetected', 'eyesOpen', 'headTilt', 'glasses'];
+    /** Checks that cannot run without a single detected face. */
+    const FACE_DEPENDENT_IDS = ['faceSize', 'faceCentered', 'eyesOpen', 'headTilt', 'glasses', 'background'];
 
     let previewResizeObserver = null;
     let lastGuideLines = null;
@@ -60,6 +45,7 @@
     let lastInputSource = 'file';
     let lastFailedChecks = '';
     let lastBgStatus = null;
+    let lastVerdict = null;
     let lastChecks = null;
     let lastPresetId = 'emirates-ica';
 
@@ -71,8 +57,9 @@
         }
     }
 
+    /** Maps the on-screen verdict to the analytics enum (pass / fixable / fail / incomplete). */
     function analyticsVerdict(verdict) {
-        if (verdict === 'review') return 'fixable';
+        if (verdict === 'unfixable') return 'fail';
         return verdict;
     }
 
@@ -173,6 +160,14 @@
             /* use box bottom */
         }
         return { hairY: box.y - hairAllowance, chinY };
+    }
+
+    function fileFormatLabel(file) {
+        const t = (file?.type || '').toLowerCase();
+        if (t === 'image/png') return 'PNG';
+        if (t === 'image/webp') return 'WebP';
+        const ext = ((file?.name || '').match(/\.([a-z0-9]+)$/i) || [])[1];
+        return ext ? ext.toUpperCase() : 'PNG';
     }
 
     function isJpegOrPng(file) {
@@ -278,15 +273,46 @@
         document.getElementById('pc-preview-wrap')?.classList.toggle('is-hidden', !visible);
         document.getElementById('pc-actions')?.classList.toggle('is-hidden', !visible);
         document.getElementById('pc-reset-btn')?.classList.toggle('is-hidden', !visible);
+        document.querySelector('.photo-checker-layout')?.classList.toggle('has-photo', visible);
     }
 
     function resetResults() {
         document.getElementById('pc-results-panel')?.classList.add('is-hidden');
-        document.getElementById('pc-results-empty')?.classList.remove('is-hidden');
-        document.getElementById('pc-cta-wrap')?.classList.add('is-hidden');
-        document.getElementById('pc-check-list').innerHTML = '';
-        document.getElementById('pc-verdict-badge').textContent = '';
-        document.getElementById('pc-score').textContent = '';
+        // The empty-results card is no longer used — the frame-shaped drop zone is the empty state.
+        document.getElementById('pc-results-empty')?.classList.add('is-hidden');
+        const cta = document.getElementById('pc-cta-wrap');
+        cta?.classList.add('is-hidden');
+        const heading = document.getElementById('pc-verdict-heading');
+        if (heading) {
+            heading.textContent = '';
+            heading.className = 'pc-verdict-heading';
+        }
+        const sub = document.getElementById('pc-verdict-sub');
+        if (sub) {
+            sub.textContent = '';
+            sub.classList.add('is-hidden');
+        }
+        const verdictBox = document.getElementById('pc-verdict');
+        if (verdictBox) {
+            verdictBox.className = verdictBox.className.replace(/\bpc-verdict--\w+/g, '').trim();
+        }
+        const issues = document.getElementById('pc-issues-list');
+        if (issues) issues.innerHTML = '';
+        issues?.classList.add('is-hidden');
+        const passed = document.getElementById('pc-passed-details');
+        if (passed) {
+            passed.open = false;
+            passed.classList.add('is-hidden');
+        }
+        const passedList = document.getElementById('pc-passed-list');
+        if (passedList) passedList.innerHTML = '';
+        // Legacy Phase 4 nodes (removed from the new markup; cleared if an older page still has them).
+        const legacyList = document.getElementById('pc-check-list');
+        if (legacyList) legacyList.innerHTML = '';
+        const badge = document.getElementById('pc-verdict-badge');
+        if (badge) badge.textContent = '';
+        const score = document.getElementById('pc-score');
+        if (score) score.textContent = '';
     }
 
     async function loadPhotoFile(file, source) {
@@ -327,11 +353,7 @@
         bindPreviewResize(imageEl);
         setPreviewVisible(true);
         resetResults();
-        document.getElementById('pc-status').textContent = tf(
-            'pcStatusLoaded',
-            { name: file.name },
-            `${file.name} ready — checking…`
-        );
+        setPcStatus(tf('pcStatusLoaded', { name: file.name }, `${file.name} ready — checking…`));
         const runBtn = document.getElementById('pc-run-btn');
         if (runBtn) runBtn.disabled = false;
     }
@@ -391,12 +413,13 @@
         const h = img.naturalHeight || img.height;
         const checks = [];
 
-        const push = (id, status, message) => {
+        const push = (id, status, message, data) => {
             checks.push({
                 id,
                 status,
                 name: tf(`pcCheck_${id}_name`, null, id),
                 message: message || tf(`pcCheck_${id}_${status}`, null, ''),
+                data: data || null,
             });
         };
 
@@ -434,7 +457,8 @@
                 push(
                     'faceSize',
                     'pass',
-                    tf('pcPassFaceSize', null, 'Face fills 55–85% of photo height (including hair)')
+                    tf('pcPassFaceSize', null, 'Face fills 55–85% of photo height (including hair)'),
+                    { pct: Math.round(faceRatio * 100) }
                 );
             } else if (faceRatio < 0.55) {
                 push(
@@ -443,8 +467,9 @@
                     tf(
                         'pcWarnFaceSmall',
                         null,
-                        'Face may be slightly small — try cropping tighter for best results. Use ID Photo Studio to get the exact crop.'
-                    )
+                        'Face may be slightly small — try cropping tighter for best results. Use ID photo maker to get the exact crop.'
+                    ),
+                    { pct: Math.round(faceRatio * 100), kind: 'small' }
                 );
             } else {
                 push(
@@ -453,8 +478,9 @@
                     tf(
                         'pcWarnFaceLarge',
                         null,
-                        'Face may be too close — the top of the head could be cut off. Try ID Photo Studio to adjust.'
-                    )
+                        'Face may be too close — the top of the head could be cut off. Try ID photo maker to adjust.'
+                    ),
+                    { pct: Math.round(faceRatio * 100), kind: 'large' }
                 );
             }
 
@@ -470,7 +496,8 @@
                         'pcWarnCentered',
                         null,
                         'Face is not centred — reposition so the face is in the middle of the photo'
-                    )
+                    ),
+                    { pct: Math.round(offset * 100) }
                 );
             }
 
@@ -500,7 +527,8 @@
                 push(
                     'headTilt',
                     'warn',
-                    tf('pcWarnTilt', null, 'Head is tilted — keep your head straight and level for best results')
+                    tf('pcWarnTilt', null, 'Head is tilted — keep your head straight and level for best results'),
+                    { deg: Math.round(tiltDeg) }
                 );
             }
 
@@ -532,7 +560,8 @@
                     'pcFailFormat',
                     null,
                     'Wrong format — UAE portals only accept JPEG. Convert using Format Converter'
-                )
+                ),
+                { format: fileFormatLabel(file) }
             );
         } else {
             push(
@@ -542,7 +571,8 @@
                     'pcFailFormat',
                     null,
                     'Wrong format — UAE portals only accept JPEG. Convert using Format Converter'
-                )
+                ),
+                { format: fileFormatLabel(file) }
             );
         }
 
@@ -551,7 +581,8 @@
             push(
                 'fileSize',
                 'pass',
-                tf('pcPassFileSize', { limit: portal.limitKb, portal: portalLabel }, `Under ${portal.limitKb} KB for ${portalLabel}`)
+                tf('pcPassFileSize', { limit: portal.limitKb, portal: portalLabel }, `Under ${portal.limitKb} KB for ${portalLabel}`),
+                { size: Math.round(sizeKb), limit: portal.limitKb, portal: portalLabel }
             );
         } else {
             push(
@@ -561,12 +592,13 @@
                     'pcWarnFileSize',
                     { size: sizeKb.toFixed(0), limit: portal.limitKb, portal: portalLabel },
                     `File is ${sizeKb.toFixed(0)} KB — exceeds the ${portal.limitKb} KB limit for ${portalLabel}. Compress it using the Image Compressor`
-                )
+                ),
+                { size: Math.round(sizeKb), limit: portal.limitKb, portal: portalLabel }
             );
         }
 
         if (w >= 600 && h >= 800) {
-            push('dimensions', 'pass', tf('pcPassDimensions', { w, h }, `${w}×${h} px — meets recommended size`));
+            push('dimensions', 'pass', tf('pcPassDimensions', { w, h }, `${w}×${h} px — meets recommended size`), { w, h });
         } else if (w >= 300 && h >= 300) {
             push(
                 'dimensions',
@@ -575,7 +607,8 @@
                     'pcWarnDimensions',
                     { w, h },
                     `Image is ${w}×${h} px — 600×800 px or larger is recommended for portal uploads`
-                )
+                ),
+                { w, h }
             );
         } else {
             push(
@@ -585,7 +618,8 @@
                     'pcWarnDimensionsSmall',
                     { w, h },
                     `Image is small (${w}×${h} px) — 600×800 px or larger is recommended for portal uploads`
-                )
+                ),
+                { w, h }
             );
         }
 
@@ -609,7 +643,8 @@
                             'pcWarnBackgroundDark',
                             null,
                             'Background appears dark or coloured — use a plain white background'
-                        )
+                        ),
+                        { kind: 'dark' }
                     );
                 } else {
                     push(
@@ -619,7 +654,8 @@
                             'pcWarnBackground',
                             null,
                             'Background may not be white — UAE portals require a plain white or off-white background'
-                        )
+                        ),
+                        { kind: 'light' }
                     );
                 }
             }
@@ -681,11 +717,155 @@
         line.classList.toggle('is-active', active);
     }
 
-    function computeVerdict(checks) {
-        if (checks.some((c) => c.status === 'fail')) return 'fail';
-        if (checks.some((c) => c.status === 'skip')) return 'incomplete';
-        if (checks.some((c) => c.status === 'warn')) return 'review';
-        return 'pass';
+    function setPcStatus(text) {
+        const el = document.getElementById('pc-status');
+        if (el) el.textContent = text || '';
+    }
+
+    function isFixableId(id) {
+        return FIXABLE_ORDER.includes(id);
+    }
+
+    /**
+     * Splits check results into the UI taxonomy.
+     * - unfixable: needs a new photo (no face / several faces, eyes, tilt, glasses)
+     * - fixable: the ID photo maker can repair it
+     * - skipped / passed: shown in their own sections
+     */
+    function classifyChecks(checks) {
+        const byId = (id) => checks.find((c) => c.id === id);
+        const faceCheck = byId('faceDetected');
+        const faceOk = !faceCheck || faceCheck.status === 'pass';
+
+        const unfixable = [];
+        const fixable = [];
+        const skipped = [];
+        const passed = [];
+
+        checks.forEach((c) => {
+            if (c.status === 'pass') {
+                passed.push(c);
+                return;
+            }
+            if (c.status === 'skip') {
+                if (c.id === 'faceDetected') {
+                    unfixable.push(c);
+                    return;
+                }
+                // Without a (single) face these cannot run — the face row already explains why.
+                if (!faceOk && FACE_DEPENDENT_IDS.includes(c.id)) return;
+                skipped.push(c);
+                return;
+            }
+            // fail / warn
+            if (isFixableId(c.id)) fixable.push(c);
+            else unfixable.push(c);
+        });
+
+        unfixable.sort((a, b) => UNFIXABLE_ORDER.indexOf(a.id) - UNFIXABLE_ORDER.indexOf(b.id));
+        fixable.sort((a, b) => FIXABLE_ORDER.indexOf(a.id) - FIXABLE_ORDER.indexOf(b.id));
+        skipped.sort((a, b) => CHECK_IDS.indexOf(a.id) - CHECK_IDS.indexOf(b.id));
+
+        let verdict = 'pass';
+        if (unfixable.length) verdict = 'unfixable';
+        else if (fixable.length) verdict = 'fixable';
+        else if (skipped.length) verdict = 'incomplete';
+
+        return { verdict, unfixable, fixable, skipped, passed };
+    }
+
+    function skipThingLabel(check) {
+        return tf(`pcSkipThing_${check.id}`, null, String(check.name || check.id).toLowerCase());
+    }
+
+    /** One plain sentence per issue, with the measured values where we have them. */
+    function issueSentence(check) {
+        const d = check.data || {};
+        if (check.status === 'skip') {
+            if (check.id === 'faceDetected') {
+                return tf('pcIssueFaceNone', null, "We couldn't find a face in this photo.");
+            }
+            return tf('pcIssueSkip', { thing: skipThingLabel(check) }, `Couldn't check ${skipThingLabel(check)}`);
+        }
+        switch (check.id) {
+            case 'faceDetected':
+                return tf(
+                    'pcIssueFaceMulti',
+                    null,
+                    'More than one face was found — the photo must show only one person.'
+                );
+            case 'eyesOpen':
+                return tf('pcIssueEyes', null, 'Your eyes look closed — they need to be fully open.');
+            case 'headTilt':
+                return tf('pcIssueTilt', { deg: d.deg ?? '' }, 'Your head is tilted — keep it level.');
+            case 'glasses':
+                return tf('pcIssueGlasses', null, 'Glasses may be present — remove them for this photo.');
+            case 'background':
+                return d.kind === 'dark'
+                    ? tf(
+                          'pcIssueBgDark',
+                          null,
+                          'The background looks dark or coloured — it needs to be plain white.'
+                      )
+                    : tf('pcIssueBg', null, 'The background may not be plain white.');
+            case 'faceSize':
+                if (d.pct == null) return check.message;
+                return d.kind === 'large'
+                    ? tf(
+                          'pcIssueFaceLarge',
+                          { pct: d.pct },
+                          `Your face fills ${d.pct}% of the photo height — it is too close, aim for 55–85%.`
+                      )
+                    : tf(
+                          'pcIssueFaceSmall',
+                          { pct: d.pct },
+                          `Your face fills ${d.pct}% of the photo height — it should fill 55–85%.`
+                      );
+            case 'faceCentered':
+                return d.pct == null
+                    ? check.message
+                    : tf(
+                          'pcIssueCentered',
+                          { pct: d.pct },
+                          `Your face is ${d.pct}% off-centre — it should be in the middle.`
+                      );
+            case 'fileSize':
+                return d.size == null
+                    ? check.message
+                    : tf(
+                          'pcIssueFileSize',
+                          { size: d.size, limit: d.limit, portal: d.portal },
+                          `The file is ${d.size} KB — ${d.portal} accepts up to ${d.limit} KB.`
+                      );
+            case 'fileFormat':
+                return tf(
+                    'pcIssueFormat',
+                    { format: d.format || 'PNG' },
+                    `This is a ${d.format || 'PNG'} file — UAE portals need a JPEG.`
+                );
+            case 'dimensions':
+                return d.w == null
+                    ? check.message
+                    : tf(
+                          'pcIssueDimensions',
+                          { w: d.w, h: d.h },
+                          `The photo is ${d.w} × ${d.h} px — 600 × 800 px or larger works best.`
+                      );
+            default:
+                return check.message;
+        }
+    }
+
+    /** Passed rows: show the value where we measured one. */
+    function passedSentence(check) {
+        const d = check.data || {};
+        if (check.id === 'faceSize' && d.pct != null) {
+            return tf('pcOkFaceSize', { pct: d.pct }, `Face fills ${d.pct}% of the photo height`);
+        }
+        if (check.id === 'fileSize' && d.size != null) {
+            return tf('pcOkFileSize', { size: d.size, limit: d.limit }, `${d.size} KB — under the ${d.limit} KB limit`);
+        }
+        return check.message;
     }
 
     function safeRunCheck() {
@@ -703,13 +883,23 @@
         });
     }
 
-    function scrollToResults() {
+    function prefersReducedMotion() {
+        return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    /** Mobile: bring the verdict heading into view; every viewport: move focus to it. */
+    function scrollToResults(opts = {}) {
         const panel = document.getElementById('pc-results-panel');
-        if (!panel || panel.classList.contains('is-hidden')) return;
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        const sidebar = document.querySelector('.pc-results-sidebar');
-        if (sidebar && window.matchMedia('(max-width: 780px)').matches) {
-            sidebar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const heading = document.getElementById('pc-verdict-heading');
+        if (!panel || panel.classList.contains('is-hidden') || !heading) return;
+        if (opts.keepFocus) return;
+        if (window.matchMedia?.('(max-width: 899px)').matches) {
+            heading.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        }
+        try {
+            heading.focus({ preventScroll: true });
+        } catch {
+            heading.focus();
         }
     }
 
@@ -724,155 +914,193 @@
         return spriteIcon('alert-triangle', 'icon--warn');
     }
 
-    function setVerdictBadge(badge, iconId, iconCls, label) {
-        badge.innerHTML = spriteIcon(iconId, iconCls);
-        badge.appendChild(document.createTextNode(` ${label}`));
-    }
-
-    function renderCheckRow(check, visible) {
+    function createResultRow(check, text, modifier) {
         const li = document.createElement('li');
-        li.className = `pc-check-item pc-check-item--${check.status}`;
-        if (!visible) li.classList.add('pc-check-item--pending');
-        const tipKey = CHECK_TIP_KEYS[check.id];
-        const tipText = tipKey ? tf(tipKey, null, '') : '';
-        const tipBtn = tipText
-            ? `<span class="pc-check-tip-wrap"><button type="button" class="pc-check-tip-btn" aria-label="${tf('pcTipAria', null, 'What this check means')}">${spriteIcon('info', 'icon--info')}</button><span class="pc-check-tip-popup" role="tooltip">${tipText}</span></span>`
-            : '';
-        li.innerHTML = `
-            <span class="pc-check-icon" aria-hidden="true">${iconForStatus(check.status)}</span>
-            <div class="pc-check-body">
-                <span class="pc-check-name">${check.name}${tipBtn}</span>
-                <span class="pc-check-msg">${check.message}</span>
-            </div>`;
-        if (check.id === 'glasses' && visible) {
-            const note = document.createElement('p');
-            note.className = 'pc-check-note';
-            note.textContent = tf('pcGlassesNote', null, 'Glasses detection is approximate');
-            li.querySelector('.pc-check-body')?.appendChild(note);
-        }
-        const tipWrap = li.querySelector('.pc-check-tip-wrap');
-        if (tipWrap) {
-            const btn = tipWrap.querySelector('.pc-check-tip-btn');
-            btn?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                document.querySelectorAll('.pc-check-tip-wrap.is-open').forEach((el) => {
-                    if (el !== tipWrap) el.classList.remove('is-open');
-                });
-                tipWrap.classList.toggle('is-open');
-            });
-        }
+        li.className = `pc-issue pc-issue--${modifier || check.status}`;
+        const icon = document.createElement('span');
+        icon.className = 'pc-issue__icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = iconForStatus(check.status);
+        const body = document.createElement('span');
+        body.className = 'pc-issue__text';
+        body.textContent = text;
+        li.append(icon, body);
         return li;
     }
 
-    function animateResults(checks, passed, total) {
-        const list = document.getElementById('pc-check-list');
-        const badge = document.getElementById('pc-verdict-badge');
-        const score = document.getElementById('pc-score');
-        const panel = document.getElementById('pc-results-panel');
-        const empty = document.getElementById('pc-results-empty');
-
-        list.innerHTML = '';
-        panel?.classList.remove('is-hidden');
-        empty?.classList.add('is-hidden');
-        badge.textContent = '';
-        badge.className = 'pc-verdict-badge';
-        score.textContent = '';
-        score.className = 'pc-score';
-
-        checks.forEach((check, i) => {
-            const li = renderCheckRow(check, false);
-            list.appendChild(li);
-            setTimeout(() => {
-                li.classList.remove('pc-check-item--pending');
-                li.classList.add('pc-check-item--reveal');
-            }, i * STAGGER_MS);
-        });
-
-        const summaryDelay = checks.length * STAGGER_MS + 200;
-        setTimeout(() => {
-            const verdict = computeVerdict(checks);
-            const fixCount = checks.filter((c) => c.status === 'fail' || c.status === 'warn').length;
-            const skipCount = checks.filter((c) => c.status === 'skip').length;
-            const failedIds = checksCsv(checks, ['fail', 'warn']);
-            const unverifiedIds = checksCsv(checks, 'skip');
-            lastFailedChecks = failedIds;
-            lastChecks = checks;
-            lastBgStatus = checks.find((c) => c.id === 'background')?.status || null;
-            if (verdict === 'fail') {
-                setVerdictBadge(badge, 'x-circle', 'icon--error', tf('pcFail', null, 'FAIL'));
-                badge.classList.add('pc-verdict-badge--fail');
-                score.textContent = thingsToFixMessage(fixCount);
-                score.classList.add('pc-score--fail');
-            } else if (verdict === 'incomplete') {
-                setVerdictBadge(badge, 'circle-help', 'icon--muted', tf('pcIncomplete', null, 'INCOMPLETE'));
-                badge.classList.add('pc-verdict-badge--review');
-                score.textContent = tf(
-                    'pcScoreIncomplete',
-                    { count: skipCount, passed, total },
-                    `Could not check ${skipCount} items — try a clearer, front-facing photo`
-                );
-                score.classList.add('pc-score--review');
-            } else if (verdict === 'review') {
-                setVerdictBadge(badge, 'alert-triangle', 'icon--warn', tf('pcReview', null, 'REVIEW'));
-                badge.classList.add('pc-verdict-badge--review');
-                score.textContent = thingsToFixMessage(fixCount);
-                score.classList.add('pc-score--review');
-            } else {
-                setVerdictBadge(badge, 'check-circle', 'icon--success', tf('pcPass', null, 'PASS'));
-                badge.classList.add('pc-verdict-badge--pass');
-                score.textContent = tf('pcScorePass', { passed, total }, 'Ready to upload');
-                score.classList.add('pc-score--pass');
-            }
-            trackPc('photo_check_result', {
-                preset: lastPresetId,
-                verdict: analyticsVerdict(verdict),
-                failed_checks: failedIds,
-                unverified_checks: unverifiedIds,
-            });
-            updateCta(checks, verdict);
-            scrollToResults();
-        }, summaryDelay);
+    /** Creates a missing results node so the checker still works if the markup lags behind. */
+    function ensureNode(id, tag, className, parent, before) {
+        let el = document.getElementById(id);
+        if (el) return el;
+        if (!parent) return null;
+        el = document.createElement(tag);
+        el.id = id;
+        if (className) el.className = className;
+        if (before && before.parentNode === parent) parent.insertBefore(el, before);
+        else parent.appendChild(el);
+        return el;
     }
 
-    function updateCta(checks, verdict) {
+    function ensureResultsDom() {
+        const panel = document.getElementById('pc-results-panel');
+        if (!panel) return null;
+        const cta = document.getElementById('pc-cta-wrap');
+        const heading = ensureNode('pc-verdict-heading', 'h2', 'pc-verdict-heading', panel, panel.firstChild);
+        heading?.setAttribute('tabindex', '-1');
+        ensureNode('pc-verdict-sub', 'p', 'pc-verdict-sub', panel, heading?.nextSibling || null);
+        const issues = ensureNode('pc-issues-list', 'ul', 'pc-issues-list', panel, cta);
+        issues?.setAttribute('aria-label', tf('pcIssuesAria', null, 'Issues found'));
+        let passedDetails = document.getElementById('pc-passed-details');
+        if (!passedDetails) {
+            passedDetails = ensureNode('pc-passed-details', 'details', 'pc-passed', panel, cta);
+        }
+        if (passedDetails) {
+            if (!passedDetails.querySelector('summary')) {
+                const sum = document.createElement('summary');
+                sum.id = 'pc-passed-summary';
+                passedDetails.prepend(sum);
+            }
+            ensureNode('pc-passed-list', 'ul', 'pc-passed__list', passedDetails);
+        }
+        let ctaWrap = cta;
+        if (!ctaWrap) ctaWrap = ensureNode('pc-cta-wrap', 'div', 'pc-cta-wrap', panel);
+        ensureNode('pc-cta-btn', 'button', 'btn-primary btn-block pc-cta-btn', ctaWrap)?.setAttribute('type', 'button');
+        const secondary = ensureNode(
+            'pc-cta-secondary-btn',
+            'button',
+            'btn-secondary btn-block pc-cta-secondary-btn is-hidden',
+            ctaWrap
+        );
+        secondary?.setAttribute('type', 'button');
+        return panel;
+    }
+
+    function hideLegacyResultNodes() {
+        ['pc-verdict-badge', 'pc-score', 'pc-check-list', 'pc-studio-fixes', 'pc-cta-hint', 'pc-results-empty'].forEach(
+            (id) => document.getElementById(id)?.classList.add('is-hidden')
+        );
+    }
+
+    function setVerdictClass(modifier) {
+        ['pass', 'warn', 'error', 'muted'].forEach((m) => {
+            document.getElementById('pc-verdict-heading')?.classList.toggle(`pc-verdict--${m}`, m === modifier);
+            document.getElementById('pc-verdict')?.classList.toggle(`pc-verdict--${m}`, m === modifier);
+        });
+    }
+
+    function renderResults(checks, opts = {}) {
+        const panel = ensureResultsDom();
+        if (!panel) return;
+        hideLegacyResultNodes();
+
+        const model = classifyChecks(checks);
+        const { verdict } = model;
+        const total = checks.length;
+        const passedCount = model.passed.length;
+        const fixCount = model.fixable.length;
+        const failedIds = checksCsv(checks, ['fail', 'warn']);
+        const unverifiedIds = checksCsv(checks, 'skip');
+        lastFailedChecks = failedIds;
+        lastChecks = checks;
+        lastVerdict = verdict;
+        lastBgStatus = checks.find((c) => c.id === 'background')?.status || null;
+
+        panel.classList.remove('is-hidden');
+
+        const heading = document.getElementById('pc-verdict-heading');
+        const sub = document.getElementById('pc-verdict-sub');
+        let headingText = '';
+        let subText = '';
+        let modifier = 'pass';
+        if (verdict === 'unfixable') {
+            headingText = tf('pcVerdictUnusable', null, "This photo can't be used");
+            subText = issueSentence(model.unfixable[0]);
+            modifier = 'error';
+        } else if (verdict === 'fixable') {
+            headingText = thingsToFixMessage(fixCount);
+            subText = tf('pcVerdictFixSub', null, 'As it is, ICA will likely reject this photo.');
+            modifier = 'warn';
+        } else if (verdict === 'incomplete') {
+            headingText = tf('pcVerdictIncomplete', null, "Some checks couldn't run");
+            subText = tf('pcVerdictIncompleteSub', null, 'Use a clear, front-facing photo in good light.');
+            modifier = 'muted';
+        } else {
+            headingText = tf('pcVerdictPass', null, 'Ready to upload');
+            modifier = 'pass';
+        }
+        if (heading) {
+            heading.textContent = headingText;
+            heading.className = 'pc-verdict-heading';
+            heading.setAttribute('tabindex', '-1');
+        }
+        setVerdictClass(modifier);
+        if (sub) {
+            sub.textContent = subText;
+            sub.classList.toggle('is-hidden', !subText);
+        }
+
+        // Issues: unfixable first, then fixable in fixed order, then skips.
+        const issuesList = document.getElementById('pc-issues-list');
+        if (issuesList) {
+            issuesList.innerHTML = '';
+            const rows = [...model.unfixable, ...model.fixable, ...model.skipped];
+            rows.forEach((c) => issuesList.appendChild(createResultRow(c, issueSentence(c))));
+            issuesList.classList.toggle('is-hidden', rows.length === 0);
+        }
+
+        // Passed: collapsed by default.
+        const passedDetails = document.getElementById('pc-passed-details');
+        const passedList = document.getElementById('pc-passed-list');
+        if (passedDetails && passedList) {
+            passedList.innerHTML = '';
+            model.passed.forEach((c) => passedList.appendChild(createResultRow(c, passedSentence(c), 'pass')));
+            const summary = passedDetails.querySelector('summary');
+            if (summary) {
+                summary.textContent =
+                    passedCount === 1
+                        ? tf('pcPassedSummaryOne', { n: 1 }, '1 check passed')
+                        : tf('pcPassedSummaryOther', { n: passedCount }, `${passedCount} checks passed`);
+            }
+            passedDetails.open = false;
+            passedDetails.classList.toggle('is-hidden', passedCount === 0);
+        }
+
+        trackPc('photo_check_result', {
+            preset: lastPresetId,
+            verdict: analyticsVerdict(verdict),
+            failed_checks: failedIds,
+            unverified_checks: unverifiedIds,
+        });
+        updateCta(verdict);
+        scrollToResults(opts);
+        return { passed: passedCount, total };
+    }
+
+    function updateCta(verdict) {
         const wrap = document.getElementById('pc-cta-wrap');
         const btn = document.getElementById('pc-cta-btn');
-        const fixesEl = document.getElementById('pc-studio-fixes');
-        const hintEl = document.getElementById('pc-cta-hint');
+        const secondary = document.getElementById('pc-cta-secondary-btn');
         if (!wrap || !btn) return;
 
         wrap.classList.remove('is-hidden');
-        fixesEl?.classList.add('is-hidden');
-        if (fixesEl) fixesEl.textContent = '';
-        if (hintEl) {
-            hintEl.textContent = '';
-            hintEl.classList.add('is-hidden');
-        }
+        secondary?.classList.add('is-hidden');
 
         if (verdict === 'pass') {
-            btn.textContent = tf('pcSendStudio', null, 'Send to ID Photo Studio');
-            btn.dataset.action = 'pass';
+            btn.textContent = tf('pcCtaPrintSheet', null, 'Download a print sheet');
+            btn.dataset.action = 'print';
+            if (secondary) {
+                secondary.textContent = tf('pcCheckAnother', null, 'Check another photo');
+                secondary.dataset.action = 'reset';
+                secondary.classList.remove('is-hidden');
+            }
+        } else if (verdict === 'fixable') {
+            // Only fixable problems: the maker can repair them.
+            btn.textContent = tf('pcFixStudio', null, 'Fix in ID photo maker');
+            btn.dataset.action = 'fix';
         } else {
-            btn.textContent = tf('pcFixStudio', null, 'Fix in ID Photo Studio');
-            btn.dataset.action = verdict;
-            if (verdict === 'review' && hintEl) {
-                hintEl.textContent = tf(
-                    'pcCtaReviewHint',
-                    null,
-                    'Photo may be accepted — send to ID Photo Studio to optimise'
-                );
-                hintEl.classList.remove('is-hidden');
-            }
-            const fixLines = [];
-            checks.forEach((c) => {
-                if ((c.status === 'warn' || c.status === 'fail') && STUDIO_FIX_KEYS[c.id]) {
-                    fixLines.push(tf(STUDIO_FIX_KEYS[c.id], null, c.name));
-                }
-            });
-            if (fixLines.length && fixesEl) {
-                fixesEl.classList.remove('is-hidden');
-                fixesEl.innerHTML = `<strong>${tf('pcStudioCanFix', null, 'ID Photo Studio can help with:')}</strong><ul>${fixLines.map((l) => `<li>${l}</li>`).join('')}</ul>`;
-            }
+            // Needs a new photo (or a clearer one): no maker button.
+            btn.textContent = tf('pcCheckAnother', null, 'Check another photo');
+            btn.dataset.action = 'reset';
         }
     }
 
@@ -887,10 +1115,11 @@
         const gen = ++checkGen;
 
         const runBtn = document.getElementById('pc-run-btn');
-        const statusEl = document.getElementById('pc-status');
         window.__NEXUS_WORK_BUSY = true;
         if (runBtn) runBtn.disabled = true;
-        statusEl.textContent = tf('pcStatusChecking', null, 'Running compliance checks…');
+        setPcStatus(tf('pcStatusChecking', null, 'Running compliance checks…'));
+        // Changing the preset re-runs the check — keep keyboard focus on the select.
+        const keepFocus = document.activeElement?.id === 'pc-portal-select';
 
         const portalId = document.getElementById('pc-portal-select')?.value || 'emirates-ica';
 
@@ -948,7 +1177,7 @@
                         tf(
                             'pcWebglUnsupported',
                             null,
-                            'Face detection needs WebGL on this device. Use the manual checklist, or open ID Photo Studio.'
+                            'Face detection needs WebGL on this device. Use the manual checklist, or open ID photo maker.'
                         ),
                         'warn'
                     );
@@ -975,15 +1204,15 @@
             if (runBtn) runBtn.disabled = false;
             return;
         }
-        const passed = checks.filter((c) => c.status === 'pass').length;
-        animateResults(checks, passed, checks.length);
+        renderResults(checks, { keepFocus });
 
-        statusEl.textContent = tf('pcStatusDone', null, 'Check complete.');
+        setPcStatus('');
         window.__NEXUS_WORK_BUSY = false;
         if (runBtn) runBtn.disabled = false;
     }
 
-    async function sendToPassportStudio() {
+    /** @param {'fix'|'print'} mode — 'print' opens the maker's print panel for a photo that already passes. */
+    async function sendToPassportStudio(mode = 'fix') {
         if (!currentFile) return;
         trackPc('photo_fix_clicked', {
             preset: lastPresetId || document.getElementById('pc-portal-select')?.value || 'emirates-ica',
@@ -995,11 +1224,13 @@
             if (window.NexusPassportStudio?.loadPhoto) {
                 const forceWhite = lastBgStatus === 'warn' || lastBgStatus === 'skip';
                 await window.NexusPassportStudio.loadPhoto(currentFile, 'uae-emirates', {
-                    whiteBackground: forceWhite || undefined,
+                    // A passing photo already has a white background — do not ask for the AI model.
+                    whiteBackground: mode === 'print' ? false : forceWhite || undefined,
                     runPrecheck: true,
+                    openPrintPanel: mode === 'print',
                 });
             } else {
-                toast(tf('pcStudioUnavailable', null, 'ID Photo Studio is not ready. Refresh and try again.'), 'error');
+                toast(tf('pcStudioUnavailable', null, 'ID photo maker is not ready. Refresh and try again.'), 'error');
             }
         } catch (err) {
             const name = err?.name || '';
@@ -1018,7 +1249,7 @@
                           null,
                           'This photo could not be decoded. Try a JPEG or PNG export from your camera roll.'
                       )
-                    : tf('pcStudioUnavailable', null, 'Could not open ID Photo Studio.'),
+                    : tf('pcStudioUnavailable', null, 'Could not open ID photo maker.'),
                 'error'
             );
         }
@@ -1028,9 +1259,19 @@
         releasePreview();
         setPreviewVisible(false);
         resetResults();
-        document.getElementById('pc-status').textContent = '';
+        setPcStatus('');
         const runBtn = document.getElementById('pc-run-btn');
         if (runBtn) runBtn.disabled = true;
+        lastVerdict = null;
+        lastChecks = null;
+    }
+
+    function onCtaAction(action) {
+        if (action === 'reset') {
+            resetAll();
+            return;
+        }
+        sendToPassportStudio(action === 'print' ? 'print' : 'fix').catch(() => {});
     }
 
     function handleIncomingFile(file, source) {
@@ -1068,12 +1309,16 @@
             safeRunCheck();
         });
         document.getElementById('pc-reset-btn')?.addEventListener('click', resetAll);
-        document.getElementById('pc-cta-btn')?.addEventListener('click', () => {
-            sendToPassportStudio().catch(() => {});
-        });
-
-        document.addEventListener('click', () => {
-            document.querySelectorAll('.pc-check-tip-wrap.is-open').forEach((el) => el.classList.remove('is-open'));
+        // CTA buttons may be (re)created by ensureResultsDom, so delegate from the wrapper/document.
+        document.addEventListener('click', (e) => {
+            const target = e.target instanceof Element ? e.target : null;
+            if (!target) return;
+            const cta = target.closest('#pc-cta-btn, #pc-cta-secondary-btn');
+            if (cta) {
+                onCtaAction(cta.dataset.action || 'fix');
+                return;
+            }
+            if (target.closest('[data-pc-reset]')) resetAll();
         });
     });
 
@@ -1081,7 +1326,7 @@
         return loadPhotoFile(file, 'paste');
     };
 
-    /** Shared helpers for ID Photo Studio pre-download checks (same maths as checker). */
+    /** Shared helpers for ID photo maker pre-download checks (same maths as checker). */
     window.NexusPhotoChecker = {
         faceSizeRatio,
         faceHeightWithHair,

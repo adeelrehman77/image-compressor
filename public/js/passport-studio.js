@@ -60,6 +60,64 @@
         },
     };
 
+    /** Phase 5 "Photo for" rows — portrait presets only, in display order. */
+    const PHOTO_FOR = [
+        { id: 'uae-emirates', nameKey: 'passportForUae', nameFallback: 'UAE Emirates ID / ICA', dims: '35 × 45 mm' },
+        { id: 'india-passport-seva', nameKey: 'passportForIndiaSeva', nameFallback: 'India passport (Seva)' },
+        { id: 'india-oci-vfs', nameKey: 'passportForIndiaOci', nameFallback: 'India OCI / VFS' },
+    ];
+    const DEFAULT_PRESET_ID = 'uae-emirates';
+    const ZOOM_STEP = 0.1;
+    const VERDICT_DELAY_MS = 450;
+
+    function specLine(presetId) {
+        const preset = PRESET_CONFIG[presetId];
+        if (!preset) return '';
+        const entry = PHOTO_FOR.find((p) => p.id === presetId);
+        const dims = entry?.dims || `${preset.export.w} × ${preset.export.h} px`;
+        const kb = Math.round(preset.export.maxBytes / 1024);
+        return tf('passportSpecLine', { dims, kb }, `${dims} · JPEG · up to ${kb} KB`);
+    }
+
+    /** "{n} thing(s) to fix" — same plural rules as the Photo Checker. */
+    function thingsToFix(count) {
+        const n = Number(count) || 0;
+        const loc = (window.__NEXUS_LOCALE || document.documentElement.getAttribute('lang') || 'en')
+            .toLowerCase()
+            .startsWith('ar')
+            ? 'ar'
+            : 'en';
+        const fallback = `${n} thing${n === 1 ? '' : 's'} to fix`;
+        try {
+            const cat = new Intl.PluralRules(loc).select(n);
+            if (loc === 'ar') {
+                const key =
+                    {
+                        zero: 'pcThingsToFixZero',
+                        one: 'pcThingsToFixOne',
+                        two: 'pcThingsToFixTwo',
+                        few: 'pcThingsToFixFew',
+                        many: 'pcThingsToFixMany',
+                        other: 'pcThingsToFixOther',
+                    }[cat] || 'pcThingsToFixOther';
+                return tf(key, { count: n }, fallback);
+            }
+            return cat === 'one'
+                ? tf('pcThingsToFixOne', { count: n }, fallback)
+                : tf('pcThingsToFixOther', { count: n }, fallback);
+        } catch {
+            return fallback;
+        }
+    }
+
+    function prefersReducedMotion() {
+        return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function spriteIcon(id, cls) {
+        return `<svg class="icon ${cls}" aria-hidden="true"><use href="/icons/sprite.svg#${id}"></use></svg>`;
+    }
+
     const state = {
         sourceBitmap: null,
         bitmap: null,
@@ -77,6 +135,13 @@
         frameMessage: '',
         lastExportMeta: null,
         whiteBgGen: 0,
+        /** Face box (in state.bitmap pixels) from the last auto-fit; drives the head-size label. */
+        faceBox: null,
+        lastClamp: null,
+        /** White background requested but the AI model is not cached — waiting for consent. */
+        bgConsentPending: false,
+        verdictGen: 0,
+        verdictTimer: null,
     };
 
     const els = {};
@@ -101,9 +166,35 @@
 
     function setWhiteBgError(msg) {
         const el = document.getElementById('passport-white-bg-error');
+        if (el) {
+            el.textContent = msg || '';
+            el.classList.toggle('is-hidden', !msg);
+        }
+        document.getElementById('passport-bg-retry-btn')?.classList.toggle('is-hidden', !msg);
+    }
+
+    /** Success / "kept as is" line under the white background switch. */
+    function setBgResult(kind) {
+        const el = document.getElementById('passport-bg-result');
         if (!el) return;
-        el.textContent = msg || '';
-        el.classList.toggle('is-hidden', !msg);
+        const text =
+            kind === 'done'
+                ? tf('passportBgDone', null, 'The background is now white.')
+                : kind === 'off'
+                  ? tf('passportBgOffKept', null, 'The background was left as in your photo.')
+                  : '';
+        el.textContent = text;
+        el.classList.toggle('is-hidden', !text);
+        el.classList.toggle('passport-bg-result--success', kind === 'done');
+    }
+
+    function showBgConsent(show) {
+        state.bgConsentPending = !!show;
+        document.getElementById('passport-bg-consent')?.classList.toggle('is-hidden', !show);
+    }
+
+    function isBgModelCached() {
+        return !!window.NexusTools?.isBgModelCached?.();
     }
 
     function setBgProgress(visible, pct, label) {
@@ -130,10 +221,18 @@
         }
         state.croppedPortrait = null;
         state.whiteBgFailed = false;
+        state.faceBox = null;
+        state.lastClamp = null;
+        clearTimeout(state.verdictTimer);
+        state.verdictGen += 1;
         setWhiteBgError('');
+        setBgResult(null);
+        showBgConsent(false);
         setFrameMessage('');
         setBgProgress(false);
         clearPrecheck();
+        updateHeadPct();
+        updateDownloadButton(null, null);
     }
 
     function releaseCanvas(canvas) {
@@ -179,8 +278,10 @@
         const toggle = document.getElementById('passport-white-bg');
         const show = !!(preset && preset.portrait && preset.whiteBgDefault !== false);
         row?.classList.toggle('is-hidden', !show);
-        if (toggle && show) {
-            toggle.checked = !!state.whiteBackground;
+        if (toggle) {
+            toggle.setAttribute('role', 'switch');
+            if (show) toggle.checked = !!state.whiteBackground;
+            toggle.setAttribute('aria-checked', String(!!toggle.checked));
         }
     }
 
@@ -201,8 +302,42 @@
         state.zoom = clamped.zoom;
         state.panX = clamped.panX;
         state.panY = clamped.panY;
+        state.lastClamp = { drawH: clamped.drawH, destH };
         if (els.zoom) els.zoom.value = String(clamped.zoom);
         return clamped;
+    }
+
+    /** Crown-to-chin share of the frame, from the framing transform (not a fresh detection). */
+    function updateHeadPct() {
+        const label = document.getElementById('passport-head-pct');
+        const box = state.faceBox;
+        const c = state.lastClamp;
+        const bmp = state.bitmap;
+        let pct = null;
+        if (box && c && bmp && bmp.height && c.destH) {
+            // face-api box ≈ eyebrows→chin; crown ≈ top − 0.5×height (same estimate as the framing maths).
+            const crownToChin = 1.5 * box.height;
+            pct = Math.round(((crownToChin * (c.drawH / bmp.height)) / c.destH) * 100);
+        }
+        if (label) {
+            label.textContent =
+                pct == null
+                    ? tf('passportHeadPctNone', null, 'Head size —')
+                    : tf('passportHeadPct', { pct }, `Head size ${pct}%`);
+            if (pct == null) label.removeAttribute('data-state');
+            else label.dataset.state = pct >= 70 && pct <= 80 ? 'ok' : 'off';
+        }
+        updateZoomButtons();
+        return pct;
+    }
+
+    function updateZoomButtons() {
+        const min = parseFloat(els.zoom?.min) || 1;
+        const max = parseFloat(els.zoom?.max) || 3;
+        const has = !!state.bitmap;
+        if (els.zoomMinus) els.zoomMinus.disabled = !has || state.zoom <= min + 0.001;
+        if (els.zoomPlus) els.zoomPlus.disabled = !has || state.zoom >= max - 0.001;
+        if (els.autofitBtn) els.autofitBtn.disabled = !has;
     }
 
     function drawCropToContext(ctx, bitmap, destW, destH) {
@@ -226,6 +361,7 @@
         canvas.height = ch;
         const ctx = canvas.getContext('2d');
         drawCropToContext(ctx, state.bitmap, cw, ch);
+        updateHeadPct();
     }
 
     async function canvasToBlob(canvas, mime, quality) {
@@ -273,12 +409,17 @@
         const preset = getPreset();
         const { w, h } = preset.export;
         const canvas = makeExportCanvas(w, h);
-        const ctx = canvas.getContext('2d');
+        // Pre-check reads pixels via getImageData — opt into the frequent-read path.
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         drawCropToContext(ctx, state.bitmap, w, h);
         return { canvas, w, h, mime: preset.export.mime, maxBytes: preset.export.maxBytes };
     }
 
-    async function renderDigitalExport() {
+    /**
+     * @param {{ allowOversize?: boolean }} [opts] — allowOversize returns the smallest encode even if it
+     * exceeds the portal limit (the verdict card already tells the user, "Download anyway" proceeds).
+     */
+    async function renderDigitalExport(opts = {}) {
         const rendered = await renderExportCanvas();
         if (!rendered) return null;
         const { canvas, mime, maxBytes, w, h } = rendered;
@@ -287,7 +428,7 @@
             if (maxBytes && blob.size > maxBytes) {
                 blob = await compressCanvasToLimit(canvas, mime, maxBytes);
             }
-            if (maxBytes && blob.size > maxBytes) {
+            if (maxBytes && blob.size > maxBytes && !opts.allowOversize) {
                 throw new Error(
                     `Could not compress below ${Math.round(maxBytes / 1024)} KB — try a simpler background.`
                 );
@@ -299,8 +440,8 @@
         }
     }
 
-    async function refreshCroppedPortrait() {
-        const blob = await renderDigitalExport();
+    async function refreshCroppedPortrait(opts = {}) {
+        const blob = await renderDigitalExport(opts);
         if (!blob) return null;
         state.croppedPortrait = blob;
         return state.croppedPortrait;
@@ -314,7 +455,23 @@
         const el = document.getElementById('passport-precheck');
         if (el) {
             el.innerHTML = '';
+            el.removeAttribute('aria-busy');
             el.classList.add('is-hidden');
+        }
+    }
+
+    function showPrecheckChecking() {
+        const el = document.getElementById('passport-precheck');
+        if (!el) return;
+        el.classList.remove('is-hidden');
+        el.setAttribute('aria-busy', 'true');
+        // Keep the previous verdict on screen while re-checking; only show text on first run.
+        if (!el.firstChild) {
+            el.className = 'passport-precheck';
+            const p = document.createElement('p');
+            p.className = 'passport-precheck__verdict';
+            p.textContent = tf('passportPrecheckChecking', null, 'Checking your photo…');
+            el.appendChild(p);
         }
     }
 
@@ -322,14 +479,44 @@
         const el = document.getElementById('passport-precheck');
         if (!el) return;
         el.classList.remove('is-hidden');
-        const verdictClass = result.ok ? 'passport-precheck--ok' : 'passport-precheck--fix';
-        const issues = (result.issues || [])
-            .map((line) => `<li>${line}</li>`)
-            .join('');
-        el.className = `passport-precheck ${verdictClass}`;
-        el.innerHTML = `<p class="passport-precheck__verdict">${result.verdict}</p>${
-            issues ? `<ul class="passport-precheck__list">${issues}</ul>` : ''
-        }`;
+        el.removeAttribute('aria-busy');
+        el.className = `passport-precheck ${result.ok ? 'passport-precheck--ok' : 'passport-precheck--fix'}`;
+        el.innerHTML = '';
+        const verdict = document.createElement('p');
+        verdict.className = 'passport-precheck__verdict';
+        verdict.innerHTML = result.ok
+            ? spriteIcon('check-circle', 'icon--success')
+            : spriteIcon('alert-triangle', 'icon--warn');
+        verdict.appendChild(document.createTextNode(` ${result.verdict}`));
+        el.appendChild(verdict);
+        if (result.issues?.length) {
+            const ul = document.createElement('ul');
+            ul.className = 'passport-precheck__list';
+            result.issues.forEach((line) => {
+                const li = document.createElement('li');
+                li.textContent = line;
+                ul.appendChild(li);
+            });
+            el.appendChild(ul);
+        }
+    }
+
+    function updateDownloadButton(blob, ok) {
+        const btn = els.exportBtn;
+        if (!btn) return;
+        if (!blob) {
+            btn.textContent = tf('passportDownloadDigital', null, 'Download photo');
+            btn.classList.add('btn-primary');
+            btn.classList.remove('btn-secondary');
+            return;
+        }
+        const size = Math.round(blob.size / 1024);
+        btn.textContent =
+            ok === false
+                ? tf('passportDownloadAnyway', { size }, `Download anyway (${size} KB)`)
+                : tf('passportDownloadPhoto', { size }, `Download photo (${size} KB)`);
+        btn.classList.toggle('btn-primary', ok !== false);
+        btn.classList.toggle('btn-secondary', ok === false);
     }
 
     /**
@@ -338,7 +525,7 @@
      * (face-api box ≈ eyebrows→chin; crown ≈ top − 0.5×height). Centering /
      * size thresholds match Photo Checker where applicable.
      */
-    async function runPreDownloadChecks(blob) {
+    async function runPreDownloadChecks(blob, opts = {}) {
         const rendered = await renderExportCanvas();
         if (!rendered) return null;
         const { canvas, w, h, maxBytes } = rendered;
@@ -433,60 +620,153 @@
                 ok,
                 verdict: ok
                     ? tf('passportPrecheckReady', null, 'Ready to upload')
-                    : tf(
-                          'passportPrecheckFix',
-                          { n: issues.length },
-                          `${issues.length} thing${issues.length === 1 ? '' : 's'} to fix`
-                      ),
+                    : thingsToFix(issues.length),
                 issues,
             };
-            renderPrecheck(result);
+            if (!opts.isStale?.()) renderPrecheck(result);
             return result;
         } finally {
             releaseCanvas(canvas);
         }
     }
 
-    async function generatePrintSheet() {
-        if (!ensureExportReady()) return;
-        await runPreDownloadChecks();
+    /** Debounced re-check of the current crop: updates the verdict card and the Download label. */
+    function scheduleVerdict(delay = VERDICT_DELAY_MS) {
+        clearTimeout(state.verdictTimer);
+        state.verdictGen += 1;
+        if (!state.bitmap || !getPreset()) return;
+        showPrecheckChecking();
+        state.verdictTimer = setTimeout(() => {
+            refreshVerdict().catch((err) => console.warn('[passport-studio] verdict failed:', err));
+        }, delay);
+    }
 
-        const preset = getPreset();
-        const portrait = state.croppedPortrait || (await refreshCroppedPortrait());
-        if (!portrait) return;
-        const portraitBitmap = await decodeBitmap(portrait);
-        const { photoW, photoH, cols, rows } = preset.print;
+    async function refreshVerdict() {
+        clearTimeout(state.verdictTimer);
+        const gen = ++state.verdictGen;
+        if (!state.bitmap || !getPreset()) return null;
+        // The white-background pass reschedules this when it finishes.
+        if (state.whiteBgBusy) return null;
+        const isStale = () => gen !== state.verdictGen;
+        showPrecheckChecking();
+        let blob = null;
+        try {
+            blob = await renderDigitalExport({ allowOversize: true });
+        } catch (err) {
+            console.warn('[passport-studio] export for verdict failed:', err);
+        }
+        if (isStale()) return null;
+        if (blob) state.croppedPortrait = blob;
+        let result = null;
+        try {
+            result = await runPreDownloadChecks(blob, { isStale });
+        } catch (err) {
+            console.warn('[passport-studio] precheck failed:', err);
+        }
+        if (isStale()) return null;
+        updateDownloadButton(blob, result ? result.ok : null);
+        return result;
+    }
+
+    /** Pan/zoom/auto-fit/background changed — drop cached exports and re-check shortly. */
+    function onFramingChanged() {
+        state.croppedPortrait = null;
+        scheduleVerdict();
+    }
+
+    async function ensureCroppedPortrait() {
+        return state.croppedPortrait || (await refreshCroppedPortrait({ allowOversize: true }));
+    }
+
+    function getPrintSelection() {
+        const checked = document.querySelector('input[name="passport-print-layout"]:checked');
+        const raw = checked?.value || document.getElementById('passport-print-layout')?.value || '4x6-4';
+        const layoutKey = PRINT_LAYOUTS[raw] ? raw : '4x6-4';
+        return {
+            layoutKey,
+            layout: PRINT_LAYOUTS[layoutKey],
+            cropMarks: !!document.getElementById('passport-crop-marks')?.checked,
+        };
+    }
+
+    function drawPrintSheet(portraitBitmap, preset, layout, showCropMarks) {
+        const { photoW, photoH } = preset.print;
+        const { sheetW, sheetH, cols, rows } = layout;
+        const sheet = makeExportCanvas(sheetW, sheetH);
+        const ctx = sheet.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sheetW, sheetH);
 
         const gridW = cols * photoW;
         const gridH = rows * photoH;
-        const offsetX = Math.round((SHEET_W - gridW) / 2);
-        const offsetY = Math.round((SHEET_H - gridH) / 2);
+        const offsetX = Math.round((sheetW - gridW) / 2);
+        const offsetY = Math.round((sheetH - gridH) / 2);
+
+        for (let row = 0; row < rows; row++) {
+            for (let col = 0; col < cols; col++) {
+                const x = offsetX + col * photoW;
+                const y = offsetY + row * photoH;
+                ctx.drawImage(portraitBitmap, x, y, photoW, photoH);
+                ctx.strokeStyle = BORDER_COLOR;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x + 0.5, y + 0.5, photoW - 1, photoH - 1);
+                if (showCropMarks) {
+                    const mark = 12;
+                    ctx.strokeStyle = '#888';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(x - mark, y);
+                    ctx.lineTo(x, y);
+                    ctx.moveTo(x, y - mark);
+                    ctx.lineTo(x, y);
+                    ctx.moveTo(x + photoW, y);
+                    ctx.lineTo(x + photoW + mark, y);
+                    ctx.moveTo(x + photoW, y - mark);
+                    ctx.lineTo(x + photoW, y);
+                    ctx.moveTo(x - mark, y + photoH);
+                    ctx.lineTo(x, y + photoH);
+                    ctx.moveTo(x, y + photoH);
+                    ctx.lineTo(x, y + photoH + mark);
+                    ctx.moveTo(x + photoW, y + photoH);
+                    ctx.lineTo(x + photoW + mark, y + photoH);
+                    ctx.moveTo(x + photoW, y + photoH);
+                    ctx.lineTo(x + photoW, y + photoH + mark);
+                    ctx.stroke();
+                }
+            }
+        }
+        return sheet;
+    }
+
+    function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(reader.error || new Error('Could not read photo'));
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    /** "Save as JPEG": download the selected sheet layout at 300 DPI. */
+    async function generatePrintSheet() {
+        if (!ensureExportReady()) return;
+
+        const preset = getPreset();
+        const { layoutKey, layout, cropMarks } = getPrintSelection();
+        const portrait = await ensureCroppedPortrait();
+        if (!portrait) return;
+        const portraitBitmap = await decodeBitmap(portrait);
 
         let sheet = null;
         try {
-            sheet = makeExportCanvas(SHEET_W, SHEET_H);
-            const ctx = sheet.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, SHEET_W, SHEET_H);
-
-            for (let row = 0; row < rows; row++) {
-                for (let col = 0; col < cols; col++) {
-                    const x = offsetX + col * photoW;
-                    const y = offsetY + row * photoH;
-                    ctx.drawImage(portraitBitmap, x, y, photoW, photoH);
-                    ctx.strokeStyle = BORDER_COLOR;
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(x + 0.5, y + 0.5, photoW - 1, photoH - 1);
-                }
-            }
-
+            sheet = drawPrintSheet(portraitBitmap, preset, layout, cropMarks);
             const blob = await canvasToBlob(sheet, 'image/jpeg', 0.95);
-            downloadBlob(blob, `passport-print-sheet-4x6-${state.presetId}.jpg`, 'passport-studio');
+            downloadBlob(blob, `passport-print-sheet-${layoutKey}-${state.presetId}.jpg`, 'passport-studio');
             setStatus(
                 tf(
                     'passportStatusPrintReady',
-                    { count: cols * rows, dpi: SHEET_DPI, w: SHEET_W, h: SHEET_H },
-                    `4×6 sheet ready — ${cols * rows} photos at ${SHEET_DPI} DPI (${SHEET_W}×${SHEET_H} px).`
+                    { count: layout.cols * layout.rows, dpi: SHEET_DPI, w: layout.sheetW, h: layout.sheetH },
+                    `Print sheet ready — ${layout.cols * layout.rows} photos at ${SHEET_DPI} DPI (${layout.sheetW}×${layout.sheetH} px).`
                 )
             );
         } finally {
@@ -497,132 +777,85 @@
 
     async function printPhotoSheet() {
         if (!ensureExportReady()) return;
-        await runPreDownloadChecks();
 
         const preset = getPreset();
-        const layoutKey = document.getElementById('passport-print-layout')?.value || '4x6-4';
-        const showCropMarks = document.getElementById('passport-crop-marks')?.checked || false;
-        const layout = PRINT_LAYOUTS[layoutKey] || PRINT_LAYOUTS['4x6-4'];
-
-        const portrait = state.croppedPortrait || (await refreshCroppedPortrait());
-        if (!portrait) return;
-        const portraitBitmap = await decodeBitmap(portrait);
+        const { layout, cropMarks } = getPrintSelection();
         const { photoW, photoH } = preset.print;
         const { sheetW, sheetH, cols, rows } = layout;
 
-        let sheet = null;
+        const portrait = await ensureCroppedPortrait();
+        if (!portrait) return;
+        const dataUrl = await blobToDataUrl(portrait);
+
+        const frame = document.getElementById('print-frame');
+        if (!frame) return;
+
+        const cropClass = cropMarks ? ' show-crop-marks' : '';
+        frame.innerHTML = `
+            <div class="print-photo-sheet">
+                ${Array.from({ length: cols * rows })
+                    .map(
+                        () =>
+                            `<div class="print-photo-cell${cropClass}">
+                        <img src="${dataUrl}" width="${Math.round((photoW / SHEET_DPI) * 96)}" height="${Math.round((photoH / SHEET_DPI) * 96)}" alt="Passport photo">
+                    </div>`
+                    )
+                    .join('')}
+            </div>`;
         try {
-            sheet = makeExportCanvas(sheetW, sheetH);
-            const ctx = sheet.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, sheetW, sheetH);
-
-            const gridW = cols * photoW;
-            const gridH = rows * photoH;
-            const offsetX = Math.round((sheetW - gridW) / 2);
-            const offsetY = Math.round((sheetH - gridH) / 2);
-
-            for (let row = 0; row < rows; row++) {
-                for (let col = 0; col < cols; col++) {
-                    const x = offsetX + col * photoW;
-                    const y = offsetY + row * photoH;
-                    ctx.drawImage(portraitBitmap, x, y, photoW, photoH);
-                    ctx.strokeStyle = BORDER_COLOR;
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(x + 0.5, y + 0.5, photoW - 1, photoH - 1);
-                    if (showCropMarks) {
-                        const mark = 12;
-                        ctx.strokeStyle = '#888';
-                        ctx.lineWidth = 1;
-                        ctx.beginPath();
-                        ctx.moveTo(x - mark, y);
-                        ctx.lineTo(x, y);
-                        ctx.moveTo(x, y - mark);
-                        ctx.lineTo(x, y);
-                        ctx.moveTo(x + photoW, y);
-                        ctx.lineTo(x + photoW + mark, y);
-                        ctx.moveTo(x + photoW, y - mark);
-                        ctx.lineTo(x + photoW, y);
-                        ctx.moveTo(x - mark, y + photoH);
-                        ctx.lineTo(x, y + photoH);
-                        ctx.moveTo(x, y + photoH);
-                        ctx.lineTo(x, y + photoH + mark);
-                        ctx.moveTo(x + photoW, y + photoH);
-                        ctx.lineTo(x + photoW + mark, y + photoH);
-                        ctx.moveTo(x + photoW, y + photoH);
-                        ctx.lineTo(x + photoW, y + photoH + mark);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            const dataUrl = await new Promise((resolve) => {
-                if (sheet instanceof OffscreenCanvas) {
-                    sheet.convertToBlob({ type: 'image/jpeg', quality: 0.95 }).then((b) => {
-                        const reader = new FileReader();
-                        reader.onload = () => resolve(reader.result);
-                        reader.readAsDataURL(b);
-                    });
-                } else {
-                    resolve(sheet.toDataURL('image/jpeg', 0.95));
-                }
-            });
-
-            const frame = document.getElementById('print-frame');
-            if (!frame) {
-                portraitBitmap.close();
-                releaseCanvas(sheet);
+            window.print();
+        } catch (printErr) {
+            if (isPrintUnsupportedError(printErr)) {
+                const msg = tf(
+                    'passportPrintUnavailable',
+                    null,
+                    'Printing isn’t available in this browser. Download the sheet instead, then print from Photos or Files.'
+                );
+                setStatus(msg);
+                window.NexusTools?.toast?.(msg, 'warn');
+                frame.innerHTML = '';
                 return;
             }
-
-            const cropClass = showCropMarks ? ' show-crop-marks' : '';
-            frame.innerHTML = `
-                <div class="print-photo-sheet">
-                    ${Array.from({ length: cols * rows })
-                        .map(
-                            () =>
-                                `<div class="print-photo-cell${cropClass}">
-                            <img src="${dataUrl}" style="width:${(photoW / SHEET_DPI) * 96}px;height:${(photoH / SHEET_DPI) * 96}px" alt="Passport photo">
-                        </div>`
-                        )
-                        .join('')}
-                </div>`;
-            try {
-                window.print();
-            } catch (printErr) {
-                if (isPrintUnsupportedError(printErr)) {
-                    const msg = tf(
-                        'passportPrintUnavailable',
-                        null,
-                        'Printing isn’t available in this browser. Download the sheet instead, then print from Photos or Files.'
-                    );
-                    setStatus(msg);
-                    window.NexusTools?.toast?.(msg, 'warn');
-                    return;
-                }
-                throw printErr;
-            }
-            setTimeout(() => {
-                frame.innerHTML = '';
-            }, 500);
-
-            setStatus(
-                tf(
-                    'passportStatusPrintReady',
-                    { count: cols * rows, dpi: SHEET_DPI, w: sheetW, h: sheetH },
-                    `Print sheet ready — ${cols * rows} photos.`
-                )
-            );
-        } finally {
-            portraitBitmap.close();
-            releaseCanvas(sheet);
+            throw printErr;
         }
+        setTimeout(() => {
+            frame.innerHTML = '';
+        }, 500);
+
+        setStatus(
+            tf(
+                'passportStatusPrintReady',
+                { count: cols * rows, dpi: SHEET_DPI, w: sheetW, h: sheetH },
+                `Print sheet ready — ${cols * rows} photos.`
+            )
+        );
+    }
+
+    function setPrintPanelOpen(open) {
+        const panel = document.getElementById('passport-print-panel');
+        const toggle = document.getElementById('passport-print-toggle');
+        panel?.classList.toggle('is-hidden', !open);
+        toggle?.setAttribute('aria-expanded', String(!!open));
+        toggle?.classList.toggle('is-open', !!open);
+        if (open) {
+            panel?.scrollIntoView({
+                behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                block: 'nearest',
+            });
+        }
+    }
+
+    function syncPrintLayoutUI() {
+        document.querySelectorAll('input[name="passport-print-layout"]').forEach((input) => {
+            input.closest('label')?.classList.toggle('is-selected', input.checked);
+        });
     }
 
     function clearPassportPhoto() {
         clearBitmap();
         resetTransform();
         releaseCanvas(els.previewCanvas);
+        setPrintPanelOpen(false);
         showEditor(false);
         setStatus(tf('passportStatusCleared', null, 'Photo cleared. Choose another portrait when ready.'));
     }
@@ -630,6 +863,12 @@
     function showEditor(show) {
         els.dropZone?.classList.toggle('is-hidden', show);
         els.editor?.classList.toggle('is-hidden', !show);
+        document.querySelector('.passport-maker-layout')?.classList.toggle('has-photo', show);
+        // New layout: anything that only makes sense with a photo loaded.
+        document.querySelectorAll('[data-passport-requires-photo]').forEach((el) => {
+            el.classList.toggle('is-hidden', !show);
+        });
+        // Legacy Phase 4 sidebar cards (ignored if the markup no longer has them).
         const cropCard = document.getElementById('passport-sidebar-crop');
         const exportCard = document.getElementById('passport-sidebar-export');
         cropCard?.classList.toggle('is-hidden', !show);
@@ -640,9 +879,13 @@
             els.biometricOverlay?.classList.remove('is-hidden');
             requestAnimationFrame(renderPreview);
             requestAnimationFrame(() => {
-                els.previewStage?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                els.previewStage?.scrollIntoView({
+                    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                    block: 'nearest',
+                });
             });
         }
+        updateZoomButtons();
     }
 
     function resetTransform() {
@@ -706,7 +949,10 @@
         if (!preset || !bmp || !framing) return;
 
         const face = await window.NexusTools.detectFace(bmp);
+        // Photo was replaced / cleared while detecting.
+        if (state.bitmap !== bmp) return;
         if (!face) {
+            state.faceBox = null;
             setFrameMessage(
                 tf(
                     'passportNoFace',
@@ -717,6 +963,7 @@
             return;
         }
         if (face.multiple) {
+            state.faceBox = null;
             setFrameMessage(
                 tf(
                     'passportMultiFace',
@@ -728,6 +975,7 @@
         }
 
         const box = face.box;
+        state.faceBox = { x: box.x, y: box.y, width: box.width, height: box.height };
         let eyeMid =
             face.landmarks != null ? eyeMidXFromLandmarks(face.landmarks) : null;
         if (eyeMid == null) eyeMid = box.x + box.width / 2;
@@ -765,13 +1013,20 @@
         }
     }
 
-    async function applyWhiteBackground(enabled) {
+    /**
+     * @param {boolean} enabled
+     * @param {{ consented?: boolean }} [opts] — consented: the user pressed "Download and make it white"
+     * (or "Try again"), so the AI model may be fetched even if it is not cached yet.
+     */
+    async function applyWhiteBackground(enabled, opts = {}) {
         const gen = ++state.whiteBgGen;
         state.whiteBackground = !!enabled;
         syncWhiteBgUI();
+        setBgResult(null);
         if (!state.sourceBitmap) return;
 
         if (!enabled) {
+            showBgConsent(false);
             if (state.bitmap && state.bitmap !== state.sourceBitmap) {
                 state.bitmap.close?.();
             }
@@ -783,13 +1038,32 @@
             await autoFrameFromFace();
             if (gen !== state.whiteBgGen) return;
             renderPreview();
-            state.croppedPortrait = null;
+            setBgResult('off');
+            onFramingChanged();
             return;
         }
 
+        // Never pull the ~42 MB model without the user's say-so.
+        if (!opts.consented && !isBgModelCached()) {
+            if (state.bitmap && state.bitmap !== state.sourceBitmap) {
+                state.bitmap.close?.();
+            }
+            state.bitmap = state.sourceBitmap;
+            state.whiteBgBusy = false;
+            setWhiteBgError('');
+            setBgProgress(false);
+            showBgConsent(true);
+            await autoFrameFromFace();
+            if (gen !== state.whiteBgGen) return;
+            renderPreview();
+            onFramingChanged();
+            return;
+        }
+
+        showBgConsent(false);
         state.whiteBgBusy = true;
         setWhiteBgError('');
-        setBgProgress(true, 5, tf('passportBgLoading', null, 'Preparing white background…'));
+        setBgProgress(true, 5, tf('passportBgMaking', { n: 5 }, 'Making the background white… 5%'));
         try {
             const canvas = document.createElement('canvas');
             canvas.width = state.sourceBitmap.width;
@@ -808,12 +1082,11 @@
                                 : p.phase === 'compute'
                                   ? 60 + (p.pct || 0) * 0.35
                                   : p.pct || 20;
+                        const n = Math.min(99, Math.round(pct));
                         setBgProgress(
                             true,
                             pct,
-                            p.phase === 'download'
-                                ? tf('passportBgDownloading', null, 'Downloading AI model…')
-                                : tf('passportBgRemoving', null, 'Making background white…')
+                            tf('passportBgMaking', { n }, `Making the background white… ${n}%`)
                         );
                     },
                 }),
@@ -837,27 +1110,39 @@
             await autoFrameFromFace();
             if (gen !== state.whiteBgGen) return;
             renderPreview();
-            state.croppedPortrait = null;
+            setBgResult('done');
+            // Release the busy flag before scheduling so refreshVerdict is not skipped.
+            state.whiteBgBusy = false;
+            onFramingChanged();
         } catch (err) {
             if (gen !== state.whiteBgGen) return;
             console.error('[passport-studio] white bg failed:', err);
+            window.NexusSentry?.captureException?.(err, { tool: 'passport-studio', action: 'white-background' });
             state.whiteBgFailed = true;
             // Keep switch ON so the user can retry; fall back to original pixels.
             if (state.bitmap && state.bitmap !== state.sourceBitmap) {
                 state.bitmap.close?.();
             }
             state.bitmap = state.sourceBitmap;
-            setWhiteBgError(
-                tf(
-                    'passportWhiteBgError',
-                    null,
-                    "Couldn't make the background white. Check your connection and try again."
-                )
-            );
+            {
+                const raw = String(err?.message || err || '');
+                const isNetwork = /network|fetch|Failed to fetch|Load failed|offline/i.test(raw);
+                setWhiteBgError(
+                    isNetwork
+                        ? tf(
+                              'passportWhiteBgError',
+                              null,
+                              "Couldn't make the background white. Check your connection and try again."
+                          )
+                        : tf('passportBgFail', null, "Couldn't make the background white.")
+                );
+            }
             setBgProgress(false);
+            state.whiteBgBusy = false;
             await autoFrameFromFace();
             if (gen !== state.whiteBgGen) return;
             renderPreview();
+            onFramingChanged();
         } finally {
             if (gen === state.whiteBgGen) state.whiteBgBusy = false;
         }
@@ -904,12 +1189,13 @@
             tf(
                 'passportStatusLoaded',
                 { name: file.name },
-                `${file.name} loaded — align face within the circle, then export.`
+                `${file.name} loaded — drag to position it, then download.`
             )
         );
         renderPreview();
 
-        if (state.whiteBackground) {
+        if (state.whiteBackground && isBgModelCached()) {
+            // Model already on this device: safe to run straight away.
             // Await when hand-off needs a ready export; otherwise run in background
             // so the editor stays responsive and QA navigations aren't blocked on ONNX.
             if (opts.runPrecheck) {
@@ -922,13 +1208,18 @@
                 renderPreview();
             }
         } else {
+            // White background requested but the model is not cached: ask first, never auto-download.
+            showBgConsent(state.whiteBackground);
             await autoFrameFromFace();
             renderPreview();
         }
 
+        if (opts.openPrintPanel) setPrintPanelOpen(true);
+
         if (opts.runPrecheck) {
-            const blob = await refreshCroppedPortrait();
-            if (blob) await runPreDownloadChecks(blob);
+            await refreshVerdict();
+        } else {
+            scheduleVerdict();
         }
     }
 
@@ -967,12 +1258,18 @@
         applyAspectUI(preset);
 
         if (preset && preset.portrait) {
+            // With a photo loaded, keep the user's white-background choice (it matches the pixels on screen).
             state.whiteBackground =
-                opts.whiteBackground != null ? !!opts.whiteBackground : !!preset.whiteBgDefault;
+                opts.whiteBackground != null
+                    ? !!opts.whiteBackground
+                    : state.sourceBitmap
+                      ? state.whiteBackground
+                      : !!preset.whiteBgDefault;
         } else {
             state.whiteBackground = false;
         }
         syncWhiteBgUI();
+        syncPhotoForUI();
         setDropZoneLocked(!state.presetId);
 
         if (state.presetId && !opts.silent) {
@@ -1001,9 +1298,13 @@
         state.croppedPortrait = null;
         resetTransform();
         if (state.bitmap) {
-            autoFrameFromFace().then(() => renderPreview());
+            autoFrameFromFace().then(() => {
+                renderPreview();
+                onFramingChanged();
+            });
         }
         window.__NEXUS_SYNC_UAE_BUTTONS?.();
+        syncPhotoForUI();
     }
 
     function selectPreset(presetId, opts = {}) {
@@ -1038,13 +1339,132 @@
         state.panY = state.dragStart.panY + (clientY - state.dragStart.y) / scale;
         const preset = getPreset();
         if (preset) applyClampToState(preset.export.w, preset.export.h);
+        state.croppedPortrait = null;
         renderPreview();
     }
 
     function onPanEnd() {
+        const wasDragging = state.dragging;
         state.dragging = false;
         state.dragStart = null;
         els.previewWrap?.classList.remove('is-dragging');
+        if (wasDragging) onFramingChanged();
+    }
+
+    /** Set zoom from the slider / ± buttons, clamp, redraw, re-check. */
+    function setZoom(value) {
+        const min = parseFloat(els.zoom?.min) || 1;
+        const max = parseFloat(els.zoom?.max) || 3;
+        state.zoom = Math.min(max, Math.max(min, Number(value) || 1));
+        const preset = getPreset();
+        if (preset) applyClampToState(preset.export.w, preset.export.h);
+        renderPreview();
+        onFramingChanged();
+    }
+
+    async function autoFitAgain() {
+        if (!state.bitmap) return;
+        if (els.autofitBtn) els.autofitBtn.disabled = true;
+        try {
+            await autoFrameFromFace();
+            renderPreview();
+            onFramingChanged();
+        } finally {
+            updateZoomButtons();
+        }
+    }
+
+    /** "Photo for" rows: build them if the markup is empty, fill spec lines, keep selection in sync. */
+    function renderPhotoForRows() {
+        const group = document.getElementById('passport-photo-for');
+        if (!group) return;
+        if (!group.querySelector('input[type="radio"]')) {
+            PHOTO_FOR.forEach((entry) => {
+                const label = document.createElement('label');
+                // Own class (same look as .compress-for-row): app.js rewrites .compress-for-row selection globally.
+                label.className = 'passport-for-row';
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'passport-photo-for';
+                input.value = entry.id;
+                const text = document.createElement('span');
+                text.className = 'passport-for-row__text';
+                const name = document.createElement('span');
+                name.className = 'passport-for-row__name';
+                name.textContent = tf(entry.nameKey, null, entry.nameFallback);
+                const spec = document.createElement('span');
+                spec.className = 'passport-for-row__spec num';
+                text.append(name, spec);
+                label.append(input, text);
+                group.appendChild(label);
+            });
+        }
+        group.setAttribute('role', 'radiogroup');
+        group.classList.add('passport-for-list');
+        group.querySelectorAll('input[type="radio"]').forEach((input) => {
+            const spec = input.closest('label')?.querySelector('.passport-for-row__spec, .compress-for-row__spec');
+            if (spec) spec.textContent = specLine(input.value);
+        });
+        syncPhotoForUI();
+    }
+
+    function syncPhotoForUI() {
+        document.querySelectorAll('#passport-photo-for input[type="radio"]').forEach((input) => {
+            const on = input.value === state.presetId;
+            input.checked = on;
+            input.closest('label')?.classList.toggle('is-selected', on);
+        });
+    }
+
+    /** Adds consent / result / retry nodes next to the white background switch if the markup lacks them. */
+    function ensureBgDom() {
+        const toggle = document.getElementById('passport-white-bg');
+        if (!toggle) return;
+        const anchor =
+            document.getElementById('passport-white-bg-row') ||
+            toggle.closest('.switch-row') ||
+            toggle.parentElement;
+        if (!anchor) return;
+        let last = anchor;
+        const add = (el) => {
+            last.after(el);
+            last = el;
+        };
+        if (!document.getElementById('passport-bg-result')) {
+            const p = document.createElement('p');
+            p.id = 'passport-bg-result';
+            p.className = 'passport-bg-result is-hidden';
+            p.setAttribute('role', 'status');
+            add(p);
+        }
+        if (!document.getElementById('passport-bg-retry-btn')) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.id = 'passport-bg-retry-btn';
+            b.className = 'btn-secondary passport-bg-retry is-hidden';
+            b.textContent = tf('passportBgTryAgain', null, 'Try again');
+            add(b);
+        }
+        if (!document.getElementById('passport-bg-consent')) {
+            const box = document.createElement('div');
+            box.id = 'passport-bg-consent';
+            box.className = 'passport-bg-consent is-hidden';
+            box.setAttribute('role', 'group');
+            const p = document.createElement('p');
+            p.className = 'field-hint';
+            p.textContent = tf(
+                'passportBgConsent',
+                null,
+                'Making the background white needs a one-time download of an AI model (about 42 MB). It stays on this device afterwards.'
+            );
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.id = 'passport-bg-download-btn';
+            b.className = 'btn-primary btn-block';
+            b.textContent = tf('passportBgDownloadBtn', null, 'Download and make it white');
+            box.append(p, b);
+            add(box);
+        }
     }
 
     function formatSavedStatus(blob, meta) {
@@ -1076,11 +1496,37 @@
         els.printSheetBtn = document.getElementById('passport-print-window');
         els.clearBtn = document.getElementById('passport-clear-photo');
         els.replaceInput = document.getElementById('passport-photo-replace');
+        els.zoomMinus = document.getElementById('passport-zoom-minus');
+        els.zoomPlus = document.getElementById('passport-zoom-plus');
+        els.autofitBtn = document.getElementById('passport-autofit-btn');
+        els.changeLink = document.getElementById('passport-change-link');
 
         setDropZoneLocked(true);
+        ensureBgDom();
         syncWhiteBgUI();
 
         els.presetSelect?.addEventListener('change', onPresetChange);
+
+        // "Photo for" radiogroup (portrait presets only) drives the hidden preset select.
+        renderPhotoForRows();
+        document.getElementById('passport-photo-for')?.addEventListener('change', (e) => {
+            const input = e.target instanceof Element ? e.target.closest('input[type="radio"]') : null;
+            if (input?.checked) selectPreset(input.value, { force: true, silent: true });
+        });
+        const toCompressor = document.getElementById('passport-to-compressor');
+        if (toCompressor) {
+            const isAr = (window.__NEXUS_LOCALE || document.documentElement.getAttribute('lang') || 'en')
+                .toLowerCase()
+                .startsWith('ar');
+            toCompressor.setAttribute('href', isAr ? '/ar/' : '/');
+        }
+        // Start with the UAE preset so the drop zone is usable straight away.
+        if (els.presetSelect && !els.presetSelect.value && PRESET_CONFIG[DEFAULT_PRESET_ID]) {
+            els.presetSelect.value = DEFAULT_PRESET_ID;
+            onPresetChange({ silent: true });
+        }
+        updateHeadPct();
+        updateDownloadButton(null, null);
 
         document.querySelectorAll('[data-passport-preset]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -1121,14 +1567,64 @@
         });
 
         els.zoom?.addEventListener('input', (e) => {
-            state.zoom = parseFloat(e.target.value) || 1;
-            const preset = getPreset();
-            if (preset) applyClampToState(preset.export.w, preset.export.h);
-            renderPreview();
+            setZoom(parseFloat(e.target.value) || 1);
+        });
+        els.zoomMinus?.addEventListener('click', () => setZoom(state.zoom - ZOOM_STEP));
+        els.zoomPlus?.addEventListener('click', () => setZoom(state.zoom + ZOOM_STEP));
+        els.zoomMinus?.setAttribute(
+            'aria-label',
+            els.zoomMinus.getAttribute('aria-label') || tf('passportHeadSmallerAria', null, 'Make head smaller')
+        );
+        els.zoomPlus?.setAttribute(
+            'aria-label',
+            els.zoomPlus.getAttribute('aria-label') || tf('passportHeadLargerAria', null, 'Make head larger')
+        );
+        els.autofitBtn?.addEventListener('click', () => {
+            autoFitAgain().catch(() => {});
         });
 
-        document.getElementById('passport-white-bg')?.addEventListener('change', (e) => {
+        // "Use a different photo": a button/link opens the file picker; a label wrapping an input just works.
+        if (els.changeLink) {
+            const innerInput = els.changeLink.querySelector('input[type="file"]');
+            if (innerInput) {
+                innerInput.addEventListener('change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (file) onPhotoSelected(file);
+                    e.target.value = '';
+                });
+            } else if (els.changeLink.tagName !== 'LABEL') {
+                els.changeLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    (els.replaceInput || els.input)?.click();
+                });
+            }
+        }
+
+        const whiteSwitch = document.getElementById('passport-white-bg');
+        whiteSwitch?.addEventListener('change', (e) => {
+            e.target.setAttribute('aria-checked', String(!!e.target.checked));
             applyWhiteBackground(!!e.target.checked).catch(() => {});
+        });
+        document.getElementById('passport-bg-download-btn')?.addEventListener('click', () => {
+            applyWhiteBackground(true, { consented: true }).catch(() => {});
+        });
+        document.getElementById('passport-bg-retry-btn')?.addEventListener('click', () => {
+            applyWhiteBackground(true, { consented: true }).catch(() => {});
+        });
+
+        // Print / save sheet: inline panel under the verdict card.
+        document.getElementById('passport-print-toggle')?.addEventListener('click', () => {
+            const open = document.getElementById('passport-print-panel')?.classList.contains('is-hidden');
+            setPrintPanelOpen(!!open);
+        });
+        document.querySelectorAll('input[name="passport-print-layout"]').forEach((input) => {
+            input.addEventListener('change', syncPrintLayoutUI);
+        });
+        syncPrintLayoutUI();
+        const cropMarks = document.getElementById('passport-crop-marks');
+        cropMarks?.setAttribute('role', 'switch');
+        cropMarks?.addEventListener('change', (e) => {
+            e.target.setAttribute('aria-checked', String(!!e.target.checked));
         });
 
         els.previewWrap?.addEventListener('mousedown', (e) => {
@@ -1169,17 +1665,12 @@
                 for (let i = 0; i < 100 && state.whiteBgBusy; i += 1) {
                     await new Promise((r) => setTimeout(r, 200));
                 }
-                const blob = await refreshCroppedPortrait();
+                // The verdict card already lists any problems, so "Download anyway" must not block.
+                const blob = await refreshCroppedPortrait({ allowOversize: true });
                 if (!blob) return;
                 const ext = blob.type === 'image/jpeg' ? 'jpg' : 'png';
                 downloadBlob(blob, `passport-digital-${state.presetId}.${ext}`, 'passport-studio');
                 setStatus(formatSavedStatus(blob, state.lastExportMeta));
-                // Pre-check after save so a slow face-model load never blocks the status line
-                try {
-                    await runPreDownloadChecks(blob);
-                } catch (preErr) {
-                    console.warn('[passport-studio] precheck failed:', preErr);
-                }
             } catch (err) {
                 setStatus(err.message || 'Export failed.');
                 window.NexusSentry?.captureException?.(err, { tool: 'passport-studio', action: 'export' });
@@ -1246,6 +1737,7 @@
         await onPhotoSelected(file, {
             whiteBackground: opts.whiteBackground,
             runPrecheck: opts.runPrecheck !== false,
+            openPrintPanel: !!opts.openPrintPanel,
         });
     }
 
@@ -1257,5 +1749,6 @@
         clearPreset,
         getActivePresetId,
         loadPhoto,
+        openPrintPanel: () => setPrintPanelOpen(true),
     };
 })();

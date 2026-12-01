@@ -900,170 +900,177 @@
     <div id="tool-panel-passport-studio" class="tool-panel is-hidden" data-tool-panel="passport-studio" role="tabpanel" aria-labelledby="tab-passport-studio" aria-hidden="true" tabindex="-1">
         <div id="passport-studio-workspace" class="tool-workspace passport-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPassportTitle">استوديو صور الهوية</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPassportTitle">اصنع صورة الهوية</h2>
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPassportSub">إعدادات بوابات الإمارات، قص الهوية الإماراتية، جواز الهند، OCI، وورق VFS — أدوات الصور الحكومية في استوديو واحد.</p>
             </div>
-            <div class="app-grid compress-app-grid">
-                <div class="main-col compress-main-col">
-                    <section id="passport-drop-zone" class="drop-zone passport-drop-zone passport-drop-zone--locked" tabindex="-1" aria-label="Upload passport portrait — select a preset first">
-                        <div class="drop-zone-inner">
-                            <div class="drop-icon" aria-hidden="true">
-                                <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                            </div>
-                            <p class="drop-title" data-i18n="passportDropTitle">أضف صورة شخصية</p>
-                            <p class="drop-sub" data-i18n="passportDropSub">اختر صورة لقصّها وتصديرها بالمقاسات المطلوبة.</p>
-                            <p class="passport-drop-locked-hint" id="passport-drop-locked-hint" data-i18n="passportDropLocked">اختر إعداداً من الأعلى لتفعيل الرفع</p>
-                            <div class="drop-formats" aria-hidden="true">
-                                <span class="fmt-tag">JPEG</span>
-                                <span class="fmt-tag">PNG</span>
-                            </div>
-                            <div class="drop-actions">
-                                <label class="btn-primary is-clickable">
-                                    <span data-i18n="passportChoosePhoto">اختيار صورة</span>
-                                    <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
-                                </label>
-                            </div>
+            <div class="passport-maker-layout">
+                <div class="passport-maker-left">
+                    <section id="passport-drop-zone" class="drop-zone passport-drop-zone pc-frame-drop" tabindex="0" data-i18n="passportAriaReady" data-i18n-attr="aria-label" aria-label="رفع صورة جواز">
+                        <div class="pc-frame-drop__guides" aria-hidden="true">
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="passportBioHair">أعلى الرأس</span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin" data-i18n="passportBioChin">أسفل الذقن</span>
                         </div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
+                        <p class="drop-zone-title" data-i18n="passportDropTitle">أضف صورة شخصية</p>
+                        <p class="drop-zone-subtitle" data-i18n="passportDropSub">اختر صورة لقصّها وتصديرها بالمقاسات المطلوبة.</p>
+                        <p class="passport-drop-locked-hint is-hidden" id="passport-drop-locked-hint" data-i18n="passportDropLocked">اختر إعداداً من الأعلى لتفعيل الرفع</p>
+                        <div class="drop-zone-formats" aria-hidden="true">
+                            <span class="drop-zone-format-tag">JPEG</span>
+                            <span class="drop-zone-format-tag">PNG</span>
+                        </div>
+                        <label class="btn-primary is-clickable">
+                            <span data-i18n="passportChoosePhoto">اختيار صورة</span>
+                            <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
+                        </label>
                     </section>
 
                     <div id="passport-editor" class="passport-editor is-hidden">
-                        <div class="passport-preview-stage" id="passport-preview-stage" data-aspect="7-9">
+                        <div class="passport-preview-stage" id="passport-preview-stage" data-aspect="35-45">
                             <div class="passport-preview-wrap" id="passport-preview-wrap">
-                                <canvas id="passport-preview-canvas" class="passport-preview-canvas" aria-label="Passport photo crop preview"></canvas>
+                                <canvas id="passport-preview-canvas" class="passport-preview-canvas" aria-label="ID photo crop preview"></canvas>
                                 <div class="passport-biometric-overlay" id="passport-biometric-overlay" aria-hidden="true">
                                     <span class="passport-bio-label passport-bio-label--hair" data-i18n="passportBioHair">أعلى الرأس</span>
                                     <div class="passport-bio-ring"></div>
                                     <span class="passport-bio-label passport-bio-label--chin" data-i18n="passportBioChin">أسفل الذقن</span>
                                 </div>
                             </div>
-                            <p class="passport-bio-hint" data-i18n-html="passportBioHint">ضع وجهك ليملأ <strong>70–85%</strong> من الدائرة (من خط الشعر إلى الذقن).</p>
                         </div>
+                        <div class="passport-head-size-row">
+                            <label class="field-label" id="passport-head-pct" for="passport-zoom" data-i18n="passportHeadPctNone">حجم الرأس —</label>
+                            <div class="passport-head-size-controls">
+                                <button type="button" id="passport-zoom-minus" class="btn-ghost passport-zoom-btn" data-i18n="passportHeadSmallerAria" data-i18n-attr="aria-label" aria-label="تصغير الرأس">−</button>
+                                <input type="range" id="passport-zoom" class="passport-zoom custom-slider" min="1" max="3" step="0.01" value="1">
+                                <button type="button" id="passport-zoom-plus" class="btn-ghost passport-zoom-btn" data-i18n="passportHeadLargerAria" data-i18n-attr="aria-label" aria-label="تكبير الرأس">+</button>
+                            </div>
+                            <p class="field-hint" data-i18n="passportDragHint">اسحب الصورة لتحريكها.</p>
+                            <button type="button" id="passport-autofit-btn" class="btn-link" data-i18n="passportAutofit">ضبط تلقائي مرة أخرى</button>
+                            <label class="btn-link passport-change-link is-clickable" id="passport-change-link">
+                                <span data-i18n="passportUseDifferent">استخدم صورة أخرى</span>
+                                <input type="file" id="passport-photo-replace" class="is-hidden" accept="image/jpeg,image/png,image/webp">
+                            </label>
+                            <button type="button" id="passport-clear-photo" class="visually-hidden" tabindex="-1" data-i18n="passportClearPhoto">مسح الصورة</button>
+                        </div>
+                        <p id="passport-frame-msg" class="passport-frame-msg is-hidden" role="status"></p>
                     </div>
 
                     <p id="passport-studio-status" class="tool-status" aria-live="polite"></p>
                 </div>
 
-                <aside class="compress-sidebar sidebar passport-sidebar">
-                    <div class="settings-card settings-card--uae" data-settings-card data-default-open="true">
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
-                                <span data-i18n="uaePresets">إعدادات بوابات الإمارات</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <select id="uae-preset" class="visually-hidden" tabindex="-1" aria-hidden="true">
-                                <option value="" data-i18n="uaePresetNone">بدون</option>
-                                <option value="emirates-id" data-i18n="uaeOptionEmiratesId">الهوية الإماراتية / نسخة الجواز — 200 ك.ب JPEG</option>
-                                <option value="ica-upload" data-i18n="uaeOptionIca">ICA / رفع التأشيرة — 200 ك.ب JPEG</option>
-                                <option value="mohre-portal" data-i18n="uaeOptionMohre">MOHRE / بوابة العمل — 500 ك.ب JPEG</option>
-                                <option value="rta-docs" data-i18n="uaeOptionRta">RTA / رفع المستندات — 500 ك.ب JPEG</option>
-                                <option value="portal-reg" data-i18n="uaeOptionPortalReg">بوابة عامة (WebP) — 500 ك.ب</option>
-                            </select>
-                            <p class="field-hint field-label-spaced-sm" data-i18n="photoStudioPresetIntro">إعدادات الصور الشخصية تقص للمقاس الرسمي. إعدادات المستندات تفتح ضاغط الصور العام.</p>
-                            <div class="preset-grid" role="group" aria-label="UAE portal presets">
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="emirates-id" data-uae-action="photo"><span data-i18n="uaePresetEmiratesId">الهوية الإماراتية / نسخة الجواز</span><span class="preset-size" data-i18n="uaePresetEmiratesIdSize">200 ك.ب JPEG</span></button>
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="ica-upload" data-uae-action="photo"><span data-i18n="uaePresetIca">ICA / رفع التأشيرة</span><span class="preset-size" data-i18n="uaePresetEmiratesIdSize">200 ك.ب JPEG</span></button>
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="mohre-portal" data-uae-action="document"><span data-i18n="uaePresetMohre">MOHRE / بوابة العمل</span><span class="preset-size" data-i18n="uaePresetMohreSize">500 ك.ب JPEG</span></button>
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="rta-docs" data-uae-action="document"><span data-i18n="uaePresetRta">RTA / رفع المستندات</span><span class="preset-size" data-i18n="uaePresetRtaSize">500 ك.ب JPEG</span></button>
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="portal-reg" data-uae-action="document"><span data-i18n="uaePresetGeneral">بوابة عامة</span><span class="preset-size" data-i18n="uaePresetGeneralSize">500 ك.ب WebP</span></button>
-                            </div>
-                            <div class="uae-info-card">
-                                <p class="uae-info-title" data-i18n="uaeInfoTitle">مستندات الهوية تبقى خاصة</p>
-                                <p class="uae-info-body" data-i18n="uaeInfoBody">نسخ الجواز والتأشيرة تُعالج بالكامل في متصفحك. لا يُرفع شيء إلى أي خادم.</p>
-                            </div>
-                            <p class="field-hint field-label-spaced-sm" data-i18n="photoStudioDocHint">Compressing scanned documents (MOHRE, RTA, contracts)? MOHRE / RTA / General presets switch to the <strong>Image Compressor</strong> tab automatically.</p>
-                        </div>
-                    </div>
-
+                <aside class="passport-maker-right">
+                    <select id="uae-preset" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                        <option value="" data-i18n="uaePresetNone">بدون</option>
+                        <option value="emirates-id" data-i18n="uaeOptionEmiratesId">الهوية الإماراتية / نسخة الجواز — 200 ك.ب JPEG</option>
+                        <option value="ica-upload" data-i18n="uaeOptionIca">ICA / رفع التأشيرة — 200 ك.ب JPEG</option>
+                        <option value="mohre-portal" data-i18n="uaeOptionMohre">MOHRE / بوابة العمل — 500 ك.ب JPEG</option>
+                        <option value="rta-docs" data-i18n="uaeOptionRta">RTA / رفع المستندات — 500 ك.ب JPEG</option>
+                        <option value="portal-reg" data-i18n="uaeOptionPortalReg">بوابة عامة (WebP) — 500 ك.ب</option>
+                    </select>
                     <select id="passport-preset-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                         <option value="">Select Preset...</option>
+                        <option value="uae-emirates" selected>UAE: Emirates ID &amp; Visa (35×45 mm)</option>
                         <option value="india-passport-seva">India: Passport Seva Digital (630×810 px)</option>
                         <option value="india-oci-vfs">India: OCI / e-Visa / VFS Print (2×2 inches / 51×51 mm)</option>
-                        <option value="uae-emirates">UAE: Emirates ID &amp; Visa (35×45 mm)</option>
                     </select>
 
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
-                                <span data-i18n="passportIndiaPresets">إعدادات الهند</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
+                    <div class="settings-card passport-for-card">
                         <div class="settings-card__body">
-                            <div class="preset-grid" role="group" aria-label="India passport presets">
-                                <button type="button" class="preset-btn" data-passport-preset="india-passport-seva"><span data-i18n="passportPresetIndiaSeva">Passport Seva Digital</span><span class="preset-size">630×810 px</span></button>
-                                <button type="button" class="preset-btn" data-passport-preset="india-oci-vfs"><span data-i18n="passportPresetIndiaOci">OCI / e-Visa / VFS</span><span class="preset-size">2×2 inches</span></button>
+                            <p class="settings-card__title" id="passport-for-heading" data-i18n="passportForHeading">الصورة لـ</p>
+                            <div id="passport-photo-for" class="passport-for-list" role="radiogroup" aria-labelledby="passport-for-heading">
+                                <label class="passport-for-row is-selected">
+                                    <input type="radio" name="passport-photo-for" value="uae-emirates" checked>
+                                    <span class="passport-for-row__text">
+                                        <span class="passport-for-row__name" data-i18n="passportForUae">الهوية الإماراتية / تأشيرة ICA</span>
+                                        <span class="passport-for-row__spec">35 × 45 mm · JPEG · under 200 KB</span>
+                                    </span>
+                                </label>
+                                <label class="passport-for-row">
+                                    <input type="radio" name="passport-photo-for" value="india-passport-seva">
+                                    <span class="passport-for-row__text">
+                                        <span class="passport-for-row__name" data-i18n="passportForIndiaSeva">جواز السفر الهندي (Passport Seva)</span>
+                                        <span class="passport-for-row__spec">630 × 810 px</span>
+                                    </span>
+                                </label>
+                                <label class="passport-for-row">
+                                    <input type="radio" name="passport-photo-for" value="india-oci-vfs">
+                                    <span class="passport-for-row__text">
+                                        <span class="passport-for-row__name" data-i18n="passportForIndiaOci">طباعة OCI / VFS</span>
+                                        <span class="passport-for-row__spec">2 × 2 in · 51 × 51 mm</span>
+                                    </span>
+                                </label>
                             </div>
+                            <p class="field-hint field-label-spaced-sm">
+                                <a href="/ar/" id="passport-to-compressor" data-locale-href-en="/" data-locale-href-ar="/ar/" data-i18n="passportToCompressor">تضغط مستنداً لـ MOHRE أو RTA؟ استخدم الضاغط</a>
+                            </p>
+                            <div id="passport-warnings" class="passport-warnings is-hidden" role="alert" aria-live="polite"></div>
                         </div>
                     </div>
 
-                    <div id="passport-warnings" class="passport-warnings is-hidden" role="alert" aria-live="polite"></div>
-
-                    <div id="passport-sidebar-crop" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#eye"></use></svg>
-                                <span data-i18n="passportCropAlign">القص والمحاذاة</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
+                    <div id="passport-sidebar-crop" class="settings-card is-hidden" data-passport-requires-photo>
                         <div class="settings-card__body">
-                            <label class="field-label" for="passport-zoom" data-i18n="passportZoom">تكبير</label>
-                            <input type="range" id="passport-zoom" class="passport-zoom custom-slider" min="1" max="3" step="0.01" value="1">
-                            <p class="field-hint" data-i18n="passportCropHint">اسحب المعاينة لإعادة التموضع. يجب أن يملأ الوجه 70–85% من الدائرة.</p>
+                            <p class="settings-card__title" data-i18n="passportWhiteBg">خلفية بيضاء</p>
                             <div id="passport-white-bg-row" class="passport-white-bg-row">
-                                <label class="checkbox-row" for="passport-white-bg">
-                                    <input type="checkbox" id="passport-white-bg" checked>
+                                <label class="switch-row" for="passport-white-bg">
+                                    <input type="checkbox" id="passport-white-bg" role="switch" checked>
                                     <span data-i18n="passportWhiteBg">خلفية بيضاء</span>
                                 </label>
+                                <p class="field-hint" data-i18n="passportWhiteBgHelp">استبدل الخلفية بالأبيض الصافي</p>
+                                <div id="passport-bg-consent" class="passport-bg-consent is-hidden">
+                                    <p data-i18n="passportBgConsent">هذا يحتاج إلى تنزيل لمرة واحدة بحجم حوالي 42 ميغابايت. بعدها يعمل على هذا الجهاز دون إنترنت.</p>
+                                    <button type="button" id="passport-bg-download-btn" class="btn-primary btn-block" data-i18n="passportBgDownloadBtn">نزّل واجعلها بيضاء</button>
+                                </div>
+                                <div id="passport-bg-progress" class="passport-bg-progress is-hidden" role="status" aria-live="polite">
+                                    <p id="passport-bg-status" class="field-hint" data-i18n="passportBgLoading">جارٍ تجهيز الخلفية البيضاء…</p>
+                                    <div class="passport-bg-bar-track" aria-hidden="true"><div id="passport-bg-bar" class="passport-bg-bar"></div></div>
+                                </div>
+                                <p id="passport-bg-result" class="passport-bg-result is-hidden" role="status"></p>
                                 <p id="passport-white-bg-error" class="passport-white-bg-error is-hidden" role="alert"></p>
-                            </div>
-                            <div id="passport-bg-progress" class="passport-bg-progress is-hidden" role="status" aria-live="polite">
-                                <p id="passport-bg-status" class="field-hint" data-i18n="passportBgLoading">جارٍ تجهيز الخلفية البيضاء…</p>
-                                <div class="passport-bg-bar-track" aria-hidden="true"><div id="passport-bg-bar" class="passport-bg-bar"></div></div>
-                            </div>
-                            <p id="passport-frame-msg" class="passport-frame-msg is-hidden" role="status"></p>
-                            <div class="passport-photo-tools">
-                                <label class="btn-secondary is-clickable passport-change-photo btn-block">
-                                    <span data-i18n="passportChangePhoto">تغيير الصورة</span>
-                                    <input type="file" id="passport-photo-replace" class="is-hidden" accept="image/jpeg,image/png,image/webp">
-                                </label>
-                                <button type="button" id="passport-clear-photo" class="btn-secondary passport-clear-photo btn-block field-label-spaced-sm" data-i18n="passportClearPhoto">مسح الصورة</button>
+                                <button type="button" id="passport-bg-retry-btn" class="btn-secondary passport-bg-retry is-hidden" data-i18n="passportBgTryAgain">حاول مرة أخرى</button>
                             </div>
                         </div>
                     </div>
 
-                    <div id="passport-sidebar-export" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg>
-                                <span data-i18n="passportExport">تصدير</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
+                    <div id="passport-sidebar-export" class="settings-card is-hidden" data-passport-requires-photo>
                         <div class="settings-card__body">
                             <div id="passport-precheck" class="passport-precheck is-hidden" role="status" aria-live="polite"></div>
-                            <button type="button" id="passport-export-digital" class="btn-primary btn-block" data-i18n="passportDownloadDigital">تحميل الصورة الرقمية</button>
-                            <button type="button" id="passport-print-sheet" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="passportPrintSheet">إنشاء ورقة طباعة 4×6</button>
-                            <p class="field-hint" data-i18n="passportPrintHint">اطبع بدقة 300 DPI على ورق صور 4×6 إنش أو A4.</p>
-                            <label class="field-label field-label-spaced-sm" for="passport-print-layout" data-i18n="printLayout">تخطيط الطباعة</label>
-                            <select id="passport-print-layout" class="field-input">
-                                <option value="4x6-4" data-i18n="printLayout4x6_4">4×6 بوصة — 4 صور</option>
-                                <option value="4x6-6" data-i18n="printLayout4x6_6">4×6 بوصة — 6 صور</option>
-                                <option value="a4-8" data-i18n="printLayoutA4_8">A4 — 8 صور</option>
-                                <option value="a4-12" data-i18n="printLayoutA4_12">A4 — 12 صور</option>
-                            </select>
-                            <label class="checkbox-row field-label-spaced-sm">
-                                <input type="checkbox" id="passport-crop-marks">
-                                <span data-i18n="printShowCropMarks">إظهار علامات القص</span>
-                            </label>
-                            <button type="button" id="passport-print-window" class="btn-print btn-block field-label-spaced-sm" data-i18n="printPhotoSheet">طباعة ورقة الصور</button>
+                            <button type="button" id="passport-export-digital" class="btn-primary btn-block">Download photo</button>
+                            <button type="button" id="passport-print-toggle" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="passportPrintToggle">اطبع ورقة صور</button>
+                            <div id="passport-print-panel" class="passport-print-panel is-hidden">
+                                <div class="passport-print-grid" role="radiogroup" aria-label="Print layout">
+                                    <label class="passport-print-option">
+                                        <input type="radio" name="passport-print-layout" value="4x6-4" checked>
+                                        <span data-i18n="printLayout4x6_4">4×6 بوصة — 4 صور</span>
+                                    </label>
+                                    <label class="passport-print-option">
+                                        <input type="radio" name="passport-print-layout" value="4x6-6">
+                                        <span data-i18n="printLayout4x6_6">4×6 بوصة — 6 صور</span>
+                                    </label>
+                                    <label class="passport-print-option">
+                                        <input type="radio" name="passport-print-layout" value="a4-8">
+                                        <span data-i18n="printLayoutA4_8">A4 — 8 صور</span>
+                                    </label>
+                                    <label class="passport-print-option">
+                                        <input type="radio" name="passport-print-layout" value="a4-12">
+                                        <span data-i18n="printLayoutA4_12">A4 — 12 صور</span>
+                                    </label>
+                                </div>
+                                <label class="switch-row field-label-spaced-sm" for="passport-crop-marks">
+                                    <input type="checkbox" id="passport-crop-marks" role="switch">
+                                    <span data-i18n="printShowCropMarks">إظهار علامات القص</span>
+                                </label>
+                                <div class="passport-print-actions">
+                                    <button type="button" id="passport-print-window" class="btn-primary" data-i18n="passportPrintBtn">طباعة</button>
+                                    <button type="button" id="passport-print-sheet" class="btn-secondary" data-i18n="passportPrintSaveJpeg">حفظ بصيغة JPEG</button>
+                                </div>
+                                <p class="field-hint" data-i18n="passportPrintHint">اطبع بدقة 300 نقطة في البوصة على ورق صور.</p>
+                            </div>
                         </div>
                     </div>
+
+                    <p class="passport-privacy-line" role="status">
+                        <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                        <span data-i18n="passportPrivacyLine">صورتك لا تغادر هذا الجهاز.</span>
+                    </p>
                 </aside>
             </div>
         </div>
@@ -1077,8 +1084,8 @@
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPhotoCheckerSub">10 فحوصات آلية لصور ICA والهوية الإماراتية وMOHRE — بالكامل في متصفحك، دون رفع.</p>
             </div>
-            <div class="tool-layout photo-checker-grid">
-                <div class="main-col compress-main-col">
+            <div class="photo-checker-layout">
+                <div class="pc-main-col">
                     <div id="pc-models-loading" class="pc-models-loading is-hidden" role="status" aria-live="polite">
                         <div class="ai-loading-state">
                             <div class="ai-loading-spinner"></div>
@@ -1093,16 +1100,13 @@
                     <div id="pc-models-error" class="pc-models-error is-hidden" role="alert">
                         <p data-i18n="pcModelsError">تعذّر تحميل النماذج. تحقق من الاتصال أو استخدم القائمة اليدوية أدناه.</p>
                     </div>
-                    <section id="pc-drop-zone" class="drop-zone" tabindex="0" data-i18n="pcDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة جواز أو هوية للفحص">
+                    <section id="pc-drop-zone" class="drop-zone pc-frame-drop" tabindex="0" data-i18n="pcDropAria" data-i18n-attr="aria-label" aria-label="أسقط صورة جواز أو هوية للفحص">
+                        <div class="pc-frame-drop__guides" aria-hidden="true">
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="pcBioHairOutside">↑ أعلى الشعر</span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin" data-i18n="pcBioChinOutside">↓ أسفل الذقن</span>
+                        </div>
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="pcDropTitle">أسقط صورة البوابة هنا</p>
-                        <p class="drop-zone-subtitle" data-i18n="pcDropSub">JPEG أو PNG فقط — يُحلّل محلياً بذكاء اكتشاف الوجه</p>
-                        <div class="drop-zone-formats" aria-hidden="true">
-                            <span class="drop-zone-format-tag">JPEG</span>
-                            <span class="drop-zone-format-tag">PNG</span>
-                            <span class="drop-zone-format-tag">HEIC</span>
-                        </div>
-                        <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">أو الصق من الحافظة (Ctrl+V / ⌘V)</p>
                         <div class="pc-drop-actions">
                             <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">اختر صورة</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
                             <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">التقاط صورة</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
@@ -1113,7 +1117,6 @@
                         </p>
                     </section>
                     <div id="pc-preview-wrap" class="pc-preview-wrap is-hidden">
-                        <p class="pc-bio-label-outside pc-bio-label-outside--hair" data-i18n="pcBioHairOutside">↑ أعلى الشعر</p>
                         <div class="passport-preview-stage pc-preview-stage" data-aspect="35-45">
                             <div class="passport-preview-wrap pc-preview-inner" id="pc-preview-inner">
                                 <img id="pc-preview-img" class="pc-preview-img" alt="" width="320" height="400">
@@ -1122,19 +1125,10 @@
                                 <div id="pc-scan-line" class="pc-scan-line is-hidden" aria-hidden="true"></div>
                             </div>
                         </div>
-                        <p class="pc-bio-label-outside pc-bio-label-outside--chin" data-i18n="pcBioChinOutside">↓ أسفل الذقن</p>
-                        <p class="passport-bio-hint" data-i18n="pcPreviewHint">يُظهر التراكب ما يحلّله الذكاء الاصطناعي — نفس إرشادات استوديو صور الهوية.</p>
                     </div>
                     <div id="pc-actions" class="pc-actions is-hidden">
-                        <label class="field-label" for="pc-portal-select" data-i18n="pcPortalLabel">الفحص وفق</label>
-                        <select id="pc-portal-select" class="field-select settings-select pc-portal-select">
-                            <option value="emirates-ica" data-i18n="pcPortalEmirates">الهوية الإماراتية / ICA (200 ك.ب)</option>
-                            <option value="mohre-worker" data-i18n="pcPortalMohreWorker">صورة عامل MOHRE (200 ك.ب)</option>
-                            <option value="uae-visa" data-i18n="pcPortalUaeVisa">صورة تأشيرة الإمارات (200 ك.ب)</option>
-                            <option value="mohre-doc" data-i18n="pcPortalMohreDoc">مستند MOHRE (500 ك.ب)</option>
-                        </select>
                         <button type="button" id="pc-run-btn" class="btn-primary btn-block is-hidden" data-i18n="pcCheckPhoto" hidden>فحص هذه الصورة</button>
-                        <button type="button" id="pc-reset-btn" class="btn-secondary btn-block is-hidden" data-i18n="pcCheckAnother">فحص صورة أخرى</button>
+                        <button type="button" id="pc-reset-btn" class="btn-secondary btn-block is-hidden" data-pc-reset data-i18n="pcCheckAnother">فحص صورة أخرى</button>
                     </div>
                     <p id="pc-status" class="tool-status" aria-live="polite"></p>
                     <div id="pc-manual-checklist" class="pc-manual-checklist is-hidden">
@@ -1142,29 +1136,46 @@
                         <ul class="pc-manual-list" data-i18n-html="pcManualListHtml"><li>وجه واحد، إضاءة جيدة، عيون مفتوحة</li><li>الوجه يملأ 55–85% من ارتفاع الإطار (مع الشعر)</li><li>الوجه في المنتصف أفقياً</li><li>رأس مستوٍ (ميل أقل من 5°)</li><li>JPEG تحت حد البوابة</li><li>يفضّل 600×800 بكسل أو أكبر</li><li>خلفية بيضاء أو بيضاء مائلة</li><li>بدون نظارات لـ ICA والهوية الإماراتية</li></ul>
                     </div>
                 </div>
-                <aside class="compress-sidebar sidebar pc-results-sidebar">
-                    <div id="pc-results-empty" class="pc-results-empty glass-panel">
-                        <div class="empty-state-friendly">
-                            <div class="empty-state-friendly__icon"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg></div>
-                            <p class="empty-state-friendly__title" data-i18n="emptyCheckerTitle">لم تُفحص صورة بعد</p>
-                            <p class="empty-state-friendly__hint" data-i18n="emptyCheckerHint">ارفع صورة جواز أو هوية لإجراء الفحص العشري.</p>
-                        </div>
-                    </div>
+                <aside class="pc-results-sidebar">
+                    <div id="pc-results-empty" class="pc-results-empty is-hidden" hidden aria-hidden="true"></div>
                     <div id="pc-results-panel" class="pc-results-panel is-hidden">
                         <header class="pc-results-header">
-                            <h2 class="pc-results-title" data-i18n="pcReportTitle">تقرير الامتثال</h2>
-                            <span id="pc-verdict-badge" class="pc-verdict-badge" aria-live="polite"></span>
+                            <label class="field-label" for="pc-portal-select" data-i18n="pcPortalLabel">الفحص وفق</label>
+                            <select id="pc-portal-select" class="field-select settings-select pc-portal-select">
+                                <option value="emirates-ica" data-i18n="pcPortalEmirates">الهوية الإماراتية / ICA (200 ك.ب)</option>
+                                <option value="mohre-worker" data-i18n="pcPortalMohreWorker">صورة عامل MOHRE (200 ك.ب)</option>
+                                <option value="uae-visa" data-i18n="pcPortalUaeVisa">صورة تأشيرة الإمارات (200 ك.ب)</option>
+                                <option value="mohre-doc" data-i18n="pcPortalMohreDoc">مستند MOHRE (500 ك.ب)</option>
+                            </select>
                         </header>
-                        <p id="pc-score" class="pc-score" aria-live="polite"></p>
-                        <div id="pc-cta-wrap" class="pc-cta-wrap is-hidden">
-                            <p id="pc-cta-hint" class="pc-cta-hint is-hidden"></p>
-                            <p id="pc-studio-fixes" class="pc-studio-fixes is-hidden"></p>
-                            <button type="button" id="pc-cta-btn" class="btn-primary btn-block pc-cta-btn"></button>
+                        <div id="pc-verdict" class="pc-verdict">
+                            <h2 id="pc-verdict-heading" class="pc-verdict-heading" tabindex="-1"></h2>
+                            <p id="pc-verdict-sub" class="pc-verdict-sub"></p>
                         </div>
-                        <ol id="pc-check-list" class="pc-check-list" aria-label="Compliance checks"></ol>
+                        <ul id="pc-issues-list" class="pc-issues-list" data-i18n="pcIssuesAria" data-i18n-attr="aria-label" aria-label="المشكلات التي تم العثور عليها"></ul>
+                        <div id="pc-cta-wrap" class="pc-cta-wrap is-hidden">
+                            <button type="button" id="pc-cta-btn" class="btn-primary btn-block pc-cta-btn"></button>
+                            <button type="button" id="pc-cta-secondary-btn" class="btn-secondary btn-block pc-cta-secondary-btn is-hidden" data-pc-reset></button>
+                        </div>
+                        <details id="pc-passed-details" class="pc-passed">
+                            <summary id="pc-passed-summary"></summary>
+                            <ul id="pc-passed-list" class="pc-passed__list"></ul>
+                        </details>
                     </div>
                 </aside>
             </div>
+            <section class="pc-requirements-section" aria-labelledby="pc-req-heading">
+                <h2 id="pc-req-heading" class="faq-title" data-i18n="pcReqTitle">متطلبات صورة الهوية الإماراتية</h2>
+                <table class="pc-requirements-table">
+                    <tbody>
+                        <tr><th scope="row" data-i18n="pcReqSize">الحجم</th><td id="pc-req-size">35 × 45 mm</td></tr>
+                        <tr><th scope="row" data-i18n="pcReqFormat">الصيغة</th><td id="pc-req-format">JPEG</td></tr>
+                        <tr><th scope="row" data-i18n="pcReqFileSize">حد حجم الملف</th><td id="pc-req-filesize">200 KB</td></tr>
+                        <tr><th scope="row" data-i18n="pcReqBg">الخلفية</th><td id="pc-req-bg" data-i18n="pcReqBgValue">أبيض صافٍ</td></tr>
+                        <tr><th scope="row" data-i18n="pcReqHead">حجم الرأس</th><td id="pc-req-head">70–80%</td></tr>
+                    </tbody>
+                </table>
+            </section>
             <section class="pc-faq-section" aria-labelledby="pc-faq-heading">
                 <h2 id="pc-faq-heading" class="faq-title" data-i18n="pcFaqTitle">الأسئلة الشائعة</h2>
                 <details class="faq-item" open>
@@ -2081,7 +2092,7 @@
                 <a href="/tools/images-to-pdf/" class="seo-tool-chip" data-i18n="seoChipItp">صور إلى PDF</a>
                 <a href="/tools/pdf-merge/" class="seo-tool-chip" data-i18n="seoChipPdf">دمج وتقسيم PDF</a>
                 <a href="/tools/svg-optimizer/" class="seo-tool-chip" data-i18n="seoChipSvg">تحسين SVG</a>
-                <a href="/tools/passport-photo/" class="seo-tool-chip" data-i18n="seoChipPassport">استوديو صور الهوية</a>
+                <a href="/tools/passport-photo/" class="seo-tool-chip" data-i18n="seoChipPassport">صانع صور الهوية</a>
                 <a href="/tools/photo-checker/" class="seo-tool-chip" data-i18n="seoChipPhotoChecker">فاحص الصور</a>
                 <a href="/tools/document-redactor/" class="seo-tool-chip" data-i18n="seoChipRedactor">تعتيم المستندات</a>
                 <a href="/tools/ai-upscaler/" class="seo-tool-chip" data-i18n="seoChipUpscaler">تكبير بالذكاء الاصطناعي</a>
@@ -2092,7 +2103,7 @@
             </nav>
             <div class="seo-block-compress" data-seo-scope="compress">
             <h2 class="seo-subheading" data-i18n="seoUaeHeading">رفع بوابات حكومة الإمارات (حدود 200 / 500 ك.ب)</h2>
-            <p data-i18n-html="seoUaeBody">استخدم <strong>إعدادات بوابات الإمارات</strong> في تبويب <strong>استوديو صور الهوية</strong> لقص الهوية الإماراتية وICA. إعدادات MOHRE وRTA والبوابة العامة تفتح <strong>ضاغط الصور</strong> بحجم ملف مناسب — بدون رفع، فتبقى نسخ الجواز والتأشيرة على جهازك.</p>
+            <p data-i18n-html="seoUaeBody">استخدم <strong>إعدادات بوابات الإمارات</strong> في تبويب <strong>صانع صور الهوية</strong> لقص الهوية الإماراتية وICA. إعدادات MOHRE وRTA والبوابة العامة تفتح <strong>ضاغط الصور</strong> بحجم ملف مناسب — بدون رفع، فتبقى نسخ الجواز والتأشيرة على جهازك.</p>
             <h2 class="seo-subheading" data-i18n="seoBatchHeading">تغيير الحجم، النسبة، والعلامة المائية</h2>
             <p data-i18n-html="seoBatchBody">غيّر الحجم <strong>بالنسبة المئوية</strong> أو اقص إلى <strong>16:9 أو 4:3 أو مربع</strong>. أضف <strong>علامة مائية نصية أو شعار</strong> لدفعة كاملة ثم حمّل ZIP مع شريط تقدم.</p>
             <h2 class="seo-subheading" data-i18n="seoGuidesHeading">أدلة الضغط</h2>

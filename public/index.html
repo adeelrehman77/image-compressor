@@ -901,170 +901,177 @@
     <div id="tool-panel-passport-studio" class="tool-panel is-hidden" data-tool-panel="passport-studio" role="tabpanel" aria-labelledby="tab-passport-studio" aria-hidden="true" tabindex="-1">
         <div id="passport-studio-workspace" class="tool-workspace passport-workspace max-width-wrap">
             <div class="tool-header">
-                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPassportTitle">ID Photo Studio</h2>
+                <div class="tool-header-title"><h2 class="tool-heading" data-i18n="heroPassportTitle">Make your ID photo</h2>
                 </div>
-                <p class="tool-subtitle" data-i18n="heroPassportSub">Official dimensions for India Passport Seva, OCI, VFS print sheets, and UAE smart-portal uploads.</p>
+                <p class="tool-subtitle" data-i18n="heroPassportSub">Crop to official size for Emirates ID, ICA visa, Indian Passport Seva, and OCI / VFS print sheets.</p>
             </div>
-            <div class="app-grid compress-app-grid">
-                <div class="main-col compress-main-col">
-                    <section id="passport-drop-zone" class="drop-zone passport-drop-zone passport-drop-zone--locked" tabindex="-1" aria-label="Upload passport portrait — select a preset first">
-                        <div class="drop-zone-inner">
-                            <div class="drop-icon" aria-hidden="true">
-                                <svg class="icon-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                            </div>
-                            <p class="drop-title" data-i18n="passportDropTitle">Add a portrait photo</p>
-                            <p class="drop-sub" data-i18n="passportDropSub">Choose a photo to crop and export to the exact dimensions required.</p>
-                            <p class="passport-drop-locked-hint" id="passport-drop-locked-hint" data-i18n="passportDropLocked">Select a preset above to enable upload</p>
-                            <div class="drop-formats" aria-hidden="true">
-                                <span class="fmt-tag">JPEG</span>
-                                <span class="fmt-tag">PNG</span>
-                            </div>
-                            <div class="drop-actions">
-                                <label class="btn-primary is-clickable">
-                                    <span data-i18n="passportChoosePhoto">Choose photo</span>
-                                    <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
-                                </label>
-                            </div>
+            <div class="passport-maker-layout">
+                <div class="passport-maker-left">
+                    <section id="passport-drop-zone" class="drop-zone passport-drop-zone pc-frame-drop" tabindex="0" data-i18n="passportAriaReady" data-i18n-attr="aria-label" aria-label="Upload passport portrait">
+                        <div class="pc-frame-drop__guides" aria-hidden="true">
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="passportBioHair">Top of head</span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin" data-i18n="passportBioChin">Chin</span>
                         </div>
+                        <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
+                        <p class="drop-zone-title" data-i18n="passportDropTitle">Add a portrait photo</p>
+                        <p class="drop-zone-subtitle" data-i18n="passportDropSub">Choose a photo to crop and export to the exact dimensions required.</p>
+                        <p class="passport-drop-locked-hint is-hidden" id="passport-drop-locked-hint" data-i18n="passportDropLocked">Select a photo size first</p>
+                        <div class="drop-zone-formats" aria-hidden="true">
+                            <span class="drop-zone-format-tag">JPEG</span>
+                            <span class="drop-zone-format-tag">PNG</span>
+                        </div>
+                        <label class="btn-primary is-clickable">
+                            <span data-i18n="passportChoosePhoto">Choose photo</span>
+                            <input type="file" id="passport-photo-input" class="is-hidden" accept="image/jpeg,image/png,image/webp">
+                        </label>
                     </section>
 
                     <div id="passport-editor" class="passport-editor is-hidden">
-                        <div class="passport-preview-stage" id="passport-preview-stage" data-aspect="7-9">
+                        <div class="passport-preview-stage" id="passport-preview-stage" data-aspect="35-45">
                             <div class="passport-preview-wrap" id="passport-preview-wrap">
-                                <canvas id="passport-preview-canvas" class="passport-preview-canvas" aria-label="Passport photo crop preview"></canvas>
+                                <canvas id="passport-preview-canvas" class="passport-preview-canvas" aria-label="ID photo crop preview"></canvas>
                                 <div class="passport-biometric-overlay" id="passport-biometric-overlay" aria-hidden="true">
-                                    <span class="passport-bio-label passport-bio-label--hair" data-i18n="passportBioHair">Top of Hair</span>
+                                    <span class="passport-bio-label passport-bio-label--hair" data-i18n="passportBioHair">Top of head</span>
                                     <div class="passport-bio-ring"></div>
-                                    <span class="passport-bio-label passport-bio-label--chin" data-i18n="passportBioChin">Bottom of Chin</span>
+                                    <span class="passport-bio-label passport-bio-label--chin" data-i18n="passportBioChin">Chin</span>
                                 </div>
                             </div>
-                            <p class="passport-bio-hint" data-i18n-html="passportBioHint">Position your face so it fills <strong>70–85%</strong> of the circle (hairline to chin).</p>
                         </div>
+                        <div class="passport-head-size-row">
+                            <label class="field-label" id="passport-head-pct" for="passport-zoom" data-i18n="passportHeadPctNone">Head size —</label>
+                            <div class="passport-head-size-controls">
+                                <button type="button" id="passport-zoom-minus" class="btn-ghost passport-zoom-btn" data-i18n="passportHeadSmallerAria" data-i18n-attr="aria-label" aria-label="Make head smaller">−</button>
+                                <input type="range" id="passport-zoom" class="passport-zoom custom-slider" min="1" max="3" step="0.01" value="1">
+                                <button type="button" id="passport-zoom-plus" class="btn-ghost passport-zoom-btn" data-i18n="passportHeadLargerAria" data-i18n-attr="aria-label" aria-label="Make head larger">+</button>
+                            </div>
+                            <p class="field-hint" data-i18n="passportDragHint">Drag the photo to move it.</p>
+                            <button type="button" id="passport-autofit-btn" class="btn-link" data-i18n="passportAutofit">Auto-fit again</button>
+                            <label class="btn-link passport-change-link is-clickable" id="passport-change-link">
+                                <span data-i18n="passportUseDifferent">Use a different photo</span>
+                                <input type="file" id="passport-photo-replace" class="is-hidden" accept="image/jpeg,image/png,image/webp">
+                            </label>
+                            <button type="button" id="passport-clear-photo" class="visually-hidden" tabindex="-1" data-i18n="passportClearPhoto">Clear photo</button>
+                        </div>
+                        <p id="passport-frame-msg" class="passport-frame-msg is-hidden" role="status"></p>
                     </div>
 
                     <p id="passport-studio-status" class="tool-status" aria-live="polite"></p>
                 </div>
 
-                <aside class="compress-sidebar sidebar passport-sidebar">
-                    <div class="settings-card settings-card--uae" data-settings-card data-default-open="true">
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
-                                <span data-i18n="uaePresets">UAE Portal Presets</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
-                        <div class="settings-card__body">
-                            <select id="uae-preset" class="visually-hidden" tabindex="-1" aria-hidden="true">
-                                <option value="" data-i18n="uaePresetNone">None</option>
-                                <option value="emirates-id" data-i18n="uaeOptionEmiratesId">Emirates ID / passport copy — 200 KB JPEG</option>
-                                <option value="ica-upload" data-i18n="uaeOptionIca">ICA / visa upload — 200 KB JPEG</option>
-                                <option value="mohre-portal" data-i18n="uaeOptionMohre">MOHRE / labour portal — 500 KB JPEG</option>
-                                <option value="rta-docs" data-i18n="uaeOptionRta">RTA document upload — 500 KB JPEG</option>
-                                <option value="portal-reg" data-i18n="uaeOptionPortalReg">General portal (WebP) — 500 KB</option>
-                            </select>
-                            <p class="field-hint field-label-spaced-sm" data-i18n="photoStudioPresetIntro">Portrait &amp; ID photo presets crop to official size. Document presets open the general compressor.</p>
-                            <div class="preset-grid" role="group" aria-label="UAE portal presets">
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="emirates-id" data-uae-action="photo"><span data-i18n="uaePresetEmiratesId">Emirates ID / passport copy</span><span class="preset-size" data-i18n="uaePresetEmiratesIdSize">200 KB JPEG</span></button>
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="ica-upload" data-uae-action="photo"><span data-i18n="uaePresetIca">ICA / visa upload</span><span class="preset-size" data-i18n="uaePresetEmiratesIdSize">200 KB JPEG</span></button>
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="mohre-portal" data-uae-action="document"><span data-i18n="uaePresetMohre">MOHRE / labour portal</span><span class="preset-size" data-i18n="uaePresetMohreSize">500 KB JPEG</span></button>
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="rta-docs" data-uae-action="document"><span data-i18n="uaePresetRta">RTA document upload</span><span class="preset-size" data-i18n="uaePresetRtaSize">500 KB JPEG</span></button>
-                                <button type="button" class="preset-btn preset-btn--uae" data-uae-preset="portal-reg" data-uae-action="document"><span data-i18n="uaePresetGeneral">General portal</span><span class="preset-size" data-i18n="uaePresetGeneralSize">500 KB WebP</span></button>
-                            </div>
-                            <div class="uae-info-card">
-                                <p class="uae-info-title" data-i18n="uaeInfoTitle">ID documents stay private</p>
-                                <p class="uae-info-body" data-i18n="uaeInfoBody">Passport &amp; visa copies are processed entirely in your browser. Nothing is uploaded to any server.</p>
-                            </div>
-                            <p class="field-hint field-label-spaced-sm" data-i18n="photoStudioDocHint">Compressing scanned documents (MOHRE, RTA, contracts)? MOHRE / RTA / General presets switch to the <strong>Image Compressor</strong> tab automatically.</p>
-                        </div>
-                    </div>
-
+                <aside class="passport-maker-right">
+                    <select id="uae-preset" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                        <option value="" data-i18n="uaePresetNone">None</option>
+                        <option value="emirates-id" data-i18n="uaeOptionEmiratesId">Emirates ID / passport copy — 200 KB JPEG</option>
+                        <option value="ica-upload" data-i18n="uaeOptionIca">ICA / visa upload — 200 KB JPEG</option>
+                        <option value="mohre-portal" data-i18n="uaeOptionMohre">MOHRE / labour portal — 500 KB JPEG</option>
+                        <option value="rta-docs" data-i18n="uaeOptionRta">RTA document upload — 500 KB JPEG</option>
+                        <option value="portal-reg" data-i18n="uaeOptionPortalReg">General portal (WebP) — 500 KB</option>
+                    </select>
                     <select id="passport-preset-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                         <option value="">Select Preset...</option>
+                        <option value="uae-emirates" selected>UAE: Emirates ID &amp; Visa (35×45 mm)</option>
                         <option value="india-passport-seva">India: Passport Seva Digital (630×810 px)</option>
                         <option value="india-oci-vfs">India: OCI / e-Visa / VFS Print (2×2 inches / 51×51 mm)</option>
-                        <option value="uae-emirates">UAE: Emirates ID &amp; Visa (35×45 mm)</option>
                     </select>
 
-                    <div class="settings-card" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#id-card"></use></svg>
-                                <span data-i18n="passportIndiaPresets">India Presets</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
+                    <div class="settings-card passport-for-card">
                         <div class="settings-card__body">
-                            <div class="preset-grid" role="group" aria-label="India passport presets">
-                                <button type="button" class="preset-btn" data-passport-preset="india-passport-seva"><span data-i18n="passportPresetIndiaSeva">Passport Seva Digital</span><span class="preset-size">630×810 px</span></button>
-                                <button type="button" class="preset-btn" data-passport-preset="india-oci-vfs"><span data-i18n="passportPresetIndiaOci">OCI / e-Visa / VFS Print</span><span class="preset-size">2×2 inches</span></button>
+                            <p class="settings-card__title" id="passport-for-heading" data-i18n="passportForHeading">Photo for</p>
+                            <div id="passport-photo-for" class="passport-for-list" role="radiogroup" aria-labelledby="passport-for-heading">
+                                <label class="passport-for-row is-selected">
+                                    <input type="radio" name="passport-photo-for" value="uae-emirates" checked>
+                                    <span class="passport-for-row__text">
+                                        <span class="passport-for-row__name" data-i18n="passportForUae">Emirates ID / ICA visa</span>
+                                        <span class="passport-for-row__spec">35 × 45 mm · JPEG · under 200 KB</span>
+                                    </span>
+                                </label>
+                                <label class="passport-for-row">
+                                    <input type="radio" name="passport-photo-for" value="india-passport-seva">
+                                    <span class="passport-for-row__text">
+                                        <span class="passport-for-row__name" data-i18n="passportForIndiaSeva">Indian passport (Passport Seva)</span>
+                                        <span class="passport-for-row__spec">630 × 810 px</span>
+                                    </span>
+                                </label>
+                                <label class="passport-for-row">
+                                    <input type="radio" name="passport-photo-for" value="india-oci-vfs">
+                                    <span class="passport-for-row__text">
+                                        <span class="passport-for-row__name" data-i18n="passportForIndiaOci">OCI / VFS print</span>
+                                        <span class="passport-for-row__spec">2 × 2 in · 51 × 51 mm</span>
+                                    </span>
+                                </label>
                             </div>
+                            <p class="field-hint field-label-spaced-sm">
+                                <a href="/" id="passport-to-compressor" data-locale-href-en="/" data-locale-href-ar="/ar/" data-i18n="passportToCompressor">Compressing a document for MOHRE or RTA? Use the compressor</a>
+                            </p>
+                            <div id="passport-warnings" class="passport-warnings is-hidden" role="alert" aria-live="polite"></div>
                         </div>
                     </div>
 
-                    <div id="passport-warnings" class="passport-warnings is-hidden" role="alert" aria-live="polite"></div>
-
-                    <div id="passport-sidebar-crop" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#eye"></use></svg>
-                                <span data-i18n="passportCropAlign">Crop &amp; align</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
+                    <div id="passport-sidebar-crop" class="settings-card is-hidden" data-passport-requires-photo>
                         <div class="settings-card__body">
-                            <label class="field-label" for="passport-zoom" data-i18n="passportZoom">Zoom</label>
-                            <input type="range" id="passport-zoom" class="passport-zoom custom-slider" min="1" max="3" step="0.01" value="1">
-                            <p class="field-hint" data-i18n="passportCropHint">Drag the preview to reposition. Face should fill 70–85% of the circle.</p>
+                            <p class="settings-card__title" data-i18n="passportWhiteBg">White background</p>
                             <div id="passport-white-bg-row" class="passport-white-bg-row">
-                                <label class="checkbox-row" for="passport-white-bg">
-                                    <input type="checkbox" id="passport-white-bg" checked>
+                                <label class="switch-row" for="passport-white-bg">
+                                    <input type="checkbox" id="passport-white-bg" role="switch" checked>
                                     <span data-i18n="passportWhiteBg">White background</span>
                                 </label>
+                                <p class="field-hint" data-i18n="passportWhiteBgHelp">Replace the background with plain white</p>
+                                <div id="passport-bg-consent" class="passport-bg-consent is-hidden">
+                                    <p data-i18n="passportBgConsent">This needs a one-time download of about 42 MB. After that it works on this device without the internet.</p>
+                                    <button type="button" id="passport-bg-download-btn" class="btn-primary btn-block" data-i18n="passportBgDownloadBtn">Download and make it white</button>
+                                </div>
+                                <div id="passport-bg-progress" class="passport-bg-progress is-hidden" role="status" aria-live="polite">
+                                    <p id="passport-bg-status" class="field-hint" data-i18n="passportBgLoading">Preparing white background…</p>
+                                    <div class="passport-bg-bar-track" aria-hidden="true"><div id="passport-bg-bar" class="passport-bg-bar"></div></div>
+                                </div>
+                                <p id="passport-bg-result" class="passport-bg-result is-hidden" role="status"></p>
                                 <p id="passport-white-bg-error" class="passport-white-bg-error is-hidden" role="alert"></p>
-                            </div>
-                            <div id="passport-bg-progress" class="passport-bg-progress is-hidden" role="status" aria-live="polite">
-                                <p id="passport-bg-status" class="field-hint" data-i18n="passportBgLoading">Preparing white background…</p>
-                                <div class="passport-bg-bar-track" aria-hidden="true"><div id="passport-bg-bar" class="passport-bg-bar"></div></div>
-                            </div>
-                            <p id="passport-frame-msg" class="passport-frame-msg is-hidden" role="status"></p>
-                            <div class="passport-photo-tools">
-                                <label class="btn-secondary is-clickable passport-change-photo btn-block">
-                                    <span data-i18n="passportChangePhoto">Change photo</span>
-                                    <input type="file" id="passport-photo-replace" class="is-hidden" accept="image/jpeg,image/png,image/webp">
-                                </label>
-                                <button type="button" id="passport-clear-photo" class="btn-secondary passport-clear-photo btn-block field-label-spaced-sm" data-i18n="passportClearPhoto">Clear photo</button>
+                                <button type="button" id="passport-bg-retry-btn" class="btn-secondary passport-bg-retry is-hidden" data-i18n="passportBgTryAgain">Try again</button>
                             </div>
                         </div>
                     </div>
 
-                    <div id="passport-sidebar-export" class="settings-card is-hidden" data-settings-card>
-                        <button type="button" class="settings-card__header" data-settings-toggle aria-expanded="true">
-                            <span class="settings-card__header-left">
-                                <svg class="icon settings-icon" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg>
-                                <span data-i18n="passportExport">Export</span>
-                            </span>
-                            <span class="settings-chevron is-open" aria-hidden="true">▾</span>
-                        </button>
+                    <div id="passport-sidebar-export" class="settings-card is-hidden" data-passport-requires-photo>
                         <div class="settings-card__body">
                             <div id="passport-precheck" class="passport-precheck is-hidden" role="status" aria-live="polite"></div>
-                            <button type="button" id="passport-export-digital" class="btn-primary btn-block" data-i18n="passportDownloadDigital">Download Digital Photo</button>
-                            <button type="button" id="passport-print-sheet" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="passportPrintSheet">Generate 4×6 Print Sheet</button>
-                            <p class="field-hint" data-i18n="passportPrintHint">Print at 300 DPI on 4×6 in or A4 photo paper.</p>
-                            <label class="field-label field-label-spaced-sm" for="passport-print-layout" data-i18n="printLayout">Print layout</label>
-                            <select id="passport-print-layout" class="field-input">
-                                <option value="4x6-4" data-i18n="printLayout4x6_4">4×6 in — 4 photos</option>
-                                <option value="4x6-6" data-i18n="printLayout4x6_6">4×6 in — 6 photos</option>
-                                <option value="a4-8" data-i18n="printLayoutA4_8">A4 — 8 photos</option>
-                                <option value="a4-12" data-i18n="printLayoutA4_12">A4 — 12 photos</option>
-                            </select>
-                            <label class="checkbox-row field-label-spaced-sm">
-                                <input type="checkbox" id="passport-crop-marks">
-                                <span data-i18n="printShowCropMarks">Show crop marks</span>
-                            </label>
-                            <button type="button" id="passport-print-window" class="btn-print btn-block field-label-spaced-sm" data-i18n="printPhotoSheet">Print photo sheet</button>
+                            <button type="button" id="passport-export-digital" class="btn-primary btn-block">Download photo</button>
+                            <button type="button" id="passport-print-toggle" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="passportPrintToggle">Print a photo sheet</button>
+                            <div id="passport-print-panel" class="passport-print-panel is-hidden">
+                                <div class="passport-print-grid" role="radiogroup" aria-label="Print layout">
+                                    <label class="passport-print-option">
+                                        <input type="radio" name="passport-print-layout" value="4x6-4" checked>
+                                        <span data-i18n="printLayout4x6_4">4×6 in — 4 photos</span>
+                                    </label>
+                                    <label class="passport-print-option">
+                                        <input type="radio" name="passport-print-layout" value="4x6-6">
+                                        <span data-i18n="printLayout4x6_6">4×6 in — 6 photos</span>
+                                    </label>
+                                    <label class="passport-print-option">
+                                        <input type="radio" name="passport-print-layout" value="a4-8">
+                                        <span data-i18n="printLayoutA4_8">A4 — 8 photos</span>
+                                    </label>
+                                    <label class="passport-print-option">
+                                        <input type="radio" name="passport-print-layout" value="a4-12">
+                                        <span data-i18n="printLayoutA4_12">A4 — 12 photos</span>
+                                    </label>
+                                </div>
+                                <label class="switch-row field-label-spaced-sm" for="passport-crop-marks">
+                                    <input type="checkbox" id="passport-crop-marks" role="switch">
+                                    <span data-i18n="printShowCropMarks">Crop marks</span>
+                                </label>
+                                <div class="passport-print-actions">
+                                    <button type="button" id="passport-print-window" class="btn-primary" data-i18n="passportPrintBtn">Print</button>
+                                    <button type="button" id="passport-print-sheet" class="btn-secondary" data-i18n="passportPrintSaveJpeg">Save as JPEG</button>
+                                </div>
+                                <p class="field-hint" data-i18n="passportPrintHint">Print at 300 DPI on photo paper.</p>
+                            </div>
                         </div>
                     </div>
+
+                    <p class="passport-privacy-line" role="status">
+                        <svg class="icon icon-sm icon--muted" aria-hidden="true"><use href="/icons/sprite.svg#lock"></use></svg>
+                        <span data-i18n="passportPrivacyLine">Your photo never leaves this device.</span>
+                    </p>
                 </aside>
             </div>
         </div>
@@ -1078,8 +1085,8 @@
                 </div>
                 <p class="tool-subtitle" data-i18n="heroPhotoCheckerSub">10 automated checks for ICA, Emirates ID &amp; MOHRE portal photos — 100% in your browser, nothing uploaded.</p>
             </div>
-            <div class="tool-layout photo-checker-grid">
-                <div class="main-col compress-main-col">
+            <div class="photo-checker-layout">
+                <div class="pc-main-col">
                     <div id="pc-models-loading" class="pc-models-loading is-hidden" role="status" aria-live="polite">
                         <div class="ai-loading-state">
                             <div class="ai-loading-spinner"></div>
@@ -1094,16 +1101,13 @@
                     <div id="pc-models-error" class="pc-models-error is-hidden" role="alert">
                         <p data-i18n="pcModelsError">AI models could not load. Check your connection and try again, or use the manual checklist below.</p>
                     </div>
-                    <section id="pc-drop-zone" class="drop-zone" tabindex="0" data-i18n="pcDropAria" data-i18n-attr="aria-label" aria-label="Drop a passport or ID photo to check">
+                    <section id="pc-drop-zone" class="drop-zone pc-frame-drop" tabindex="0" data-i18n="pcDropAria" data-i18n-attr="aria-label" aria-label="Drop a passport or ID photo to check">
+                        <div class="pc-frame-drop__guides" aria-hidden="true">
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--hair" data-i18n="pcBioHairOutside">Top of head</span>
+                            <span class="pc-frame-drop__guide pc-frame-drop__guide--chin" data-i18n="pcBioChinOutside">Chin</span>
+                        </div>
                         <div class="drop-zone-icon" aria-hidden="true"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#upload"></use></svg></div>
                         <p class="drop-zone-title" data-i18n="pcDropTitle">Drop your portal photo here</p>
-                        <p class="drop-zone-subtitle" data-i18n="pcDropSub">JPEG, PNG, or HEIC — analysed locally with face detection AI</p>
-                        <div class="drop-zone-formats" aria-hidden="true">
-                            <span class="drop-zone-format-tag">JPEG</span>
-                            <span class="drop-zone-format-tag">PNG</span>
-                            <span class="drop-zone-format-tag">HEIC</span>
-                        </div>
-                        <p class="drop-zone-paste-hint" data-i18n="dropPasteHint">or paste from clipboard (Ctrl+V / ⌘V)</p>
                         <div class="pc-drop-actions">
                             <label class="btn-primary is-clickable"><span data-i18n="pcChoosePhoto">Choose photo</span><input type="file" id="pc-file-input" class="is-hidden" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"></label>
                             <label class="btn-secondary is-clickable pc-take-photo"><span data-i18n="pcTakePhoto">Take photo</span><input type="file" id="pc-camera-input" class="is-hidden" accept="image/*" capture="user"></label>
@@ -1114,7 +1118,6 @@
                         </p>
                     </section>
                     <div id="pc-preview-wrap" class="pc-preview-wrap is-hidden">
-                        <p class="pc-bio-label-outside pc-bio-label-outside--hair" data-i18n="pcBioHairOutside">↑ Top of hair</p>
                         <div class="passport-preview-stage pc-preview-stage" data-aspect="35-45">
                             <div class="passport-preview-wrap pc-preview-inner" id="pc-preview-inner">
                                 <img id="pc-preview-img" class="pc-preview-img" alt="" width="320" height="400">
@@ -1123,19 +1126,10 @@
                                 <div id="pc-scan-line" class="pc-scan-line is-hidden" aria-hidden="true"></div>
                             </div>
                         </div>
-                        <p class="pc-bio-label-outside pc-bio-label-outside--chin" data-i18n="pcBioChinOutside">↓ Bottom of chin</p>
-                        <p class="passport-bio-hint" data-i18n="pcPreviewHint">Face overlay shows what the AI analyses — same guidance as ID Photo Studio.</p>
                     </div>
                     <div id="pc-actions" class="pc-actions is-hidden">
-                        <label class="field-label" for="pc-portal-select" data-i18n="pcPortalLabel">Check against</label>
-                        <select id="pc-portal-select" class="field-select settings-select pc-portal-select">
-                            <option value="emirates-ica" data-i18n="pcPortalEmirates">Emirates ID / ICA (200 KB)</option>
-                            <option value="mohre-worker" data-i18n="pcPortalMohreWorker">MOHRE worker photo (200 KB)</option>
-                            <option value="uae-visa" data-i18n="pcPortalUaeVisa">UAE visa photo (200 KB)</option>
-                            <option value="mohre-doc" data-i18n="pcPortalMohreDoc">MOHRE document (500 KB)</option>
-                        </select>
                         <button type="button" id="pc-run-btn" class="btn-primary btn-block is-hidden" data-i18n="pcCheckPhoto" hidden>Check this photo</button>
-                        <button type="button" id="pc-reset-btn" class="btn-secondary btn-block is-hidden" data-i18n="pcCheckAnother">Check another photo</button>
+                        <button type="button" id="pc-reset-btn" class="btn-secondary btn-block is-hidden" data-pc-reset data-i18n="pcCheckAnother">Check another photo</button>
                     </div>
                     <p id="pc-status" class="tool-status" aria-live="polite"></p>
                     <div id="pc-manual-checklist" class="pc-manual-checklist is-hidden">
@@ -1143,29 +1137,46 @@
                         <ul class="pc-manual-list" data-i18n-html="pcManualListHtml"></ul>
                     </div>
                 </div>
-                <aside class="compress-sidebar sidebar pc-results-sidebar">
-                    <div id="pc-results-empty" class="pc-results-empty glass-panel">
-                        <div class="empty-state-friendly">
-                            <div class="empty-state-friendly__icon"><svg class="icon icon-lg" aria-hidden="true"><use href="/icons/sprite.svg#check-circle"></use></svg></div>
-                            <p class="empty-state-friendly__title" data-i18n="emptyCheckerTitle">No photo checked yet</p>
-                            <p class="empty-state-friendly__hint" data-i18n="emptyCheckerHint">Upload a passport or ID photo above to run the 10-point compliance check.</p>
-                        </div>
-                    </div>
+                <aside class="pc-results-sidebar">
+                    <div id="pc-results-empty" class="pc-results-empty is-hidden" hidden aria-hidden="true"></div>
                     <div id="pc-results-panel" class="pc-results-panel is-hidden">
                         <header class="pc-results-header">
-                            <h2 class="pc-results-title" data-i18n="pcReportTitle">Compliance Report</h2>
-                            <span id="pc-verdict-badge" class="pc-verdict-badge" aria-live="polite"></span>
+                            <label class="field-label" for="pc-portal-select" data-i18n="pcPortalLabel">Checking for</label>
+                            <select id="pc-portal-select" class="field-select settings-select pc-portal-select">
+                                <option value="emirates-ica" data-i18n="pcPortalEmirates">Emirates ID / ICA (200 KB)</option>
+                                <option value="mohre-worker" data-i18n="pcPortalMohreWorker">MOHRE worker photo (200 KB)</option>
+                                <option value="uae-visa" data-i18n="pcPortalUaeVisa">UAE visa photo (200 KB)</option>
+                                <option value="mohre-doc" data-i18n="pcPortalMohreDoc">MOHRE document (500 KB)</option>
+                            </select>
                         </header>
-                        <p id="pc-score" class="pc-score" aria-live="polite"></p>
-                        <div id="pc-cta-wrap" class="pc-cta-wrap is-hidden">
-                            <p id="pc-cta-hint" class="pc-cta-hint is-hidden"></p>
-                            <p id="pc-studio-fixes" class="pc-studio-fixes is-hidden"></p>
-                            <button type="button" id="pc-cta-btn" class="btn-primary btn-block pc-cta-btn"></button>
+                        <div id="pc-verdict" class="pc-verdict">
+                            <h2 id="pc-verdict-heading" class="pc-verdict-heading" tabindex="-1"></h2>
+                            <p id="pc-verdict-sub" class="pc-verdict-sub"></p>
                         </div>
-                        <ol id="pc-check-list" class="pc-check-list" aria-label="Compliance checks"></ol>
+                        <ul id="pc-issues-list" class="pc-issues-list" data-i18n="pcIssuesAria" data-i18n-attr="aria-label" aria-label="Issues found"></ul>
+                        <div id="pc-cta-wrap" class="pc-cta-wrap is-hidden">
+                            <button type="button" id="pc-cta-btn" class="btn-primary btn-block pc-cta-btn"></button>
+                            <button type="button" id="pc-cta-secondary-btn" class="btn-secondary btn-block pc-cta-secondary-btn is-hidden" data-pc-reset></button>
+                        </div>
+                        <details id="pc-passed-details" class="pc-passed">
+                            <summary id="pc-passed-summary"></summary>
+                            <ul id="pc-passed-list" class="pc-passed__list"></ul>
+                        </details>
                     </div>
                 </aside>
             </div>
+            <section class="pc-requirements-section" aria-labelledby="pc-req-heading">
+                <h2 id="pc-req-heading" class="faq-title" data-i18n="pcReqTitle">Emirates ID photo requirements</h2>
+                <table class="pc-requirements-table">
+                    <tbody>
+                        <tr><th scope="row" data-i18n="pcReqSize">Size</th><td id="pc-req-size">35 × 45 mm</td></tr>
+                        <tr><th scope="row" data-i18n="pcReqFormat">Format</th><td id="pc-req-format">JPEG</td></tr>
+                        <tr><th scope="row" data-i18n="pcReqFileSize">File size limit</th><td id="pc-req-filesize">200 KB</td></tr>
+                        <tr><th scope="row" data-i18n="pcReqBg">Background</th><td id="pc-req-bg" data-i18n="pcReqBgValue">Plain white</td></tr>
+                        <tr><th scope="row" data-i18n="pcReqHead">Head size</th><td id="pc-req-head">70–80%</td></tr>
+                    </tbody>
+                </table>
+            </section>
             <section class="pc-faq-section" aria-labelledby="pc-faq-heading">
                 <h2 id="pc-faq-heading" class="faq-title" data-i18n="pcFaqTitle">Frequently Asked Questions</h2>
                 <details class="faq-item" open>

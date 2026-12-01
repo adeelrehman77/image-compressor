@@ -187,35 +187,64 @@ if (!fs.existsSync(bgRemovalResources)) {
     throw new Error('verify-dist: missing vendor/bg-removal-data/resources.json — run npm install');
 }
 
-// Guard: dist/_headers CSP connect-src must include blob: (required for ONNX Runtime WASM / background removal)
+// Guard: dist/_headers CSP — blob: in connect-src; unsafe-eval only on bg-removal worker
 {
     const headersPath = path.join(distDir, '_headers');
     if (!fs.existsSync(headersPath)) {
         throw new Error('verify-dist: missing dist/_headers');
     }
     const headersRaw = fs.readFileSync(headersPath, 'utf8');
-    const cspLines = headersRaw
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter((line) => /^Content-Security-Policy\s*:/i.test(line));
-    if (!cspLines.length) {
-        throw new Error('verify-dist: dist/_headers missing Content-Security-Policy header');
+
+    const workerBlockRe =
+        /\/js\/workers\/bg-removal-worker\.js\s*\n(?:[ \t]+.+\n)*?[ \t]+!\s+Content-Security-Policy\s*\n[ \t]+Content-Security-Policy:\s*[^\n]*'unsafe-eval'/;
+    if (!workerBlockRe.test(headersRaw)) {
+        throw new Error(
+            'verify-dist: dist/_headers must detach CSP for /js/workers/bg-removal-worker.js and set a worker CSP with unsafe-eval'
+        );
     }
+    if (!fs.existsSync(path.join(distDir, 'js/workers/bg-removal-worker.js'))) {
+        throw new Error('verify-dist: missing dist/js/workers/bg-removal-worker.js');
+    }
+
+    const lines = headersRaw.split(/\r?\n/);
+    let currentPath = '';
     let connectSrcCount = 0;
-    for (const line of cspLines) {
-        const policy = line.replace(/^Content-Security-Policy\s*:/i, '');
-        const directives = policy.split(';').map((d) => d.trim()).filter(Boolean);
-        for (const directive of directives) {
-            if (/^connect-src\b/i.test(directive)) {
-                connectSrcCount++;
-                const sources = directive.split(/\s+/).slice(1);
-                if (!sources.includes('blob:')) {
+    let sawPageCsp = false;
+    for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        if (!/^\s/.test(raw) && !trimmed.includes(':') && !trimmed.startsWith('!')) {
+            currentPath = trimmed;
+            continue;
+        }
+        if (/^Content-Security-Policy\s*:/i.test(trimmed)) {
+            const policy = trimmed.replace(/^Content-Security-Policy\s*:/i, '');
+            const isWorker = currentPath === '/js/workers/bg-removal-worker.js';
+            if (!isWorker) {
+                sawPageCsp = true;
+                if (/script-src[^;]*'unsafe-eval'/.test(policy)) {
                     throw new Error(
-                        'verify-dist: dist/_headers Content-Security-Policy connect-src must include blob:'
+                        `verify-dist: dist/_headers script-src must not include 'unsafe-eval' outside the bg-removal worker (path ${currentPath || '/*'})`
                     );
                 }
             }
+            const directives = policy.split(';').map((d) => d.trim()).filter(Boolean);
+            for (const directive of directives) {
+                if (/^connect-src\b/i.test(directive)) {
+                    connectSrcCount++;
+                    const sources = directive.split(/\s+/).slice(1);
+                    if (!sources.includes('blob:')) {
+                        throw new Error(
+                            'verify-dist: dist/_headers Content-Security-Policy connect-src must include blob:'
+                        );
+                    }
+                }
+            }
         }
+    }
+    if (!sawPageCsp) {
+        throw new Error('verify-dist: dist/_headers missing page Content-Security-Policy header');
     }
     if (!connectSrcCount) {
         throw new Error('verify-dist: dist/_headers Content-Security-Policy missing connect-src directive');

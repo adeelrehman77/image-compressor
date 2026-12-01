@@ -2115,6 +2115,20 @@ html:not(.dark) .pc-privacy-banner {
     height: 1px;
     pointer-events: none;
 }
+/* Visible radio indicator (Phase 5 C1) */
+.compress-for-row::before {
+    content: '';
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--frame-dashed, var(--text-muted));
+    background: var(--surface);
+    box-sizing: border-box;
+}
+.compress-for-row.is-selected::before {
+    border: 5px solid var(--accent);
+}
 .compress-for-row__text {
     display: flex;
     flex-direction: column;
@@ -2161,20 +2175,21 @@ html:not(.dark) .pc-privacy-banner {
     min-width: 0;
 }
 .seg-control {
-    display: inline-flex;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: repeat(var(--seg-count, 2), minmax(0, 1fr));
     gap: 2px;
     padding: 3px;
     border-radius: 6px;
+    width: 100%;
     background: color-mix(in srgb, var(--text) 6%, transparent);
 }
 .seg-control--wrap {
-    flex-wrap: wrap;
+    /* kept for markup compat; format stays one row via grid */
     width: 100%;
 }
 .seg-control__btn {
     min-height: 36px;
-    padding: 0.35rem 0.65rem;
+    padding: 0.35rem 0.4rem;
     border: none;
     border-radius: 4px;
     background: transparent;
@@ -2182,6 +2197,7 @@ html:not(.dark) .pc-privacy-banner {
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
+    white-space: nowrap;
 }
 .seg-control__btn.is-active {
     background: var(--surface);
@@ -2304,12 +2320,17 @@ html:not(.dark) .pc-privacy-banner {
     color: var(--text-muted);
     line-height: 1.45;
 }
-@media (max-width: 390px) {
-    .seg-control--wrap .seg-control__btn {
-        flex: 1 1 calc(33.33% - 4px);
-        font-size: 13px;
-    }
+/* Format segmented: always one row at 390px (Phase 5 C2) */
+#panel-compress [data-seg-for="format"] {
+    --seg-count: 5;
 }
+#panel-compress [data-seg-for="format"]:has(#avif-seg-btn.is-hidden),
+#panel-compress [data-seg-for="format"]:has(#avif-seg-btn[disabled]) {
+    --seg-count: 4;
+}
+#panel-compress [data-seg-for="target-size-unit"] { --seg-count: 2; }
+#panel-compress [data-seg-for="aspect-ratio"] { --seg-count: 5; }
+#panel-compress [data-seg-for="watermark-type"] { --seg-count: 2; }
 
 /* Standardise all settings card toggle buttons */
 .settings-card__toggle,
@@ -2921,3 +2942,530 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
     color: var(--color-warn);
 }
 
+
+/* ==========================================================================
+   Phase 5 — Photo checker results + ID photo maker
+   ========================================================================== */
+
+/* --- Photo checker layout --------------------------------------------- */
+.photo-checker-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6, 1.5rem);
+    align-items: start;
+}
+/* Empty state: just the frame-shaped drop zone, centred. */
+.photo-checker-layout:not(.has-photo) {
+    max-width: 640px;
+    margin-inline: auto;
+}
+.photo-checker-layout .pc-results-sidebar {
+    position: static;
+    min-width: 0;
+}
+@media (min-width: 900px) {
+    .photo-checker-layout.has-photo {
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    }
+    .photo-checker-layout .pc-results-sidebar {
+        position: sticky;
+        top: 72px;
+        align-self: start;
+    }
+}
+
+/* Frame-shaped (35:45) empty state with head/shoulder guide lines. */
+.pc-frame-drop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2, 0.5rem);
+    width: min(100%, 320px);
+    margin-inline: auto;
+    aspect-ratio: 35 / 45;
+    padding: var(--space-4, 1rem);
+    border: 2px dashed var(--frame-dashed, var(--text-muted));
+    border-radius: var(--radius-sm, 4px);
+    background: var(--surface);
+    text-align: center;
+    overflow: hidden;
+}
+.pc-frame-drop::before,
+.pc-frame-drop::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    border: 1.5px dashed var(--divider, var(--surface-border));
+    pointer-events: none;
+}
+/* Head guide */
+.pc-frame-drop::before {
+    inset-block-start: 9%;
+    width: 46%;
+    height: 44%;
+    border-radius: 50%;
+}
+/* Shoulder guide */
+.pc-frame-drop::after {
+    inset-block-end: -18%;
+    width: 86%;
+    height: 40%;
+    border-radius: 50% 50% 0 0;
+}
+.pc-frame-drop > * {
+    position: relative;
+    z-index: 1;
+}
+.pc-frame-drop.is-dragover {
+    border-color: var(--accent);
+    background: var(--accent-dim, rgba(10, 126, 164, 0.08));
+}
+
+/* Take-photo button: touch devices only. */
+.pc-take-photo {
+    display: none !important;
+}
+@media (pointer: coarse) {
+    .pc-take-photo {
+        display: inline-flex !important;
+    }
+}
+
+/* --- Photo checker verdict + issues ------------------------------------ */
+.pc-verdict-heading {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--text);
+}
+@media (min-width: 900px) {
+    .pc-verdict-heading {
+        font-size: var(--text-xl, 25px);
+    }
+}
+.pc-verdict-heading:focus {
+    outline: none;
+}
+.pc-verdict-heading:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm, 4px);
+}
+.pc-verdict-heading.pc-verdict--pass {
+    color: var(--color-success, var(--success));
+}
+.pc-verdict-heading.pc-verdict--warn {
+    color: var(--color-warn, var(--warn));
+}
+.pc-verdict-heading.pc-verdict--error {
+    color: var(--color-error, var(--error));
+}
+.pc-verdict-heading.pc-verdict--muted {
+    color: var(--text-muted);
+}
+.pc-verdict-sub {
+    margin: var(--space-2, 0.5rem) 0 0;
+    font-size: var(--text-base, 1rem);
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+.pc-issues-list {
+    list-style: none;
+    margin: var(--space-4, 1rem) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3, 0.75rem);
+}
+.pc-issue {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3, 0.75rem);
+    font-size: var(--text-base, 1rem);
+    line-height: 1.5;
+    color: var(--text);
+}
+.pc-issue__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-block-start: 0.2rem;
+}
+.pc-issue__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.pc-issue--skip .pc-issue__text {
+    color: var(--text-muted);
+}
+.pc-passed {
+    margin-block-start: var(--space-4, 1rem);
+    padding-block-start: var(--space-2, 0.5rem);
+    border-top: 1px solid var(--divider, var(--surface-border));
+}
+.pc-passed > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 500;
+    color: var(--text-muted);
+}
+.pc-passed > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.pc-passed__list {
+    list-style: none;
+    margin: var(--space-2, 0.5rem) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
+}
+.pc-passed__list .pc-issue {
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+}
+.pc-cta-secondary-btn {
+    margin-block-start: var(--space-2, 0.5rem);
+}
+
+/* --- ID photo maker ----------------------------------------------------- */
+.passport-maker-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6, 1.5rem);
+    align-items: start;
+}
+.passport-maker-layout__col,
+.passport-maker-left,
+.passport-maker-right {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4, 1rem);
+    min-width: 0;
+}
+.passport-maker-right .settings-card__title {
+    font-weight: 600;
+    margin: 0 0 var(--space-3, 0.75rem);
+}
+.passport-privacy-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    color: var(--text-muted);
+    font-size: var(--text-sm, 0.875rem);
+}
+.passport-head-size-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    width: 100%;
+}
+.passport-zoom-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+.btn-link {
+    appearance: none;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: var(--text-sm, 0.875rem);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    align-self: flex-start;
+}
+.passport-print-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, 0.5rem);
+    margin-block-start: var(--space-3, 0.75rem);
+}
+.pc-requirements-section {
+    margin-block-start: var(--space-8, 2rem);
+}
+.pc-requirements-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: var(--space-3, 0.75rem) var(--space-6, 1.5rem);
+}
+.pc-requirements-table th,
+.pc-requirements-table td {
+    text-align: start;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--divider, var(--surface-border));
+    font-size: var(--text-sm, 0.875rem);
+}
+.pc-requirements-table th {
+    color: var(--text-muted);
+    font-weight: 500;
+    width: 40%;
+}
+@media (min-width: 900px) {
+    .passport-maker-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    }
+}
+
+/* Head size controls under the preview */
+.passport-head-size-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2, 0.5rem);
+    margin-block-start: var(--space-3, 0.75rem);
+}
+.passport-head-size-row button {
+    min-width: 44px;
+    min-height: 44px;
+}
+.passport-head-size-row__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1.5px solid var(--surface-border);
+    border-radius: var(--radius-lg, 8px);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-lg, 1.25rem);
+    line-height: 1;
+    cursor: pointer;
+}
+.passport-head-size-row__btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.passport-head-size-row__btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.passport-head-size-row input[type='range'] {
+    flex: 1 1 8rem;
+    min-width: 6rem;
+}
+.passport-head-pct {
+    flex: 1 1 100%;
+    margin: 0;
+    text-align: center;
+    font-size: var(--text-sm, 0.875rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+.passport-head-pct[data-state='ok'] {
+    color: var(--color-success, var(--success));
+}
+.passport-head-pct[data-state='off'] {
+    color: var(--color-warn, var(--warn));
+}
+.passport-head-size-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2, 0.5rem) var(--space-4, 1rem);
+}
+
+/* White background card: consent, result, retry */
+.passport-bg-consent {
+    margin-block-start: var(--space-3, 0.75rem);
+    padding: var(--space-3, 0.75rem);
+    border: 1.5px solid var(--surface-border);
+    border-radius: var(--radius-lg, 8px);
+    background: var(--surface);
+}
+.passport-bg-consent .field-hint {
+    margin-block-start: 0;
+    margin-block-end: var(--space-3, 0.75rem);
+}
+.passport-bg-result {
+    margin: var(--space-2, 0.5rem) 0 0;
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+}
+.passport-bg-result--success {
+    color: var(--color-success, var(--success));
+}
+.passport-bg-retry {
+    margin-block-start: var(--space-2, 0.5rem);
+    min-height: 44px;
+}
+
+/* Verdict card icon alignment */
+.passport-precheck__verdict {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+}
+.passport-precheck[aria-busy='true'] {
+    opacity: 0.7;
+}
+
+/* Print / save panel (opens inline) */
+.passport-print-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2, 0.5rem);
+}
+.passport-print-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg, 8px);
+    background: var(--surface);
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text);
+    cursor: pointer;
+}
+.passport-print-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.passport-print-option:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.passport-print-option.is-selected {
+    border-width: 1.5px;
+    border-color: var(--accent);
+    background: var(--accent-dim, rgba(10, 126, 164, 0.08));
+}
+.passport-print-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, 0.5rem);
+    margin-block-start: var(--space-3, 0.75rem);
+}
+.passport-print-actions > button {
+    flex: 1 1 8rem;
+    min-height: 48px;
+}
+
+/* role="switch" (white background, crop marks) */
+.passport-maker-layout input[type='checkbox'][role='switch'] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 1.4rem;
+    margin: 0;
+    border-radius: var(--radius-lg, 8px);
+    background: var(--surface-border);
+    cursor: pointer;
+}
+.passport-maker-layout input[type='checkbox'][role='switch']::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 2px;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform 0.15s ease;
+}
+.passport-maker-layout input[type='checkbox'][role='switch']:checked {
+    background: var(--accent);
+}
+.passport-maker-layout input[type='checkbox'][role='switch']:checked::after {
+    transform: translateX(1.1rem);
+}
+[dir='rtl'] .passport-maker-layout input[type='checkbox'][role='switch']:checked::after {
+    transform: translateX(-1.1rem);
+}
+.passport-maker-layout input[type='checkbox'][role='switch']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .passport-maker-layout input[type='checkbox'][role='switch']::after {
+        transition: none;
+    }
+}
+
+/* "Photo for" radiogroup rows (same look as .compress-for-row, own class so app.js leaves them alone) */
+.passport-for-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
+}
+.passport-for-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+    min-height: 56px;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-lg, 8px);
+    border: 1px solid var(--surface-border);
+    background: var(--surface);
+    cursor: pointer;
+}
+.passport-for-row:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.passport-for-row.is-selected,
+.passport-for-row:has(input:checked) {
+    border-width: 1.5px;
+    border-color: var(--accent);
+    background: var(--accent-dim, rgba(10, 126, 164, 0.08));
+}
+.passport-for-row input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.passport-for-row::before {
+    content: '';
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--frame-dashed, var(--text-muted));
+    background: var(--surface);
+    box-sizing: border-box;
+}
+.passport-for-row.is-selected::before,
+.passport-for-row:has(input:checked)::before {
+    border: 5px solid var(--accent);
+}
+.passport-for-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+.passport-for-row__name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+}
+.passport-for-row__spec {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}

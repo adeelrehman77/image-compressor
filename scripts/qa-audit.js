@@ -56,7 +56,10 @@ async function main() {
     const TEST_PDF1 = fixtures.pdf1;
     const TEST_PDF2 = fixtures.pdf2;
 
+    const { createCfHeadersMiddleware } = require('./cf-headers-middleware');
     const app = express();
+    // Serve production CSP / headers from dist/_headers so QA matches Cloudflare.
+    app.use(createCfHeadersMiddleware(path.join(DIST, '_headers')));
     app.use(express.static(DIST, {
         setHeaders(res, fp) {
             if (fp.endsWith('.js')) res.setHeader('Content-Type', 'application/javascript; charset=UTF-8');
@@ -444,22 +447,27 @@ async function main() {
         pass('Passport digital export succeeds');
 
         await page.evaluate(() => {
-            document.getElementById('passport-clear-photo')?.scrollIntoView({ block: 'center' });
+            document.getElementById('passport-clear-photo')?.click();
         });
-        await page.click('#passport-clear-photo');
         await page.waitForFunction(() => {
             const dz = document.getElementById('passport-drop-zone');
             return dz && !dz.classList.contains('is-hidden');
-        }, { timeout: 3000 });
+        }, { timeout: 5000 });
         pass('Clear photo resets drop zone');
 
-        // Photo without preset
-        await page.select('#passport-preset-select', '');
+        // Photo without preset (clear default UAE selection)
+        await page.evaluate(() => {
+            const sel = document.getElementById('passport-preset-select');
+            if (sel) {
+                sel.value = '';
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
         const photoInput2 = await page.$('#passport-photo-input');
         await photoInput2.uploadFile(TEST_IMAGE);
         await page.waitForFunction(() => {
             const st = document.getElementById('passport-studio-status');
-            return st && st.textContent.includes('Select a preset first');
+            return st && /Select a preset first|اختر إعداداً أولاً/i.test(st.textContent || '');
         }, { timeout: 3000 });
         pass('Upload without preset shows guidance');
 

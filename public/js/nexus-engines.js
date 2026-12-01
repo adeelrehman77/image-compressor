@@ -7,15 +7,18 @@
 
     const NT = window.NexusTools || (window.NexusTools = {});
 
-    const BG_LIB_REL = 'vendor/background-removal.mjs';
     const BG_DATA_REL = 'vendor/bg-removal-data/';
+    const BG_WORKER_URL = '/js/workers/bg-removal-worker.js';
     const BG_MODEL_CACHE_KEY = 'nexus-bg-model-cached';
     const FACE_API_JS = 'vendor/face-api.min.js';
     const FACE_MODEL_BASE = '/models/face-api';
 
-    let bgLib = null;
     let bgReady = false;
     let bgLoading = null;
+    let bgWorker = null;
+    let bgWorkerFailed = null;
+    let bgReqId = 0;
+    const bgPending = new Map();
     let faceReady = false;
     let faceFailed = false;
     let faceLoading = null;
@@ -46,17 +49,72 @@
         return new URL(rel, window.location.href).href;
     }
 
-    async function ensureBgLib() {
-        if (bgLib) return bgLib;
-        const rel = NT.assetUrl?.(BG_LIB_REL) || BG_LIB_REL;
-        const url = new URL(rel, window.location.href).href;
-        bgLib = await import(url);
-        return bgLib;
+    function getBgWorker() {
+        if (bgWorker) return bgWorker;
+        if (bgWorkerFailed) throw bgWorkerFailed;
+        if (typeof Worker !== 'function') {
+            bgWorkerFailed = new Error(
+                'Background removal requires Web Workers in this browser.'
+            );
+            throw bgWorkerFailed;
+        }
+        try {
+            const worker = new Worker(BG_WORKER_URL, { type: 'module', name: 'nexus-bg-removal' });
+            worker.onmessage = (event) => {
+                const msg = event.data || {};
+                const pending = bgPending.get(msg.id);
+                if (!pending) return;
+                if (msg.type === 'progress') {
+                    pending.onProgress?.({
+                        phase: String(msg.key || '').startsWith('fetch:') ? 'download' : 'compute',
+                        key: msg.key,
+                        current: msg.current,
+                        total: msg.total,
+                        pct: msg.total ? (msg.current / msg.total) * 100 : 0,
+                    });
+                    if (String(msg.key || '').startsWith('fetch:')) pending.sawDownload = true;
+                    return;
+                }
+                bgPending.delete(msg.id);
+                if (msg.type === 'done') {
+                    pending.resolve(msg.blob);
+                    return;
+                }
+                if (msg.type === 'error') {
+                    const err = new Error(msg.message || 'Background removal failed');
+                    if (msg.name) err.name = msg.name;
+                    pending.reject(err);
+                }
+            };
+            worker.onerror = (event) => {
+                const err = new Error(
+                    event?.message || 'Background removal worker failed to start'
+                );
+                bgWorkerFailed = err;
+                for (const [, pending] of bgPending) {
+                    pending.reject(err);
+                }
+                bgPending.clear();
+                try {
+                    worker.terminate();
+                } catch {
+                    /* ignore */
+                }
+                bgWorker = null;
+            };
+            bgWorker = worker;
+            return worker;
+        } catch (err) {
+            bgWorkerFailed = err instanceof Error
+                ? err
+                : new Error(String(err || 'Background removal worker unavailable'));
+            throw bgWorkerFailed;
+        }
     }
 
     /**
-     * Ensure the bg-removal model/assets are reachable. First call may download ~40–200 MB
-     * of ONNX shards into the browser cache (self-hosted under /vendor/bg-removal-data/).
+     * Ensure the bg-removal model/assets are reachable. Does not load the ONNX
+     * library on the page (that runs only inside bg-removal-worker.js).
      */
     async function ensureBgModel(opts = {}) {
         if (bgReady) return true;
@@ -66,7 +124,8 @@
         bgLoading = (async () => {
             try {
                 opts.onProgress?.({ phase: 'lib', pct: 5 });
-                await ensureBgLib();
+                // Fail fast if the dedicated worker cannot start (module workers / CSP).
+                getBgWorker();
                 opts.onProgress?.({ phase: 'assets', pct: 40 });
                 const res = await fetch(new URL('resources.json', getBgPublicPath()));
                 if (!res.ok) throw new Error(`Background removal assets unavailable (HTTP ${res.status})`);
@@ -94,7 +153,7 @@
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(bmp, 0, 0);
         bmp.close();
 
@@ -102,7 +161,7 @@
         const alphaCanvas = document.createElement('canvas');
         alphaCanvas.width = w;
         alphaCanvas.height = h;
-        const actx = alphaCanvas.getContext('2d');
+        const actx = alphaCanvas.getContext('2d', { willReadFrequently: true });
         const alphaData = actx.createImageData(w, h);
         for (let i = 0; i < imgData.data.length; i += 4) {
             const a = imgData.data[i + 3];
@@ -116,7 +175,7 @@
         const blurred = document.createElement('canvas');
         blurred.width = w;
         blurred.height = h;
-        const bctx = blurred.getContext('2d');
+        const bctx = blurred.getContext('2d', { willReadFrequently: true });
         bctx.filter = `blur(${featherPx}px)`;
         bctx.drawImage(alphaCanvas, 0, 0);
         const blurredAlpha = bctx.getImageData(0, 0, w, h);
@@ -134,25 +193,58 @@
      */
     async function removeBackground(input, opts = {}) {
         const ok = await ensureBgModel(opts);
-        if (!ok) throw new Error('Background removal model unavailable');
-        const { removeBackground: removeBg } = await ensureBgLib();
-        let sawDownload = false;
-        const rawBlob = await removeBg(input, {
-            publicPath: getBgPublicPath(),
-            model: 'small',
-            output: { format: 'image/png', quality: 1 },
-            progress: (key, current, total) => {
-                if (String(key).startsWith('fetch:')) sawDownload = true;
-                opts.onProgress?.({
-                    phase: String(key).startsWith('fetch:') ? 'download' : 'compute',
-                    key,
-                    current,
-                    total,
-                    pct: total ? (current / total) * 100 : 0,
-                });
-            },
+        if (!ok) {
+            throw bgWorkerFailed || new Error('Background removal model unavailable');
+        }
+
+        // imgly's ONNX path is reliable with Blob in the worker. ImageBitmap is
+        // transferred into a PNG Blob first (avoids a library crash on transferred bitmaps).
+        let image;
+        if (typeof Blob !== 'undefined' && input instanceof Blob) {
+            image = input;
+        } else if (typeof ImageBitmap !== 'undefined' && input instanceof ImageBitmap) {
+            const c = document.createElement('canvas');
+            c.width = input.width;
+            c.height = input.height;
+            c.getContext('2d').drawImage(input, 0, 0);
+            image = await canvasToBlob(c, 'image/png');
+            try {
+                input.close();
+            } catch {
+                /* ignore */
+            }
+        } else {
+            const bmp = await createImageBitmap(input);
+            const c = document.createElement('canvas');
+            c.width = bmp.width;
+            c.height = bmp.height;
+            c.getContext('2d').drawImage(bmp, 0, 0);
+            bmp.close();
+            image = await canvasToBlob(c, 'image/png');
+        }
+
+        const worker = getBgWorker();
+        const id = ++bgReqId;
+        const state = { sawDownload: false };
+
+        const rawBlob = await new Promise((resolve, reject) => {
+            bgPending.set(id, {
+                resolve,
+                reject,
+                onProgress: (info) => {
+                    if (info.phase === 'download') state.sawDownload = true;
+                    opts.onProgress?.(info);
+                },
+            });
+            try {
+                worker.postMessage({ type: 'run', id, image });
+            } catch (err) {
+                bgPending.delete(id);
+                reject(err);
+            }
         });
-        if (sawDownload) {
+
+        if (state.sawDownload) {
             try {
                 localStorage.setItem(BG_MODEL_CACHE_KEY, '1');
             } catch {

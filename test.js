@@ -745,11 +745,11 @@ createTestImage().then(() => {
             console.log('#photo-studio mobile routing test passed.');
 
             const passportLayout = await page.evaluate(() => {
-                const sidebar = document.querySelector('#tool-panel-passport-studio .passport-sidebar');
+                const presets = document.querySelector('#tool-panel-passport-studio .passport-maker-right, #tool-panel-passport-studio #passport-photo-for');
                 const dropZone = document.querySelector('#passport-drop-zone');
-                if (!sidebar || !dropZone) return null;
-                // Phase 4b: upload first on mobile (same as Photo Checker)
-                return dropZone.getBoundingClientRect().top <= sidebar.getBoundingClientRect().top;
+                if (!presets || !dropZone) return null;
+                // Phase 5: upload / preview first on mobile (same as Photo Checker)
+                return dropZone.getBoundingClientRect().top <= presets.getBoundingClientRect().top;
             });
             if (!passportLayout) {
                 throw new Error('Passport drop zone should appear above presets on mobile');
