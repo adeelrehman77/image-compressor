@@ -60,11 +60,12 @@ async function main() {
     await fixtures.ready();
 
     const app = express();
-    app.use(express.static(DIST, {
+    const { mountDistStatic } = require('./serve-dist');
+    mountDistStatic(app, DIST, {
         setHeaders(res, fp) {
             if (fp.endsWith('.js')) res.setHeader('Content-Type', 'application/javascript; charset=UTF-8');
         },
-    }));
+    });
     const server = await new Promise((resolve) => {
         const s = app.listen(PORT, () => resolve(s));
     });

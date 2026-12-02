@@ -79,10 +79,14 @@ async function writeTestWebp(destPath) {
     }
 }
 
+/** Photorealistic ID portrait that TinyFaceDetector reliably finds (studio / checker QA). */
+const REALISTIC_FACE_FIXTURE = path.join(__dirname, 'fixtures', 'qa-id-portrait-face.jpg');
+
 function createQaFixtures() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexuscompress-qa-'));
     const image = path.join(dir, 'test.jpg');
     const portrait = path.join(dir, 'portrait.jpg');
+    const facePortrait = path.join(dir, 'face-portrait.jpg');
     const webp = path.join(dir, 'test.webp');
     const svg = path.join(dir, 'test.svg');
     const pdf1 = path.join(dir, 'page1.pdf');
@@ -96,6 +100,7 @@ function createQaFixtures() {
         dir,
         image,
         portrait,
+        facePortrait,
         webp,
         svg,
         pdf1,
@@ -103,6 +108,12 @@ function createQaFixtures() {
         async ready() {
             await writeTestImage(image);
             await writeSyntheticPortrait(portrait);
+            if (fs.existsSync(REALISTIC_FACE_FIXTURE)) {
+                fs.copyFileSync(REALISTIC_FACE_FIXTURE, facePortrait);
+            } else {
+                // Fallback: still produce a file so uploadFile does not throw.
+                await writeSyntheticPortrait(facePortrait);
+            }
             const ok = await writeTestWebp(webp);
             if (!ok) this.webp = null;
         },
@@ -112,4 +123,10 @@ function createQaFixtures() {
     };
 }
 
-module.exports = { writeTestImage, writeSyntheticPortrait, createQaFixtures, MINIMAL_JPEG };
+module.exports = {
+    writeTestImage,
+    writeSyntheticPortrait,
+    createQaFixtures,
+    MINIMAL_JPEG,
+    REALISTIC_FACE_FIXTURE,
+};

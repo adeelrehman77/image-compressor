@@ -57,14 +57,16 @@ async function main() {
     const TEST_PDF2 = fixtures.pdf2;
 
     const { createCfHeadersMiddleware } = require('./cf-headers-middleware');
+    const { mountDistStatic, distGuideExists } = require('./serve-dist');
     const app = express();
     // Serve production CSP / headers from dist/_headers so QA matches Cloudflare.
     app.use(createCfHeadersMiddleware(path.join(DIST, '_headers')));
-    app.use(express.static(DIST, {
+    // Mirror Workers html_handling: /guides/foo → guides/foo.html
+    mountDistStatic(app, DIST, {
         setHeaders(res, fp) {
             if (fp.endsWith('.js')) res.setHeader('Content-Type', 'application/javascript; charset=UTF-8');
         },
-    }));
+    });
 
     const server = await new Promise((resolve) => {
         const s = app.listen(PORT, () => resolve(s));
@@ -415,6 +417,43 @@ async function main() {
         }, { timeout: 3000 });
         pass('Passport preset shows India warnings');
 
+        // Skip white-BG before upload so CI isn't gated on ONNX / consent races.
+        async function disablePassportWhiteBg() {
+            await page.evaluate(() => {
+                const t = document.getElementById('passport-white-bg');
+                if (t && t.checked) {
+                    t.checked = false;
+                    t.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+            await page.waitForFunction(
+                () => {
+                    const t = document.getElementById('passport-white-bg');
+                    const prog = document.getElementById('passport-bg-progress');
+                    const consent = document.getElementById('passport-bg-consent');
+                    const toggleOff = !t || !t.checked;
+                    const progIdle = !prog || prog.classList.contains('is-hidden');
+                    const consentIdle = !consent || consent.classList.contains('is-hidden');
+                    return toggleOff && progIdle && consentIdle;
+                },
+                { timeout: 15000 }
+            ).catch(() => {});
+        }
+
+        async function exportPassportDigital(label) {
+            await disablePassportWhiteBg();
+            await page.waitForSelector('#passport-export-digital:not([disabled])', { timeout: 10000 });
+            await page.evaluate(() => {
+                document.getElementById('passport-export-digital')?.click();
+            });
+            await page.waitForFunction(() => {
+                const st = document.getElementById('passport-studio-status');
+                return st && /Saved:|تم الحفظ|KB/i.test(st.textContent || '');
+            }, { timeout: 45000 });
+            pass(label);
+        }
+
+        await disablePassportWhiteBg();
         const photoInput = await page.$('#passport-photo-input');
         await photoInput.uploadFile(TEST_IMAGE);
         await page.waitForFunction(() => {
@@ -434,25 +473,7 @@ async function main() {
         if (!exportHidden) pass('Export controls visible after photo');
         else fail('Export sidebar still hidden after photo');
 
-        // Skip white-BG for the smoke export so CI isn't gated on ONNX inference.
-        await page.evaluate(() => {
-            const t = document.getElementById('passport-white-bg');
-            if (t && t.checked) {
-                t.checked = false;
-                t.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-        });
-        await page.waitForFunction(
-            () => document.getElementById('passport-bg-progress')?.classList.contains('is-hidden') !== false,
-            { timeout: 15000 }
-        ).catch(() => {});
-        await page.waitForSelector('#passport-export-digital:not([disabled])', { timeout: 5000 }).catch(() => {});
-        await page.click('#passport-export-digital');
-        await page.waitForFunction(() => {
-            const st = document.getElementById('passport-studio-status');
-            return st && /Saved:|saved|KB/i.test(st.textContent || '');
-        }, { timeout: 30000 });
-        pass('Passport digital export succeeds');
+        await exportPassportDigital('Passport digital export succeeds');
 
         // Phase 8b — Saudi iqama 40×60 export (no KB fail)
         await page.select('#passport-preset-select', 'saudi-iqama');
@@ -469,24 +490,7 @@ async function main() {
         });
         if (saudiAspect === '40-60') pass('Saudi iqama preset sets 40×60 aspect');
         else fail(`Saudi iqama aspect expected 40-60, got ${saudiAspect}`);
-        await page.evaluate(() => {
-            const t = document.getElementById('passport-white-bg');
-            if (t && t.checked) {
-                t.checked = false;
-                t.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-        });
-        await page.waitForFunction(
-            () => document.getElementById('passport-bg-progress')?.classList.contains('is-hidden') !== false,
-            { timeout: 15000 }
-        ).catch(() => {});
-        await page.waitForSelector('#passport-export-digital:not([disabled])', { timeout: 5000 }).catch(() => {});
-        await page.click('#passport-export-digital');
-        await page.waitForFunction(() => {
-            const st = document.getElementById('passport-studio-status');
-            return st && /Saved:|saved|KB/i.test(st.textContent || '');
-        }, { timeout: 30000 });
-        pass('Saudi iqama 40×60 digital export succeeds');
+        await exportPassportDigital('Saudi iqama 40×60 digital export succeeds');
 
         await page.evaluate(() => {
             document.getElementById('passport-clear-photo')?.click();
@@ -540,6 +544,60 @@ async function main() {
         }
         if (saudiPortal.manualVisible) pass('Saudi manual head-uncovered hint visible');
         else fail('Saudi manual hint not visible after selecting saudi-iqama');
+
+        // Phase 8b.1 — Saudi fixable verdict must not say ICA (EN + AR)
+        for (const [locale, pathUrl] of [
+            ['en', '/tools/photo-checker/?preset=saudi-iqama'],
+            ['ar', '/ar/tools/photo-checker/?preset=saudi-iqama'],
+        ]) {
+            await page.goto(`http://localhost:${PORT}${pathUrl}`, {
+                waitUntil: 'domcontentloaded',
+                timeout: 30000,
+            });
+            await page.waitForSelector('[data-tool-panel="photo-checker"]:not(.is-hidden)', {
+                timeout: 10000,
+            });
+            await page.waitForFunction(
+                () => typeof window.NexusPhotoChecker?.paintFixableVerdictForQa === 'function',
+                { timeout: 10000 }
+            );
+            const live = await page.evaluate(() => {
+                return window.NexusPhotoChecker.paintFixableVerdictForQa('saudi-iqama');
+            });
+            if (!/\bICA\b/i.test(live.sub || '')) {
+                pass(`Saudi fixable verdict has no ICA (${locale})`);
+            } else {
+                fail(`Saudi fixable verdict still mentions ICA (${locale})`, live.sub);
+            }
+            if (/Absher|أبشر/i.test(live.sub || '')) {
+                pass(`Saudi fixable verdict names Absher (${locale})`);
+            } else {
+                fail(`Saudi fixable verdict missing Absher (${locale})`, live.sub);
+            }
+        }
+
+        // Phase 8b.1 — Saudi guides must resolve extensionlessly (Workers parity)
+        console.log('\nSaudi guide routes');
+        for (const url of [
+            '/guides/saudi-iqama-photo-absher',
+            '/guides/saudi-iqama-photo-absher-ar',
+        ]) {
+            if (!distGuideExists(DIST, url)) {
+                fail(`dist missing file for ${url}`);
+                continue;
+            }
+            const res = await page.goto(`http://localhost:${PORT}${url}`, {
+                waitUntil: 'domcontentloaded',
+                timeout: 20000,
+            });
+            const status = res?.status?.() || 0;
+            const title = await page.title();
+            if (status >= 200 && status < 400 && !/Cannot GET/i.test(title) && title) {
+                pass(`GET ${url} → ${status} (${title.slice(0, 48)})`);
+            } else {
+                fail(`GET ${url} failed`, `status=${status} title=${title}`);
+            }
+        }
 
         // ── Direct hash load ──
         console.log('\nDirect hash URLs');

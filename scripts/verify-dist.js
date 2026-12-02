@@ -436,6 +436,15 @@ function collectHtmlPages() {
             }
         }
     }
+    // Guide HTML (extensionless URLs in production via Workers html_handling)
+    const guidesRoot = path.join(distDir, 'guides');
+    if (fs.existsSync(guidesRoot)) {
+        for (const name of fs.readdirSync(guidesRoot).filter((n) => n.endsWith('.html'))) {
+            const stem = name.replace(/\.html$/i, '');
+            const url = stem === 'index' ? '/guides/' : `/guides/${stem}`;
+            pages.push({ rel: path.join('guides', name), url });
+        }
+    }
     return pages;
 }
 
@@ -546,6 +555,14 @@ assertToolPageFaqJsonLdMatchesVisible();
         }
         if (!/guide\.css/i.test(html)) {
             throw new Error(`verify-dist: dist/guides/${name} missing guide.css`);
+        }
+    }
+    for (const required of [
+        'saudi-iqama-photo-absher.html',
+        'saudi-iqama-photo-absher-ar.html',
+    ]) {
+        if (!guideFiles.includes(required)) {
+            throw new Error(`verify-dist: missing dist/guides/${required}`);
         }
     }
     console.log(`verify-dist: guide chrome OK — ${guideFiles.length} guides (no styles.css / no html.dark)`);

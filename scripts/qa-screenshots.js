@@ -147,7 +147,8 @@ async function main() {
 
     const app = express();
     app.use(createCfHeadersMiddleware(path.join(DIST, '_headers')));
-    app.use(express.static(DIST));
+    const { mountDistStatic } = require('./serve-dist');
+    mountDistStatic(app, DIST);
     const server = await new Promise((resolve) => {
         const s = app.listen(PORT, () => resolve(s));
     });
@@ -189,6 +190,8 @@ async function main() {
             { path: '/tools/image-cropper/', name: 'image-cropper' },
             { path: '/tools/collage-maker/', name: 'collage-maker' },
             { path: '/tools/remove-background/', name: 'remove-background' },
+            { path: '/guides/saudi-iqama-photo-absher', name: 'saudi-iqama-guide-en' },
+            { path: '/guides/saudi-iqama-photo-absher-ar', name: 'saudi-iqama-guide-ar' },
         ];
 
         // Empty state for all 13 at 1440 and 390 (EN)

@@ -3,13 +3,17 @@
  * Expanded into every public/guides/*.html by scripts/patch-guides.js.
  */
 
-function headerHtml({ isAr, langHref, homeHref }) {
-    const langFull = isAr
-        ? `<a href="${langHref}" class="site-header__lang site-header__lang--full lang-to-en" hreflang="en" lang="en">English</a>`
-        : `<a href="${langHref}" class="site-header__lang site-header__lang--full lang-to-ar" hreflang="ar-AE" lang="ar">العربية</a>`;
-    const langShort = isAr
-        ? `<a href="${langHref}" class="site-header__lang site-header__lang--short lang-to-en" hreflang="en" lang="en" aria-label="English">EN</a>`
-        : `<a href="${langHref}" class="site-header__lang site-header__lang--short lang-to-ar" hreflang="ar-AE" lang="ar" aria-label="العربية">ع</a>`;
+function headerHtml({ isAr, langHref, homeHref, arHreflang = 'ar-AE' }) {
+    let langFull = '';
+    let langShort = '';
+    if (langHref) {
+        langFull = isAr
+            ? `<a href="${langHref}" class="site-header__lang site-header__lang--full lang-to-en" hreflang="en" lang="en">English</a>`
+            : `<a href="${langHref}" class="site-header__lang site-header__lang--full lang-to-ar" hreflang="${arHreflang}" lang="ar">العربية</a>`;
+        langShort = isAr
+            ? `<a href="${langHref}" class="site-header__lang site-header__lang--short lang-to-en" hreflang="en" lang="en" aria-label="English">EN</a>`
+            : `<a href="${langHref}" class="site-header__lang site-header__lang--short lang-to-ar" hreflang="${arHreflang}" lang="ar" aria-label="العربية">ع</a>`;
+    }
     const home = homeHref;
     const toolsPrefix = isAr ? '/ar/tools' : '/tools';
     const compressHref = isAr ? '/ar/' : '/';

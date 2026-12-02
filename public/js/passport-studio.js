@@ -362,7 +362,7 @@
         if (label) {
             label.textContent =
                 pct == null
-                    ? tf('passportHeadPctNone', null, 'Head size —')
+                    ? tf('passportHeadPctNone', null, 'Head size')
                     : tf('passportHeadPct', { pct }, `Head size ${pct}%`);
             if (pct == null) label.removeAttribute('data-state');
             else label.dataset.state = pct >= 70 && pct <= 80 ? 'ok' : 'off';

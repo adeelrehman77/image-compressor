@@ -57,9 +57,16 @@ function pairedLangHref(html, isAr) {
 function basenamePairFallback(filePath, isAr) {
     const base = path.basename(filePath, '.html');
     if (base === 'index') return isAr ? '/ar/' : '/guides/';
-    if (isAr && base.endsWith('-ar')) return base.slice(0, -3);
-    if (!isAr) return `${base}-ar`;
-    return base;
+    if (isAr && base.endsWith('-ar')) {
+        const en = base.slice(0, -3);
+        const enPath = path.join(path.dirname(filePath), `${en}.html`);
+        return fs.existsSync(enPath) ? en : null;
+    }
+    if (!isAr) {
+        const arPath = path.join(path.dirname(filePath), `${base}-ar.html`);
+        return fs.existsSync(arPath) ? `${base}-ar` : null;
+    }
+    return null;
 }
 
 function ensureStyles(html) {
@@ -195,6 +202,19 @@ function ensureGuideLocaleBootstrap(html, isAr) {
     );
 }
 
+function pairTargetExists(filePath, langHref, isAr) {
+    if (!langHref || langHref === '#') return false;
+    if (langHref.startsWith('/')) {
+        const rel = langHref.replace(/^\//, '').replace(/\/$/, '');
+        const abs = path.join(root, 'public', `${rel}.html`);
+        const absIndex = path.join(root, 'public', rel, 'index.html');
+        return fs.existsSync(abs) || fs.existsSync(absIndex) || fs.existsSync(path.join(root, 'public', rel));
+    }
+    const leaf = langHref.replace(/^\.\//, '').replace(/\/$/, '');
+    const sibling = path.join(path.dirname(filePath), leaf.endsWith('.html') ? leaf : `${leaf}.html`);
+    return fs.existsSync(sibling);
+}
+
 function patchFile(filePath) {
     let html = fs.readFileSync(filePath, 'utf8');
     const isAr = detectAr(html);
@@ -202,13 +222,21 @@ function patchFile(filePath) {
     if (!langHref || langHref === '#') {
         langHref = basenamePairFallback(filePath, isAr);
     }
+    if (langHref && !pairTargetExists(filePath, langHref, isAr)) {
+        langHref = basenamePairFallback(filePath, isAr);
+    }
+    if (langHref && !pairTargetExists(filePath, langHref, isAr)) {
+        langHref = null;
+    }
     const homeHref = isAr ? '/ar/' : '/';
+    const base = path.basename(filePath, '.html');
+    const arHreflang = /saudi-iqama/i.test(base) ? 'ar-SA' : 'ar-AE';
 
     html = stripDark(html, isAr);
     html = ensureGuideLocaleBootstrap(html, isAr);
     html = ensureStyles(html);
     html = stripAmbientDecor(html);
-    html = replaceHeader(html, headerHtml({ isAr, langHref, homeHref }));
+    html = replaceHeader(html, headerHtml({ isAr, langHref, homeHref, arHreflang }));
     html = replaceFooter(html, footerHtml({ isAr }));
     html = ensureBodyScripts(html);
 

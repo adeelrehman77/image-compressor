@@ -54,7 +54,8 @@ async function main() {
 
     const app = express();
     app.use(createCfHeadersMiddleware(headersFile));
-    app.use(express.static(DIST, {
+    const { mountDistStatic } = require('./serve-dist');
+    mountDistStatic(app, DIST, {
         setHeaders(res, fp) {
             if (fp.endsWith('.js') || fp.endsWith('.mjs')) {
                 // Don't override Content-Type if middleware already set it (worker path).
@@ -63,7 +64,7 @@ async function main() {
                 }
             }
         },
-    }));
+    });
 
     const server = await new Promise((resolve) => {
         const s = app.listen(PORT, () => resolve(s));

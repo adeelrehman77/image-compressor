@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 
 app.use(
     express.static(publicDir, {
+        extensions: ['html'],
         setHeaders(res, filePath) {
             if (filePath.endsWith('.mjs')) {
                 res.setHeader('Content-Type', 'application/javascript; charset=UTF-8');

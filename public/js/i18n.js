@@ -1151,9 +1151,17 @@ window.__NEXUS_I18N = {
         /* Phase 5 — Photo checker results */
         pcVerdictPass: 'Ready to upload',
         pcVerdictFixSub: 'As it is, ICA will likely reject this photo.',
+        pcVerdictFixSubAbsher: 'As it is, Absher will likely reject this photo.',
+        pcVerdictFixSubMohre: 'As it is, MOHRE will likely reject this photo.',
         pcVerdictUnusable: "This photo can't be used",
         pcVerdictIncomplete: "Some checks couldn't run",
         pcVerdictIncompleteSub: 'Use a clear, front-facing photo in good light.',
+        pcPassFaceSizeSaudi: 'Face height looks suitable for Absher framing',
+        pcIssueFaceSmallSaudi:
+            'Your face fills {pct}% of the photo height — crop so the head fills about 70–80% of the frame.',
+        pcIssueFaceLargeSaudi:
+            'Your face fills {pct}% of the photo height — crop so the head fills about 70–80% of the frame.',
+        pcIssueFormatSaudi: 'This is a {format} file — Absher uploads need a JPEG.',
         pcIssueSkip: "Couldn't check {thing}",
         pcSkipThing_background: 'the background',
         pcSkipThing_faceSize: 'face size',
@@ -1191,7 +1199,7 @@ window.__NEXUS_I18N = {
         passportPrecheckFileSizeInfo: 'File size: {kb} KB (no published Absher limit).',
         passportToCompressor: 'Compressing a document for MOHRE or RTA? Use the compressor',
         passportHeadPct: 'Head size {pct}%',
-        passportHeadPctNone: 'Head size —',
+        passportHeadPctNone: 'Head size',
         passportHeadSmallerAria: 'Make head smaller',
         passportHeadLargerAria: 'Make head larger',
         passportAutofit: 'Auto-fit again',
@@ -2376,9 +2384,17 @@ window.__NEXUS_I18N = {
         /* Phase 5 — نتائج فاحص الصور */
         pcVerdictPass: 'جاهزة للرفع',
         pcVerdictFixSub: 'بحالتها الحالية، من المرجح أن ترفض ICA هذه الصورة.',
+        pcVerdictFixSubAbsher: 'بحالتها الحالية، من المرجح أن يرفض أبشر هذه الصورة.',
+        pcVerdictFixSubMohre: 'بحالتها الحالية، من المرجح أن ترفض MOHRE هذه الصورة.',
         pcVerdictUnusable: 'لا يمكن استخدام هذه الصورة',
         pcVerdictIncomplete: 'تعذّر إجراء بعض الفحوصات',
         pcVerdictIncompleteSub: 'استخدم صورة واضحة تواجه الكاميرا وبإضاءة جيدة.',
+        pcPassFaceSizeSaudi: 'ارتفاع الوجه يبدو مناسباً لإطار أبشر',
+        pcIssueFaceSmallSaudi:
+            'وجهك يملأ {pct}% من ارتفاع الصورة — قصّ بحيث يملأ الرأس نحو 70–80% من الإطار.',
+        pcIssueFaceLargeSaudi:
+            'وجهك يملأ {pct}% من ارتفاع الصورة — قصّ بحيث يملأ الرأس نحو 70–80% من الإطار.',
+        pcIssueFormatSaudi: 'هذا ملف {format} — رفع أبشر يتطلب JPEG.',
         pcIssueSkip: 'تعذّر فحص {thing}',
         pcSkipThing_background: 'الخلفية',
         pcSkipThing_faceSize: 'حجم الوجه',
@@ -2416,7 +2432,7 @@ window.__NEXUS_I18N = {
         passportPrecheckFileSizeInfo: 'حجم الملف: {kb} KB (لا يوجد حد منشور لأبشر).',
         passportToCompressor: 'تضغط مستنداً لـ MOHRE أو RTA؟ استخدم الضاغط',
         passportHeadPct: 'حجم الرأس {pct}%',
-        passportHeadPctNone: 'حجم الرأس —',
+        passportHeadPctNone: 'حجم الرأس',
         passportHeadSmallerAria: 'تصغير الرأس',
         passportHeadLargerAria: 'تكبير الرأس',
         passportAutofit: 'ضبط تلقائي مرة أخرى',

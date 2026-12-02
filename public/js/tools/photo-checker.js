@@ -4,18 +4,46 @@
     const { toast, formatBytes, bindDropZone, runWhenReady } = window.NexusTools;
 
     const PORTALS = {
-        'emirates-ica': { limitKb: 200, nameKey: 'pcPortalEmirates', faceMin: 0.55, faceMax: 0.85 },
-        'mohre-worker': { limitKb: 200, nameKey: 'pcPortalMohreWorker', faceMin: 0.55, faceMax: 0.85 },
-        'uae-visa': { limitKb: 200, nameKey: 'pcPortalUaeVisa', faceMin: 0.55, faceMax: 0.85 },
-        'mohre-doc': { limitKb: 500, nameKey: 'pcPortalMohreDoc', faceMin: 0.55, faceMax: 0.85 },
-        // Absher / Jawazat resident photo: 4×6 cm framing; no published KB or pixel limit
+        'emirates-ica': {
+            limitKb: 200,
+            nameKey: 'pcPortalEmirates',
+            faceMin: 0.55,
+            faceMax: 0.85,
+            authority: 'ica',
+        },
+        'mohre-worker': {
+            limitKb: 200,
+            nameKey: 'pcPortalMohreWorker',
+            faceMin: 0.55,
+            faceMax: 0.85,
+            authority: 'mohre',
+        },
+        'uae-visa': {
+            limitKb: 200,
+            nameKey: 'pcPortalUaeVisa',
+            faceMin: 0.55,
+            faceMax: 0.85,
+            authority: 'ica',
+        },
+        'mohre-doc': {
+            limitKb: 500,
+            nameKey: 'pcPortalMohreDoc',
+            faceMin: 0.55,
+            faceMax: 0.85,
+            authority: 'mohre',
+        },
+        // Absher / Jawazat resident photo: 4×6 cm framing; no published KB or pixel limit.
+        // Checker band matches UAE (face-box estimate ≈66–69% on compliant 70–80% chin-to-crown photos).
+        // Official Absher framing stays 70–80% in the guide / requirements block only — never show 55–85 to users.
         'saudi-iqama': {
             limitKb: null,
             nameKey: 'pcPortalSaudiIqama',
-            faceMin: 0.7,
-            faceMax: 0.8,
+            faceMin: 0.55,
+            faceMax: 0.85,
             skipDimensions: true,
             studioPreset: 'saudi-iqama',
+            authority: 'absher',
+            faceOfficialBand: '70–80',
         },
     };
 
@@ -474,17 +502,24 @@
             const faceRatio = faceSizeRatio(box, h);
             const faceMin = portal.faceMin != null ? portal.faceMin : 0.55;
             const faceMax = portal.faceMax != null ? portal.faceMax : 0.85;
-            const faceBand = `${Math.round(faceMin * 100)}–${Math.round(faceMax * 100)}`;
+            const pct = Math.round(faceRatio * 100);
+            const isSaudi = portalId === 'saudi-iqama';
             if (faceRatio >= faceMin && faceRatio <= faceMax) {
                 push(
                     'faceSize',
                     'pass',
-                    tf(
-                        'pcPassFaceSizeBand',
-                        { band: faceBand },
-                        `Face fills ${faceBand}% of photo height (including hair)`
-                    ),
-                    { pct: Math.round(faceRatio * 100) }
+                    isSaudi
+                        ? tf(
+                              'pcPassFaceSizeSaudi',
+                              null,
+                              'Face height looks suitable for Absher framing'
+                          )
+                        : tf(
+                              'pcPassFaceSize',
+                              null,
+                              'Face fills 55–85% of photo height (including hair)'
+                          ),
+                    { pct }
                 );
             } else if (faceRatio < faceMin) {
                 push(
@@ -495,7 +530,7 @@
                         null,
                         'Face may be slightly small — try cropping tighter for best results. Use ID photo maker to get the exact crop.'
                     ),
-                    { pct: Math.round(faceRatio * 100), kind: 'small' }
+                    { pct, kind: 'small', officialBand: portal.faceOfficialBand || null }
                 );
             } else {
                 push(
@@ -506,7 +541,7 @@
                         null,
                         'Face may be too close — the top of the head could be cut off. Try ID photo maker to adjust.'
                     ),
-                    { pct: Math.round(faceRatio * 100), kind: 'large' }
+                    { pct, kind: 'large', officialBand: portal.faceOfficialBand || null }
                 );
             }
 
@@ -875,8 +910,22 @@
                           'The background looks dark or coloured — it needs to be plain white.'
                       )
                     : plain('pcIssueBg', null, 'The background may not be plain white.');
-            case 'faceSize':
+            case 'faceSize': {
                 if (d.pct == null) return check.message;
+                const saudiFace = lastPresetId === 'saudi-iqama' || d.officialBand === '70–80';
+                if (saudiFace) {
+                    return d.kind === 'large'
+                        ? plain(
+                              'pcIssueFaceLargeSaudi',
+                              ltr({ pct: d.pct }, ['pct']),
+                              `Your face fills ${d.pct}% of the photo height — crop so the head fills about 70–80% of the frame.`
+                          )
+                        : plain(
+                              'pcIssueFaceSmallSaudi',
+                              ltr({ pct: d.pct }, ['pct']),
+                              `Your face fills ${d.pct}% of the photo height — crop so the head fills about 70–80% of the frame.`
+                          );
+                }
                 return d.kind === 'large'
                     ? plain(
                           'pcIssueFaceLarge',
@@ -888,6 +937,7 @@
                           ltr({ pct: d.pct }, ['pct']),
                           `Your face fills ${d.pct}% of the photo height — it should fill 55–85%.`
                       );
+            }
             case 'faceCentered':
                 return d.pct == null
                     ? check.message
@@ -912,11 +962,17 @@
                           `The file is ${d.size} KB — ${d.portal} accepts up to ${d.limit} KB.`
                       );
             case 'fileFormat':
-                return plain(
-                    'pcIssueFormat',
-                    { format: d.format || 'PNG' },
-                    `This is a ${d.format || 'PNG'} file — UAE portals need a JPEG.`
-                );
+                return lastPresetId === 'saudi-iqama'
+                    ? plain(
+                          'pcIssueFormatSaudi',
+                          { format: d.format || 'PNG' },
+                          `This is a ${d.format || 'PNG'} file — Absher uploads need a JPEG.`
+                      )
+                    : plain(
+                          'pcIssueFormat',
+                          { format: d.format || 'PNG' },
+                          `This is a ${d.format || 'PNG'} file — UAE portals need a JPEG.`
+                      );
             case 'dimensions':
                 return d.w == null
                     ? check.message
@@ -1113,10 +1169,24 @@
             modifier = 'error';
         } else if (verdict === 'fixable') {
             headingText = thingsToFixMessage(fixCount);
-            subSpec = {
-                key: 'pcVerdictFixSub',
-                fallback: 'As it is, ICA will likely reject this photo.',
-            };
+            const portal = PORTALS[lastPresetId] || PORTALS['emirates-ica'];
+            const authority = portal.authority || 'ica';
+            if (authority === 'absher') {
+                subSpec = {
+                    key: 'pcVerdictFixSubAbsher',
+                    fallback: 'As it is, Absher will likely reject this photo.',
+                };
+            } else if (authority === 'mohre') {
+                subSpec = {
+                    key: 'pcVerdictFixSubMohre',
+                    fallback: 'As it is, MOHRE will likely reject this photo.',
+                };
+            } else {
+                subSpec = {
+                    key: 'pcVerdictFixSub',
+                    fallback: 'As it is, ICA will likely reject this photo.',
+                };
+            }
             modifier = 'warn';
         } else if (verdict === 'incomplete') {
             headingText = tf('pcVerdictIncomplete', null, "Some checks couldn't run");
@@ -1547,6 +1617,49 @@
         },
         getLastChecks() {
             return lastChecks;
+        },
+        /** QA: select a portal and paint a fixable verdict through the real renderResults path. */
+        paintFixableVerdictForQa(portalId) {
+            const id = portalId || 'emirates-ica';
+            const select = document.getElementById('pc-portal-select');
+            if (select) select.value = id;
+            let radio = null;
+            document.querySelectorAll('#pc-portal-list .radio-row').forEach((row) => {
+                const input = row.querySelector('input[type="radio"]');
+                const on = input && input.value === id;
+                if (input) input.checked = !!on;
+                row.classList.toggle('is-selected', !!on);
+                if (on) radio = input;
+            });
+            lastPresetId = id;
+            // Fire change so syncPortalRadios updates requirements / manual hint.
+            radio?.dispatchEvent(new Event('change', { bubbles: true }));
+            select?.dispatchEvent(new Event('change', { bubbles: true }));
+            lastPresetId = id;
+            document.querySelector('.photo-checker-layout')?.classList.add('has-photo');
+            document.getElementById('pc-drop-zone')?.classList.add('is-hidden');
+            document.getElementById('pc-preview-wrap')?.classList.remove('is-hidden');
+            document.getElementById('pc-results-panel')?.classList.remove('is-hidden');
+            renderResults([
+                {
+                    id: 'background',
+                    status: 'warn',
+                    name: tf('pcCheck_background_name', null, 'White background'),
+                    message: tf('pcWarnBackground', null, 'Background may not be white'),
+                },
+                {
+                    id: 'faceDetected',
+                    status: 'pass',
+                    name: tf('pcCheck_faceDetected_name', null, 'Face detected'),
+                    message: tf('pcPassFace', null, 'One face detected'),
+                },
+            ]);
+            return {
+                preset: lastPresetId,
+                sub: document.getElementById('pc-verdict-sub')?.textContent || '',
+                heading: document.getElementById('pc-verdict-heading')?.textContent || '',
+                reqTitle: document.getElementById('pc-req-heading')?.textContent || '',
+            };
         },
     };
 })();
