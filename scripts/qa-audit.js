@@ -454,6 +454,40 @@ async function main() {
         }, { timeout: 30000 });
         pass('Passport digital export succeeds');
 
+        // Phase 8b — Saudi iqama 40×60 export (no KB fail)
+        await page.select('#passport-preset-select', 'saudi-iqama');
+        await page.waitForFunction(
+            () => document.getElementById('passport-preset-select')?.value === 'saudi-iqama',
+            { timeout: 3000 }
+        );
+        const saudiAspect = await page.evaluate(() => {
+            return (
+                document.getElementById('passport-preview-stage')?.getAttribute('data-aspect') ||
+                document.getElementById('passport-preview-wrap')?.getAttribute('data-aspect') ||
+                ''
+            );
+        });
+        if (saudiAspect === '40-60') pass('Saudi iqama preset sets 40×60 aspect');
+        else fail(`Saudi iqama aspect expected 40-60, got ${saudiAspect}`);
+        await page.evaluate(() => {
+            const t = document.getElementById('passport-white-bg');
+            if (t && t.checked) {
+                t.checked = false;
+                t.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+        await page.waitForFunction(
+            () => document.getElementById('passport-bg-progress')?.classList.contains('is-hidden') !== false,
+            { timeout: 15000 }
+        ).catch(() => {});
+        await page.waitForSelector('#passport-export-digital:not([disabled])', { timeout: 5000 }).catch(() => {});
+        await page.click('#passport-export-digital');
+        await page.waitForFunction(() => {
+            const st = document.getElementById('passport-studio-status');
+            return st && /Saved:|saved|KB/i.test(st.textContent || '');
+        }, { timeout: 30000 });
+        pass('Saudi iqama 40×60 digital export succeeds');
+
         await page.evaluate(() => {
             document.getElementById('passport-clear-photo')?.click();
         });
@@ -482,6 +516,30 @@ async function main() {
         });
         if (!lockedHintVisible) pass('Upload never locked on first visit / after clear');
         else fail('Drop zone still locked or locked hint visible');
+
+        // Phase 8b — Photo Checker Saudi iqama preset
+        console.log('\nPhoto Checker Saudi preset');
+        await clickTab(page, 'photo-checker');
+        const saudiPortal = await page.evaluate(() => {
+            const radio = document.querySelector('#pc-portal-list input[value="saudi-iqama"]');
+            if (radio) {
+                radio.checked = true;
+                radio.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            const select = document.getElementById('pc-portal-select')?.value || '';
+            const manual = document.getElementById('pc-saudi-manual');
+            const manualVisible =
+                !!manual && !manual.classList.contains('is-hidden') && manual.hidden !== true;
+            const option = !!document.querySelector('#pc-portal-select option[value="saudi-iqama"]');
+            return { select, manualVisible, option };
+        });
+        if (saudiPortal.option && saudiPortal.select === 'saudi-iqama') {
+            pass('Photo Checker Saudi iqama preset selectable');
+        } else {
+            fail('Photo Checker Saudi iqama preset missing', JSON.stringify(saudiPortal));
+        }
+        if (saudiPortal.manualVisible) pass('Saudi manual head-uncovered hint visible');
+        else fail('Saudi manual hint not visible after selecting saudi-iqama');
 
         // ── Direct hash load ──
         console.log('\nDirect hash URLs');

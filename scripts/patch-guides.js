@@ -158,11 +158,13 @@ function ensureBodyScripts(html) {
         `<script src="../js/guide-footer.js?v=${VERSION}" defer></script>`,
     ];
     let out = html;
-    // Remove duplicate guide-footer without defer / old paths
-    out = out.replace(/<script src="\.\.\/js\/guide-footer\.js[^"]*"><\/script>\s*/gi, '');
-    out = out.replace(/<script src="\.\.\/js\/site-header\.js[^"]*"><\/script>\s*/gi, '');
-    out = out.replace(/<script src="\.\.\/js\/guide-chrome\.js[^"]*"><\/script>\s*/gi, '');
-    out = out.replace(/<\/body>/i, `    ${needed.join('\n    ')}\n</body>`);
+    // Remove prior copies (with or without defer / other attrs after src)
+    out = out.replace(
+        /\s*<script\b[^>]*\bsrc="\.\.\/js\/(?:guide-footer|site-header|guide-chrome)\.js[^"]*"[^>]*>\s*<\/script>/gi,
+        ''
+    );
+    // Avoid leftover indentation accumulating across rebuilds
+    out = out.replace(/\s*<\/body>/i, `\n    ${needed.join('\n    ')}\n</body>`);
     return out;
 }
 

@@ -24,6 +24,7 @@ NexusCompress runs in the browser (Web Workers / canvas / WASM). Core compressio
 - [Compress image to 500 KB](https://compress.funadventure.ae/guides/compress-image-to-500kb): Exact-match guide for MOHRE document scans
 - [Emirates ID photo size](https://compress.funadventure.ae/guides/emirates-id-photo-size): ICP-cited 35×45 mm rules, FAQ, and free checker CTAs
 - [UAE visa photo size](https://compress.funadventure.ae/guides/uae-visa-photo-size): Residence and visit visa photos under ICP personal-photo rules
+- [Saudi iqama photo for Absher](https://compress.funadventure.ae/guides/saudi-iqama-photo-absher): Resident 4×6 cm (40×60 mm) rules; Arabic primary at saudi-iqama-photo-absher-ar
 - [ICA photo upload requirements](https://compress.funadventure.ae/guides/ica-photo-upload-requirements): ICA / smart services photo and scan limits
 - [MOHRE labour portal compression](https://compress.funadventure.ae/guides/compress-image-for-mohre-portal): Step-by-step 500 KB JPEG workflow
 - [UAE visa / ICA photo resize](https://compress.funadventure.ae/guides/resize-photo-uae-visa-application): Resize before upload
@@ -39,6 +40,7 @@ NexusCompress runs in the browser (Web Workers / canvas / WASM). Core compressio
 - [ضغط صورة إلى 500 ك.ب](https://compress.funadventure.ae/guides/compress-image-to-500kb-ar)
 - [حجم صورة الهوية الإماراتية](https://compress.funadventure.ae/guides/emirates-id-photo-size-ar)
 - [مقاس صورة تأشيرة الإمارات](https://compress.funadventure.ae/guides/uae-visa-photo-size-ar)
+- [تحديث صورة الإقامة في أبشر](https://compress.funadventure.ae/guides/saudi-iqama-photo-absher-ar)
 - [متطلبات رفع صور ICA](https://compress.funadventure.ae/guides/ica-photo-upload-requirements-ar)
 
 ## Tools (crawlable)

@@ -27,6 +27,7 @@
         'india-passport-seva': 'india',
         'india-oci-vfs': 'india',
         'uae-emirates': 'uae',
+        'saudi-iqama': 'saudi',
     };
 
     const mmToPx = (mm) => Math.round((mm / 25.4) * SHEET_DPI);
@@ -58,11 +59,27 @@
             export: { w: mmToPx(35), h: mmToPx(45), mime: 'image/jpeg', maxBytes: 200 * 1024 },
             print: { photoW: mmToPx(35), photoH: mmToPx(45), cols: 4, rows: 2 },
         },
+        'saudi-iqama': {
+            aspect: 40 / 60,
+            aspectKey: '40-60',
+            portrait: true,
+            whiteBgDefault: true,
+            headShare: 0.75,
+            // Absher / Jawazat: 4×6 cm; no published KB limit
+            export: { w: mmToPx(40), h: mmToPx(60), mime: 'image/jpeg', maxBytes: null },
+            print: { photoW: mmToPx(40), photoH: mmToPx(60), cols: 3, rows: 2 },
+        },
     };
 
     /** Phase 5 "Photo for" rows — portrait presets only, in display order. */
     const PHOTO_FOR = [
         { id: 'uae-emirates', nameKey: 'passportForUae', nameFallback: 'UAE Emirates ID / ICA', dims: '35 × 45 mm' },
+        {
+            id: 'saudi-iqama',
+            nameKey: 'passportForSaudiIqama',
+            nameFallback: 'Saudi iqama (Absher)',
+            dims: '40 × 60 mm',
+        },
         { id: 'india-passport-seva', nameKey: 'passportForIndiaSeva', nameFallback: 'India passport (Seva)' },
         { id: 'india-oci-vfs', nameKey: 'passportForIndiaOci', nameFallback: 'India OCI / VFS' },
     ];
@@ -95,6 +112,9 @@
         if (!preset) return '';
         const entry = PHOTO_FOR.find((p) => p.id === presetId);
         const dims = entry?.dims || `${preset.export.w} × ${preset.export.h} px`;
+        if (!preset.export.maxBytes) {
+            return tf('passportSpecLineNoKb', { dims }, `${dims} · JPEG`);
+        }
         const kb = Math.round(preset.export.maxBytes / 1024);
         return tf('passportSpecLine', { dims, kb }, `${dims} · JPEG · up to ${kb} KB`);
     }
@@ -522,6 +542,17 @@
             });
             el.appendChild(ul);
         }
+        if (result.notes?.length) {
+            const notes = document.createElement('ul');
+            notes.className = 'passport-precheck__list passport-precheck__notes';
+            result.notes.forEach((line) => {
+                const li = document.createElement('li');
+                li.className = 'passport-precheck__note';
+                li.textContent = line;
+                notes.appendChild(li);
+            });
+            el.appendChild(notes);
+        }
     }
 
     function updateDownloadButton(blob, ok) {
@@ -630,6 +661,7 @@
             }
 
             const checkBlob = blob || (await canvasToBlob(canvas, 'image/jpeg', 0.92));
+            let fileSizeNote = '';
             if (maxBytes && checkBlob.size > maxBytes) {
                 issues.push(
                     tf(
@@ -638,15 +670,24 @@
                         `File is ${Math.round(checkBlob.size / 1024)} KB — exceeds the ${Math.round(maxBytes / 1024)} KB limit.`
                     )
                 );
+            } else if (!maxBytes && checkBlob) {
+                // Informational only — Absher does not publish a KB limit (not a fail).
+                fileSizeNote = tf(
+                    'passportPrecheckFileSizeInfo',
+                    { kb: Math.round(checkBlob.size / 1024) },
+                    `File size: ${Math.round(checkBlob.size / 1024)} KB (no published Absher limit).`
+                );
             }
 
             const ok = issues.length === 0;
+            const notes = fileSizeNote ? [fileSizeNote] : [];
             const result = {
                 ok,
                 verdict: ok
                     ? tf('passportPrecheckReady', null, 'Ready to upload')
                     : thingsToFix(issues.length),
                 issues,
+                notes,
             };
             if (!opts.isStale?.()) renderPrecheck(result);
             return result;
@@ -1295,6 +1336,7 @@
                 'india-passport-seva': tf('passportPresetToastIndiaSeva', null, 'India Passport Seva'),
                 'india-oci-vfs': tf('passportPresetToastIndiaOci', null, 'India OCI / VFS'),
                 'uae-emirates': tf('passportPresetToastUae', null, 'UAE Emirates ID'),
+                'saudi-iqama': tf('passportPresetToastSaudiIqama', null, 'Saudi iqama (Absher)'),
             };
             window.NexusTools?.toast?.(
                 tf(
@@ -1428,13 +1470,22 @@
             }
             const entry = PHOTO_FOR.find((p) => p.id === input.value);
             const dims = entry?.dims || `${preset.export.w} × ${preset.export.h} px`;
-            const kb = Math.round(preset.export.maxBytes / 1024);
-            window.NexusTools.renderText(
-                spec,
-                'passportSpecLine',
-                { dims, kb, ltr: { dims: true, kb: true } },
-                `${dims} · JPEG · under ${kb} KB`
-            );
+            if (!preset.export.maxBytes) {
+                window.NexusTools.renderText(
+                    spec,
+                    'passportSpecLineNoKb',
+                    { dims, ltr: { dims: true } },
+                    `${dims} · JPEG`
+                );
+            } else {
+                const kb = Math.round(preset.export.maxBytes / 1024);
+                window.NexusTools.renderText(
+                    spec,
+                    'passportSpecLine',
+                    { dims, kb, ltr: { dims: true, kb: true } },
+                    `${dims} · JPEG · under ${kb} KB`
+                );
+            }
         });
         syncPhotoForUI();
     }
@@ -1551,10 +1602,18 @@
                 .startsWith('ar');
             toCompressor.setAttribute('href', isAr ? '/ar/' : '/');
         }
-        // Prefer last-used preset; otherwise Emirates ID / ICA — upload is always enabled.
-        const initialPreset = els.presetSelect?.value && PRESET_CONFIG[els.presetSelect.value]
-            ? els.presetSelect.value
-            : readPreferredPresetId();
+        // URL ?preset=saudi-iqama wins; else last-used; else Emirates ID / ICA.
+        let urlPreset = '';
+        try {
+            urlPreset = new URLSearchParams(location.search).get('preset') || '';
+        } catch {
+            /* ignore */
+        }
+        const initialPreset =
+            (urlPreset && PRESET_CONFIG[urlPreset] && urlPreset) ||
+            (els.presetSelect?.value && PRESET_CONFIG[els.presetSelect.value]
+                ? els.presetSelect.value
+                : readPreferredPresetId());
         if (els.presetSelect && PRESET_CONFIG[initialPreset]) {
             els.presetSelect.value = initialPreset;
             onPresetChange({ silent: true });

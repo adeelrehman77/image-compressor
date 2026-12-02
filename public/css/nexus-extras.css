@@ -2936,6 +2936,13 @@ html:not(.dark) .result-savings-badge { color: var(--success, #1d6b52); }
     }
 }
 
+/* ID photo preview aspect variants (studio + checker). */
+.passport-preview-wrap[data-aspect="40-60"],
+.passport-preview-stage[data-aspect="40-60"] .passport-preview-wrap {
+    aspect-ratio: 40 / 60;
+    width: min(100%, 16rem);
+}
+
 /* Frame-shaped (35:45) empty state with head/shoulder guide lines. */
 .pc-frame-drop {
     position: relative;

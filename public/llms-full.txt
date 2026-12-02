@@ -70,6 +70,8 @@ Guide: https://compress.funadventure.ae/guides/compress-image-to-500kb
 - https://compress.funadventure.ae/guides/emirates-id-photo-size-ar — Arabic edition
 - https://compress.funadventure.ae/guides/uae-visa-photo-size — UAE residence & visit visa photo size under ICP rules
 - https://compress.funadventure.ae/guides/uae-visa-photo-size-ar — Arabic edition
+- https://compress.funadventure.ae/guides/saudi-iqama-photo-absher — Saudi resident iqama photo for Absher (4×6 cm / 40×60 mm); no published px/KB
+- https://compress.funadventure.ae/guides/saudi-iqama-photo-absher-ar — Arabic primary edition
 
 ## Privacy claim (accurate wording)
 

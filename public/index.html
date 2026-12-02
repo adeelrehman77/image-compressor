@@ -1034,6 +1034,7 @@
                     <select id="passport-preset-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
                         <option value="">Select Preset...</option>
                         <option value="uae-emirates" selected>UAE: Emirates ID &amp; Visa (35×45 mm)</option>
+                        <option value="saudi-iqama">Saudi: iqama / Absher (40×60 mm)</option>
                         <option value="india-passport-seva">India: Passport Seva Digital (630×810 px)</option>
                         <option value="india-oci-vfs">India: OCI / e-Visa / VFS Print (2×2 inches / 51×51 mm)</option>
                     </select>
@@ -1050,6 +1051,13 @@
                                 <span class="passport-for-row__text radio-row__text">
                                     <span class="passport-for-row__name radio-row__name" data-i18n="passportForUae">Emirates ID / ICA visa</span>
                                     <span class="passport-for-row__spec radio-row__spec">35 × 45 mm · JPEG · under 200 KB</span>
+                                </span>
+                            </label>
+                            <label class="passport-for-row radio-row">
+                                <input type="radio" name="passport-photo-for" value="saudi-iqama">
+                                <span class="passport-for-row__text radio-row__text">
+                                    <span class="passport-for-row__name radio-row__name" data-i18n="passportForSaudiIqama">Saudi iqama (Absher)</span>
+                                    <span class="passport-for-row__spec radio-row__spec">40 × 60 mm · JPEG</span>
                                 </span>
                             </label>
                             <label class="passport-for-row radio-row">
@@ -1241,6 +1249,7 @@
                             <div id="pc-portal-list" class="radio-row-list" role="radiogroup" aria-labelledby="pc-portal-heading">
                                 <label class="radio-row is-selected"><input type="radio" name="pc-portal-radio" value="emirates-ica" checked><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalEmiratesName">Emirates ID / ICA</span><span class="radio-row__spec" data-i18n="pcPortalEmiratesSpec">JPEG · under 200 KB</span></span></label>
                                 <label class="radio-row"><input type="radio" name="pc-portal-radio" value="uae-visa"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalUaeVisaName">ICA visa</span><span class="radio-row__spec" data-i18n="pcPortalUaeVisaSpec">JPEG · under 200 KB</span></span></label>
+                                <label class="radio-row"><input type="radio" name="pc-portal-radio" value="saudi-iqama"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalSaudiIqamaName">Saudi iqama (Absher)</span><span class="radio-row__spec" data-i18n="pcPortalSaudiIqamaSpec">JPEG · 4×6 cm</span></span></label>
                                 <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-worker"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreWorkerName">MOHRE worker photo</span><span class="radio-row__spec" data-i18n="pcPortalMohreWorkerSpec">JPEG · under 200 KB</span></span></label>
                                 <label class="radio-row"><input type="radio" name="pc-portal-radio" value="mohre-doc"><span class="radio-row__text"><span class="radio-row__name" data-i18n="pcPortalMohreDocName">MOHRE document</span><span class="radio-row__spec" data-i18n="pcPortalMohreDocSpec">JPEG · under 500 KB</span></span></label>
                             </div>
@@ -1248,8 +1257,10 @@
                                 <option value="emirates-ica" selected data-i18n="pcPortalEmirates">Emirates ID / ICA (200 KB)</option>
                                 <option value="mohre-worker" data-i18n="pcPortalMohreWorker">MOHRE worker photo (200 KB)</option>
                                 <option value="uae-visa" data-i18n="pcPortalUaeVisa">UAE visa photo (200 KB)</option>
+                                <option value="saudi-iqama" data-i18n="pcPortalSaudiIqama">Saudi iqama (Absher)</option>
                                 <option value="mohre-doc" data-i18n="pcPortalMohreDoc">MOHRE document (500 KB)</option>
                             </select>
+                            <p id="pc-saudi-manual" class="field-hint is-hidden" data-i18n="pcSaudiManualHint">Men: head must be uncovered.</p>
                         </div>
                     </div>
                 </aside>

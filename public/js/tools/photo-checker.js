@@ -4,10 +4,27 @@
     const { toast, formatBytes, bindDropZone, runWhenReady } = window.NexusTools;
 
     const PORTALS = {
-        'emirates-ica': { limitKb: 200, nameKey: 'pcPortalEmirates' },
-        'mohre-worker': { limitKb: 200, nameKey: 'pcPortalMohreWorker' },
-        'uae-visa': { limitKb: 200, nameKey: 'pcPortalUaeVisa' },
-        'mohre-doc': { limitKb: 500, nameKey: 'pcPortalMohreDoc' },
+        'emirates-ica': { limitKb: 200, nameKey: 'pcPortalEmirates', faceMin: 0.55, faceMax: 0.85 },
+        'mohre-worker': { limitKb: 200, nameKey: 'pcPortalMohreWorker', faceMin: 0.55, faceMax: 0.85 },
+        'uae-visa': { limitKb: 200, nameKey: 'pcPortalUaeVisa', faceMin: 0.55, faceMax: 0.85 },
+        'mohre-doc': { limitKb: 500, nameKey: 'pcPortalMohreDoc', faceMin: 0.55, faceMax: 0.85 },
+        // Absher / Jawazat resident photo: 4×6 cm framing; no published KB or pixel limit
+        'saudi-iqama': {
+            limitKb: null,
+            nameKey: 'pcPortalSaudiIqama',
+            faceMin: 0.7,
+            faceMax: 0.8,
+            skipDimensions: true,
+            studioPreset: 'saudi-iqama',
+        },
+    };
+
+    const PORTAL_TO_STUDIO = {
+        'emirates-ica': 'uae-emirates',
+        'uae-visa': 'uae-emirates',
+        'mohre-worker': 'uae-emirates',
+        'mohre-doc': 'uae-emirates',
+        'saudi-iqama': 'saudi-iqama',
     };
 
     const CHECK_IDS = [
@@ -455,14 +472,21 @@
             push('faceDetected', 'pass', tf('pcPassFace', null, 'One face detected'));
 
             const faceRatio = faceSizeRatio(box, h);
-            if (faceRatio >= 0.55 && faceRatio <= 0.85) {
+            const faceMin = portal.faceMin != null ? portal.faceMin : 0.55;
+            const faceMax = portal.faceMax != null ? portal.faceMax : 0.85;
+            const faceBand = `${Math.round(faceMin * 100)}–${Math.round(faceMax * 100)}`;
+            if (faceRatio >= faceMin && faceRatio <= faceMax) {
                 push(
                     'faceSize',
                     'pass',
-                    tf('pcPassFaceSize', null, 'Face fills 55–85% of photo height (including hair)'),
+                    tf(
+                        'pcPassFaceSizeBand',
+                        { band: faceBand },
+                        `Face fills ${faceBand}% of photo height (including hair)`
+                    ),
                     { pct: Math.round(faceRatio * 100) }
                 );
-            } else if (faceRatio < 0.55) {
+            } else if (faceRatio < faceMin) {
                 push(
                     'faceSize',
                     'warn',
@@ -540,9 +564,11 @@
                     'glasses',
                     'warn',
                     tf(
-                        'pcWarnGlasses',
+                        portalId === 'saudi-iqama' ? 'pcWarnGlassesSaudi' : 'pcWarnGlasses',
                         null,
-                        'Glasses may be present — ICA and Emirates ID photos require no glasses'
+                        portalId === 'saudi-iqama'
+                            ? 'Glasses may be present — remove glasses if Absher rejects the upload'
+                            : 'Glasses may be present — ICA and Emirates ID photos require no glasses'
                     )
                 );
             } else if (analysis) {
@@ -559,9 +585,11 @@
                 'fileFormat',
                 'fail',
                 tf(
-                    'pcFailFormat',
+                    portalId === 'saudi-iqama' ? 'pcFailFormatJpeg' : 'pcFailFormat',
                     null,
-                    'Wrong format — UAE portals only accept JPEG. Convert using Format Converter'
+                    portalId === 'saudi-iqama'
+                        ? 'Wrong format — use JPEG for Absher uploads. Convert using Format Converter'
+                        : 'Wrong format — UAE portals only accept JPEG. Convert using Format Converter'
                 ),
                 { format: fileFormatLabel(file) }
             );
@@ -570,16 +598,30 @@
                 'fileFormat',
                 'fail',
                 tf(
-                    'pcFailFormat',
+                    portalId === 'saudi-iqama' ? 'pcFailFormatJpeg' : 'pcFailFormat',
                     null,
-                    'Wrong format — UAE portals only accept JPEG. Convert using Format Converter'
+                    portalId === 'saudi-iqama'
+                        ? 'Wrong format — use JPEG for Absher uploads. Convert using Format Converter'
+                        : 'Wrong format — UAE portals only accept JPEG. Convert using Format Converter'
                 ),
                 { format: fileFormatLabel(file) }
             );
         }
 
         const sizeKb = file.size / 1024;
-        if (file.size <= portal.limitKb * 1024) {
+        if (portal.limitKb == null) {
+            // No published Absher KB limit — show size only (never fail/warn on size).
+            push(
+                'fileSize',
+                'pass',
+                tf(
+                    'pcPassFileSizeNoLimit',
+                    { size: Math.round(sizeKb), portal: portalLabel },
+                    `File size: ${Math.round(sizeKb)} KB (no official Absher limit published)`
+                ),
+                { size: Math.round(sizeKb), portal: portalLabel }
+            );
+        } else if (file.size <= portal.limitKb * 1024) {
             push(
                 'fileSize',
                 'pass',
@@ -599,7 +641,18 @@
             );
         }
 
-        if (w >= 600 && h >= 800) {
+        if (portal.skipDimensions) {
+            push(
+                'dimensions',
+                'pass',
+                tf(
+                    'pcPassDimensionsNoOfficial',
+                    { w, h },
+                    `${w}×${h} px — no official Absher pixel size published`
+                ),
+                { w, h }
+            );
+        } else if (w >= 600 && h >= 800) {
             push('dimensions', 'pass', tf('pcPassDimensions', { w, h }, `${w}×${h} px — meets recommended size`), { w, h });
         } else if (w >= 300 && h >= 300) {
             push(
@@ -1280,7 +1333,9 @@
             if (window.__NEXUS_NAVIGATE_TOOL) await window.__NEXUS_NAVIGATE_TOOL('passport-studio');
             if (window.NexusPassportStudio?.loadPhoto) {
                 const forceWhite = lastBgStatus === 'warn' || lastBgStatus === 'skip';
-                await window.NexusPassportStudio.loadPhoto(currentFile, 'uae-emirates', {
+                const portalId = lastPresetId || document.getElementById('pc-portal-select')?.value || 'emirates-ica';
+                const studioPreset = PORTAL_TO_STUDIO[portalId] || 'uae-emirates';
+                await window.NexusPassportStudio.loadPhoto(currentFile, studioPreset, {
                     // A passing photo already has a white background — do not ask for the AI model.
                     whiteBackground: mode === 'print' ? false : forceWhite || undefined,
                     runPrecheck: true,
@@ -1358,6 +1413,57 @@
             cameraInput.value = '';
         });
 
+        function updatePortalRequirements(value) {
+            const portal = PORTALS[value] || PORTALS['emirates-ica'];
+            const sizeEl = document.getElementById('pc-req-size');
+            const formatEl = document.getElementById('pc-req-format');
+            const fileEl = document.getElementById('pc-req-filesize');
+            const headEl = document.getElementById('pc-req-head');
+            const titleEl = document.getElementById('pc-req-heading');
+            const render = window.NexusTools?.renderText;
+            if (value === 'saudi-iqama') {
+                if (titleEl && render) {
+                    render(titleEl, 'pcReqTitleSaudi', null, 'Saudi iqama (Absher) photo requirements');
+                } else if (titleEl) {
+                    titleEl.textContent = tf('pcReqTitleSaudi', null, 'Saudi iqama (Absher) photo requirements');
+                }
+                if (sizeEl && render) render(sizeEl, 'pcReqSizeSaudi', null, '40 × 60 mm (4 × 6 cm)');
+                else if (sizeEl) sizeEl.textContent = '40 × 60 mm (4 × 6 cm)';
+                if (formatEl) formatEl.textContent = 'JPEG';
+                if (fileEl && render) {
+                    render(fileEl, 'pcReqFileSizeSaudi', null, 'Not published — follow the Absher upload screen');
+                } else if (fileEl) {
+                    fileEl.textContent = tf(
+                        'pcReqFileSizeSaudi',
+                        null,
+                        'Not published — follow the Absher upload screen'
+                    );
+                }
+                if (headEl && render) render(headEl, 'pcReqHeadSaudi', null, '70–80%');
+                else if (headEl) headEl.textContent = '70–80%';
+            } else {
+                if (titleEl && render) {
+                    render(titleEl, 'pcReqTitle', null, 'Emirates ID photo requirements');
+                } else if (titleEl) {
+                    titleEl.textContent = tf('pcReqTitle', null, 'Emirates ID photo requirements');
+                }
+                if (sizeEl && render) render(sizeEl, 'pcReqSizeValue', null, '35 × 45 mm');
+                else if (sizeEl) sizeEl.textContent = '35 × 45 mm';
+                if (formatEl) formatEl.textContent = 'JPEG';
+                if (fileEl) {
+                    const kb = portal.limitKb || 200;
+                    fileEl.textContent = `${kb} KB`;
+                }
+                if (headEl) headEl.textContent = '70–80%';
+            }
+            const manual = document.getElementById('pc-saudi-manual');
+            if (manual) {
+                const show = value === 'saudi-iqama';
+                manual.classList.toggle('is-hidden', !show);
+                manual.hidden = !show;
+            }
+        }
+
         function syncPortalRadios(value) {
             const select = document.getElementById('pc-portal-select');
             if (select) select.value = value;
@@ -1368,6 +1474,7 @@
                 row.classList.toggle('is-selected', !!on);
             });
             lastPresetId = value || 'emirates-ica';
+            updatePortalRequirements(lastPresetId);
         }
         document.getElementById('pc-portal-list')?.addEventListener('change', (e) => {
             const input = e.target instanceof Element ? e.target.closest('input[type="radio"]') : null;
@@ -1379,6 +1486,18 @@
             syncPortalRadios(document.getElementById('pc-portal-select')?.value || 'emirates-ica');
             if (currentFile && imageEl) safeRunCheck();
         });
+
+        // Deep-link: /tools/photo-checker/?preset=saudi-iqama
+        try {
+            const presetParam = new URLSearchParams(location.search).get('preset');
+            if (presetParam && PORTALS[presetParam]) {
+                syncPortalRadios(presetParam);
+            } else {
+                updatePortalRequirements(document.getElementById('pc-portal-select')?.value || 'emirates-ica');
+            }
+        } catch {
+            updatePortalRequirements(document.getElementById('pc-portal-select')?.value || 'emirates-ica');
+        }
         document.getElementById('pc-passed-summary')?.addEventListener('click', () => {
             const list = document.getElementById('pc-passed-list');
             const btn = document.getElementById('pc-passed-summary');

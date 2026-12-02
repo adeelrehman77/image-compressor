@@ -587,6 +587,11 @@ html:not(.dark) .tool-nav-link.active {
     width: min(100%, 17rem);
 }
 
+.passport-preview-wrap[data-aspect="40-60"] {
+    aspect-ratio: 40 / 60;
+    width: min(100%, 16rem);
+}
+
 .passport-photo-tools {
     display: flex;
     flex-direction: column;
