@@ -11,3 +11,4 @@ qa-screenshots/
 !.env.example
 *.keystore
 public/vendor/bg-removal-data/
+public/version.json

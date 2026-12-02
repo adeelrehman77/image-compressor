@@ -65,6 +65,10 @@ function versionToAndroidCode(version = getVersion()) {
     return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
+function sanitizeBuildId(raw) {
+    return String(raw || '').trim().replace(/[^a-zA-Z0-9._-]/g, '');
+}
+
 function getGitShortSha() {
     try {
         return execSync('git rev-parse --short HEAD', { cwd: root, encoding: 'utf8' }).trim();
@@ -73,11 +77,26 @@ function getGitShortSha() {
     }
 }
 
+function getCiCommitShortSha() {
+    const raw = process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA || '';
+    const clean = sanitizeBuildId(raw);
+    if (!clean) return '';
+    return /^[0-9a-f]{7,40}$/i.test(clean) ? clean.slice(0, 7) : clean;
+}
+
+/** Deterministic buildId from BUILD_ID, Cloudflare CI commit SHA, or git HEAD (empty if none available). */
+function getExpectedBuildId() {
+    const explicit = sanitizeBuildId(process.env.BUILD_ID);
+    if (explicit) return explicit;
+    const ciSha = getCiCommitShortSha();
+    if (ciSha) return ciSha;
+    return getGitShortSha();
+}
+
 /** Unique per build — used in version.json and SW cache even if semver unchanged. */
 function getBuildId() {
-    if (process.env.BUILD_ID) return String(process.env.BUILD_ID).replace(/[^a-zA-Z0-9._-]/g, '');
-    const sha = getGitShortSha();
-    if (sha) return sha;
+    const expected = getExpectedBuildId();
+    if (expected) return expected;
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}`;
@@ -205,6 +224,8 @@ module.exports = {
     autoBumpForBuild,
     versionToAndroidCode,
     getBuildId,
+    getExpectedBuildId,
+    getCiCommitShortSha,
     getGitShortSha,
     swCacheId,
     sentryRelease,

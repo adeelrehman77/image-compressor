@@ -12,9 +12,10 @@ function rimraf(dir) {
     if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
 }
 
-function copyDir(src, dest) {
+function copyDir(src, dest, skipRootFiles = new Set()) {
     fs.mkdirSync(dest, { recursive: true });
     for (const name of fs.readdirSync(src)) {
+        if (skipRootFiles.has(name)) continue;
         const s = path.join(src, name);
         const d = path.join(dest, name);
         if (fs.statSync(s).isDirectory()) copyDir(s, d);
@@ -22,12 +23,14 @@ function copyDir(src, dest) {
     }
 }
 
-function bumpSwCache(buildId) {
+function bumpSwCache(buildId, version = getVersion()) {
     const swPath = path.join(distDir, 'sw.js');
     if (!fs.existsSync(swPath)) return;
-    const version = getVersion();
     const cache = swCacheId(version, buildId);
     let sw = fs.readFileSync(swPath, 'utf8');
+    if (!/const CACHE = '[^']+'/.test(sw)) {
+        throw new Error('build: dist/sw.js missing const CACHE declaration');
+    }
     sw = sw.replace(/const CACHE = '[^']+'/, `const CACHE = '${cache}'`);
     const assets = `const ASSETS = [
     './css/app.css',
@@ -115,9 +118,9 @@ require('./vendor-background-removal');
 buildArIndex();
 
 rimraf(distDir);
-copyDir(publicDir, distDir);
+// Never copy public/version.json into dist/ — always generate fresh build metadata below.
+copyDir(publicDir, distDir, new Set(['version.json']));
 const versionMeta = { version: buildVersion, buildId, builtAt: new Date().toISOString() };
-if (releaseBuild) writeVersionJson(publicDir, versionMeta);
 writeVersionJson(distDir, versionMeta);
 fs.mkdirSync(path.join(distDir, 'css'), { recursive: true });
 const legacyCss = path.join(distDir, 'css', 'styles.css');
@@ -131,8 +134,6 @@ execSync('npx postcss src/styles/main.css -o dist/css/app.css', {
 
 const { syncDistAssets, syncPublicAssets } = require('./sync-public-assets');
 syncDistAssets(distDir);
-if (releaseBuild) writeVersionJson(publicDir, versionMeta);
-writeVersionJson(distDir, versionMeta);
 syncPublicAssets();
 console.log('Copied font files → dist/css/files/ and public/css/files/');
 
@@ -160,7 +161,7 @@ if (fs.existsSync(appCss)) {
     fs.copyFileSync(appCss, publicAppCss);
 }
 
-bumpSwCache(buildId);
+bumpSwCache(buildId, buildVersion);
 
 require('./verify-dist');
 

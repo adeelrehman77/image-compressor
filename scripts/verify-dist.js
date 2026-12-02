@@ -128,13 +128,24 @@ if (versionJson.version !== pkgVersion) {
 if (!versionJson.buildId) {
     throw new Error('verify-dist: version.json missing buildId');
 }
+if (!versionJson.builtAt || Number.isNaN(Date.parse(versionJson.builtAt))) {
+    throw new Error(`verify-dist: version.json missing or invalid builtAt (${versionJson.builtAt})`);
+}
+
+const { swCacheId, getExpectedBuildId } = require('./version');
+const expectedBuildId = getExpectedBuildId();
+if (expectedBuildId && versionJson.buildId !== expectedBuildId) {
+    throw new Error(
+        `verify-dist: dist/version.json buildId (${versionJson.buildId}) !== expected (${expectedBuildId}) — run npm run build`
+    );
+}
 
 const sw = fs.readFileSync(path.join(distDir, 'sw.js'), 'utf8');
-const { swCacheId } = require('./version');
 const expectedCache = swCacheId(pkgVersion, versionJson.buildId);
 if (!sw.includes(`const CACHE = '${expectedCache}'`)) {
     throw new Error(`verify-dist: dist/sw.js cache must be ${expectedCache}`);
 }
+console.log(`verify-dist: version OK — v${pkgVersion} · build ${versionJson.buildId} · sw ${expectedCache}`);
 
 const worker = path.join(distDir, 'js/compress-worker.mjs');
 if (!fs.existsSync(worker)) {
