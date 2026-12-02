@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark" data-theme="dark" data-app-version="20260626.1936">
+<html lang="en" data-theme="light" data-app-version="20260626.1936">
 <head>
     <meta charset="UTF-8">
+    <script>window.__NEXUS_GUIDE_LOCALE='en';</script>
+    <script src="../js/locale.js?v=20260626.1936"></script>
     <script src="../js/sentry-init.js?v=20260626.1936" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0B0C10" media="(prefers-color-scheme: dark)">
@@ -18,30 +20,92 @@
     <meta name="robots" content="index, follow">
     <title>Resize & Compress Images for Instagram | NexusCompress</title>
     <link rel="stylesheet" href="../css/app.css?v=20260626.1936">
+    <link rel="stylesheet" href="../css/tokens.css?v=20260626.1936">
+    <link rel="stylesheet" href="../css/nexus-extras.css?v=20260626.1936">
+    <link rel="stylesheet" href="../css/guide.css?v=20260626.1936">
     <link rel="icon" href="../icons/icon-192.png" type="image/png">
     <script src="../js/ga-config.js?v=20260626.1936" defer></script>
     <script src="../js/gtm.js?v=20260626.1936" defer></script>
 </head>
 <body class="app-body">
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K59TSM95" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
-    <div class="ambient-bg" aria-hidden="true"></div>
-    <div class="grid-overlay" aria-hidden="true"></div>
-        <header class="site-header">
-        <div class="site-header-inner">
-            <a href="../" class="site-logo">
-                <span class="logo-dot" aria-hidden="true"></span>
-                <span class="site-logo-text">
-                    <span class="site-logo-name site-logo-name--brand">NexusCompress</span>
-                    <span class="site-logo-tag">Guides</span>
-                </span>
+<!--nexus-guide-header-->
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a href="/" class="site-logo" data-locale-home>
+                <svg class="brand-mark" width="16" height="20" viewBox="0 0 16 20" aria-hidden="true" focusable="false">
+                    <rect class="brand-mark__frame" x="1" y="1" width="14" height="18" fill="none" stroke-width="1.5"/>
+                    <line class="brand-mark__guide" x1="3" y1="5" x2="13" y2="5" stroke-width="1.5"/>
+                    <line class="brand-mark__guide" x1="3" y1="15" x2="13" y2="15" stroke-width="1.5"/>
+                </svg>
+                <span class="site-logo-name">NexusCompress</span>
             </a>
-            <div class="site-header-meta">
-                <a href="../" class="chip chip-success">← NexusCompress</a>
-                <a href="../privacy" class="chip chip-muted">Privacy Policy</a>
+
+            <nav class="site-header__nav" aria-label="Primary">
+                <a class="site-header__link" href="/tools/photo-checker/">Photo checker</a>
+                <a class="site-header__link" href="/tools/passport-photo/">ID photo maker</a>
+                <a class="site-header__link" href="/">Compressor</a>
+                <div class="tools-menu" data-tools-menu>
+                    <button type="button" id="tools-menu-btn" class="site-header__menu-btn" aria-expanded="false" aria-controls="tools-menu-panel">All tools</button>
+                    <div id="tools-menu-panel" class="tools-menu__panel" role="menu" hidden>
+                        <p class="tools-menu__group-label">Images</p>
+                        <a role="menuitem" href="/">Image compressor</a>
+                        <a role="menuitem" href="/tools/heic-converter/">HEIC to JPEG</a>
+                        <a role="menuitem" href="/tools/format-converter/">Format converter</a>
+                        <a role="menuitem" href="/tools/image-cropper/">Image cropper</a>
+                        <a role="menuitem" href="/tools/remove-background/">Remove background</a>
+                        <a role="menuitem" href="/tools/ai-upscaler/">AI upscaler</a>
+                        <a role="menuitem" href="/tools/collage-maker/">Collage maker</a>
+                        <a role="menuitem" href="/tools/svg-optimizer/">SVG optimizer</a>
+                        <p class="tools-menu__group-label">ID photos</p>
+                        <a role="menuitem" href="/tools/photo-checker/">Photo checker</a>
+                        <a role="menuitem" href="/tools/passport-photo/">ID photo maker</a>
+                        <p class="tools-menu__group-label">PDF</p>
+                        <a role="menuitem" href="/tools/images-to-pdf/">Images to PDF</a>
+                        <a role="menuitem" href="/tools/pdf-merge/">Merge and split PDF</a>
+                        <p class="tools-menu__group-label">Privacy</p>
+                        <a role="menuitem" href="/tools/document-redactor/">Hide ID numbers in documents</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="site-header__mobile">
+                <div class="tools-menu tools-menu--mobile" data-tools-menu>
+                    <button type="button" id="tools-menu-btn-mobile" class="site-header__menu-btn" aria-expanded="false" aria-controls="tools-menu-panel-mobile">Tools</button>
+                    <div id="tools-menu-panel-mobile" class="tools-menu__panel" role="menu" hidden>
+                        <p class="tools-menu__group-label">Images</p>
+                        <a role="menuitem" href="/">Image compressor</a>
+                        <a role="menuitem" href="/tools/heic-converter/">HEIC to JPEG</a>
+                        <a role="menuitem" href="/tools/format-converter/">Format converter</a>
+                        <a role="menuitem" href="/tools/image-cropper/">Image cropper</a>
+                        <a role="menuitem" href="/tools/remove-background/">Remove background</a>
+                        <a role="menuitem" href="/tools/ai-upscaler/">AI upscaler</a>
+                        <a role="menuitem" href="/tools/collage-maker/">Collage maker</a>
+                        <a role="menuitem" href="/tools/svg-optimizer/">SVG optimizer</a>
+                        <p class="tools-menu__group-label">ID photos</p>
+                        <a role="menuitem" href="/tools/photo-checker/">Photo checker</a>
+                        <a role="menuitem" href="/tools/passport-photo/">ID photo maker</a>
+                        <p class="tools-menu__group-label">PDF</p>
+                        <a role="menuitem" href="/tools/images-to-pdf/">Images to PDF</a>
+                        <a role="menuitem" href="/tools/pdf-merge/">Merge and split PDF</a>
+                        <p class="tools-menu__group-label">Privacy</p>
+                        <a role="menuitem" href="/tools/document-redactor/">Hide ID numbers in documents</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="site-header__actions">
+                <a href="resize-images-for-instagram-ar" class="site-header__lang site-header__lang--full lang-to-ar" hreflang="ar-AE" lang="ar">العربية</a>
+                <a href="resize-images-for-instagram-ar" class="site-header__lang site-header__lang--short lang-to-ar" hreflang="ar-AE" lang="ar" aria-label="العربية">ع</a>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn btn-ghost" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
+                    <svg class="theme-icon theme-icon-sun icon is-hidden" aria-hidden="true"><use href="/icons/sprite.svg#sun"></use></svg>
+                    <svg class="theme-icon theme-icon-moon icon" aria-hidden="true"><use href="/icons/sprite.svg#moon"></use></svg>
+                </button>
             </div>
         </div>
     </header>
-    <article class="guide-page max-width-wrap glass-panel">
+    <!--/nexus-guide-header-->
+    <article class="guide-page max-width-wrap">
         <nav class="guide-breadcrumb"><a href="../">Home</a> · <a href="./">Guides</a> · Instagram</nav>
         <h1>NexusCompress · Resize and compress images for Instagram</h1>
         <p class="guide-lead">Instagram re-compresses uploads. Starting with the right dimensions and a smaller file helps your posts stay sharp.</p>
@@ -62,9 +126,31 @@
         <p>Unlike cloud tools, NexusCompress processes photos locally — useful for unpublished campaign assets and client content.</p>
         <p><a href="../" class="btn-primary guide-cta">Resize for Instagram — free →</a></p>
     </article>
-        <footer class="site-footer">
-        <p>© <span id="footer-year"></span> NexusCompress · <a href="../">Compressor</a> · <a href="./">Guides</a> · <a href="../privacy">Privacy Policy</a> · <a href="../docs">Docs</a></p>
+        <!--nexus-guide-footer-->
+    <footer class="site-footer site-compliance-footer max-width-wrap" id="site-compliance-footer">
+        <p>© <span id="footer-year"></span> NexusCompress</p>
+        <nav class="site-compliance-nav" aria-label="Legal and support">
+            <a href="/guides/">Guides</a>
+            <a href="/">Compressor</a>
+            <a href="/about">About</a>
+            <a href="/docs">Docs</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Service</a>
+            <a href="/contact">Contact Support</a>
+        </nav>
     </footer>
-    <script src="../js/guide-footer.js?v=20260626.1936"></script>
+    <!--/nexus-guide-footer-->
+        <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-chrome.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-footer.js?v=20260626.1936" defer></script>
+    <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-chrome.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-footer.js?v=20260626.1936" defer></script>
+    <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-chrome.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-footer.js?v=20260626.1936" defer></script>
+    <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-chrome.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-footer.js?v=20260626.1936" defer></script>
 </body>
 </html>

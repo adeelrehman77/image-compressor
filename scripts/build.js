@@ -113,6 +113,7 @@ require('./generate-sitemap');
 require('./sync-hero-links').main();
 require('./download-esrgan-model');
 require('./vendor-background-removal');
+require('./patch-guides').patchAll();
 
 // Dev preview copy (dist/ar is regenerated after patch-html below)
 buildArIndex();

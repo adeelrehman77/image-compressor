@@ -3,7 +3,12 @@
     'use strict';
 
     var path = location.pathname || '/';
-    var isAr = path === '/ar' || path === '/ar/' || path.indexOf('/ar/') === 0;
+    var isAr =
+        window.__NEXUS_GUIDE_LOCALE === 'ar' ||
+        path === '/ar' ||
+        path === '/ar/' ||
+        path.indexOf('/ar/') === 0 ||
+        (/\/guides\//.test(path) && /-ar(?:\.html)?\/?$/.test(path));
 
     window.__NEXUS_LOCALE = isAr ? 'ar' : 'en';
     window.__NEXUS_LOCALE_BASE = isAr ? '/ar' : '';

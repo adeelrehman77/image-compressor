@@ -1,0 +1,262 @@
+/* NexusCompress — guide pages (photo desk tokens only) */
+
+.guide-page {
+    max-width: 72ch;
+    margin-inline: auto;
+    margin-block: var(--space-8, 2rem) var(--space-12, 3rem);
+    padding: var(--space-8, 2rem) var(--space-6, 1.5rem);
+    background: var(--surface);
+    border: 1.5px solid var(--surface-border);
+    border-radius: var(--radius-lg, 8px);
+    color: var(--text);
+}
+
+.guide-page h1 {
+    font-size: var(--text-2xl, 1.9375rem);
+    font-weight: var(--weight-semibold, 600);
+    line-height: 1.25;
+    margin: 0 0 var(--space-3, 0.75rem);
+    color: var(--text);
+    text-wrap: balance;
+}
+
+.guide-page h2 {
+    font-size: var(--text-lg, 1.25rem);
+    font-weight: var(--weight-semibold, 600);
+    margin: var(--space-8, 2rem) 0 var(--space-3, 0.75rem);
+    color: var(--text);
+}
+
+.guide-page h3 {
+    font-size: var(--text-base, 1rem);
+    font-weight: var(--weight-semibold, 600);
+    margin: 0 0 var(--space-2, 0.5rem);
+    color: var(--text);
+}
+
+.guide-page p,
+.guide-page li {
+    font-size: var(--text-base, 1rem);
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+[dir='rtl'] .guide-page p,
+[dir='rtl'] .guide-page li {
+    line-height: 1.8;
+}
+
+.guide-page a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.guide-page a:hover,
+.guide-page a:focus-visible {
+    text-decoration: underline;
+}
+
+.guide-lead {
+    font-size: var(--text-base, 1rem);
+    line-height: 1.6;
+    color: var(--text);
+    margin: 0 0 var(--space-5, 1.25rem);
+}
+
+.guide-updated {
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+    margin: 0 0 var(--space-4, 1rem);
+}
+
+.guide-privacy-note {
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+    margin: 0 0 var(--space-5, 1.25rem);
+}
+
+.guide-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3, 0.75rem);
+    margin: var(--space-4, 1rem) 0 var(--space-3, 0.75rem);
+    align-items: center;
+}
+
+.guide-cta-row .btn-primary,
+.guide-cta-row .btn-secondary,
+.guide-page a.btn-primary,
+.guide-page a.btn-secondary {
+    text-decoration: none;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-3, 0.75rem) var(--space-5, 1.25rem);
+    border-radius: var(--radius-md, 8px);
+}
+
+.guide-page a.guide-cta {
+    display: inline-flex;
+    margin-top: var(--space-2, 0.5rem);
+    text-decoration: none;
+}
+
+.guide-page table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-4, 1rem) 0 var(--space-5, 1.25rem);
+    font-size: var(--text-sm, 0.875rem);
+}
+
+.guide-page th,
+.guide-page td {
+    padding: var(--space-3, 0.75rem) var(--space-3, 0.75rem);
+    border: 1px solid var(--surface-border);
+    text-align: start;
+    vertical-align: top;
+}
+
+.guide-page th {
+    background: color-mix(in srgb, var(--text) 4%, var(--surface));
+    color: var(--text);
+    font-weight: var(--weight-semibold, 600);
+}
+
+.guide-page tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+}
+
+.guide-source {
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+}
+
+.guide-tip,
+.guide-warn {
+    padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+    border-radius: var(--radius-md, 8px);
+    margin: var(--space-4, 1rem) 0 var(--space-5, 1.25rem);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.6;
+    border-inline-start: 4px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    color: var(--text);
+}
+
+.guide-warn {
+    border-inline-start-color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 10%, var(--surface));
+}
+
+.guide-visual-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+    gap: var(--space-4, 1rem);
+    margin: var(--space-4, 1rem) 0 var(--space-6, 1.5rem);
+}
+
+.guide-visual-card {
+    margin: 0;
+    text-align: center;
+}
+
+.guide-visual-card img {
+    width: 100%;
+    max-width: 10rem;
+    height: auto;
+    border-radius: var(--radius-xs, 4px);
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+}
+
+.guide-visual-card figcaption {
+    margin-top: var(--space-2, 0.5rem);
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+}
+
+.guide-faq {
+    margin-top: var(--space-6, 1.5rem);
+}
+
+.guide-faq-item {
+    border-top: 1px solid var(--surface-border);
+    padding: var(--space-4, 1rem) 0;
+}
+
+.guide-faq-item:last-child {
+    border-bottom: 1px solid var(--surface-border);
+}
+
+.guide-faq-item p {
+    margin: 0;
+}
+
+.guide-page details.faq-item,
+.guide-page .faq-item {
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-md, 8px);
+    background: var(--surface);
+    margin: 0 0 var(--space-3, 0.75rem);
+    padding: 0;
+}
+
+.guide-page details.faq-item > summary,
+.guide-page .faq-item > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: var(--space-4, 1rem);
+    font-weight: var(--weight-semibold, 600);
+    color: var(--text);
+    font-size: var(--text-base, 1rem);
+}
+
+.guide-page details.faq-item > summary::-webkit-details-marker {
+    display: none;
+}
+
+.guide-page details.faq-item .faq-answer,
+.guide-page .faq-item .faq-answer {
+    padding: 0 var(--space-4, 1rem) var(--space-4, 1rem);
+    color: var(--text-muted);
+}
+
+.guide-related {
+    margin-top: var(--space-8, 2rem);
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--text-muted);
+}
+
+.guide-section-title {
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: var(--weight-semibold, 600);
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    margin: var(--space-8, 2rem) 0 var(--space-3, 0.75rem);
+}
+
+.guide-list {
+    margin: 0 0 var(--space-4, 1rem);
+    padding-inline-start: 1.25rem;
+}
+
+.guide-page ol {
+    margin: 0 0 var(--space-4, 1rem);
+    padding-inline-start: 1.25rem;
+    color: var(--text-muted);
+}
+
+/* Drop ambient/grid chrome leftovers from older guide shells */
+body.app-body > .ambient-bg,
+body.app-body > .grid-overlay {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .guide-page {
+        margin-block: var(--space-4, 1rem) var(--space-8, 2rem);
+        padding: var(--space-5, 1.25rem) var(--space-4, 1rem);
+        border-radius: var(--radius-md, 8px);
+    }
+}

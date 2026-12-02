@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark" data-theme="dark" data-app-version="20260626.1936">
+<html lang="ar" dir="rtl" data-theme="light" data-app-version="20260626.1936">
 <head>
     <meta charset="UTF-8">
+    <script>window.__NEXUS_GUIDE_LOCALE='ar';</script>
+    <script src="../js/locale.js?v=20260626.1936"></script>
     <script src="../js/sentry-init.js?v=20260626.1936" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0B0C10" media="(prefers-color-scheme: dark)">
@@ -22,6 +24,9 @@
     <meta name="robots" content="index, follow">
     <title>ضغط صورة لبوابة MOHRE / العمل | NexusCompress</title>
     <link rel="stylesheet" href="../css/app.css?v=20260626.1936">
+    <link rel="stylesheet" href="../css/tokens.css?v=20260626.1936">
+    <link rel="stylesheet" href="../css/nexus-extras.css?v=20260626.1936">
+    <link rel="stylesheet" href="../css/guide.css?v=20260626.1936">
     <link rel="icon" href="../icons/icon-192.png" type="image/png">
     <script src="../js/ga-config.js?v=20260626.1936" defer></script>
     <script src="../js/gtm.js?v=20260626.1936" defer></script>
@@ -31,24 +36,83 @@
 </head>
 <body class="app-body">
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K59TSM95" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
-    <div class="ambient-bg" aria-hidden="true"></div>
-    <div class="grid-overlay" aria-hidden="true"></div>
+<!--nexus-guide-header-->
     <header class="site-header">
-        <div class="site-header-inner">
-            <a href="../ar/" class="site-logo">
-                <span class="logo-dot" aria-hidden="true"></span>
-                <span class="site-logo-text">
-                    <span class="site-logo-name site-logo-name--brand">NexusCompress</span>
-                    <span class="site-logo-tag">دليل الإمارات</span>
-                </span>
+        <div class="site-header__inner">
+            <a href="/ar/" class="site-logo" data-locale-home>
+                <svg class="brand-mark" width="16" height="20" viewBox="0 0 16 20" aria-hidden="true" focusable="false">
+                    <rect class="brand-mark__frame" x="1" y="1" width="14" height="18" fill="none" stroke-width="1.5"/>
+                    <line class="brand-mark__guide" x1="3" y1="5" x2="13" y2="5" stroke-width="1.5"/>
+                    <line class="brand-mark__guide" x1="3" y1="15" x2="13" y2="15" stroke-width="1.5"/>
+                </svg>
+                <span class="site-logo-name">NexusCompress</span>
             </a>
-            <div class="site-header-meta">
-                <a href="../ar/" class="chip chip-success">← NexusCompress</a>
-                <a href="compress-image-for-mohre-portal" class="chip chip-muted" hreflang="en">English</a>
+
+            <nav class="site-header__nav" aria-label="Primary">
+                <a class="site-header__link" href="/ar/tools/photo-checker/">فاحص الصور</a>
+                <a class="site-header__link" href="/ar/tools/passport-photo/">صانع صور الهوية</a>
+                <a class="site-header__link" href="/ar/">الضاغط</a>
+                <div class="tools-menu" data-tools-menu>
+                    <button type="button" id="tools-menu-btn" class="site-header__menu-btn" aria-expanded="false" aria-controls="tools-menu-panel">كل الأدوات</button>
+                    <div id="tools-menu-panel" class="tools-menu__panel" role="menu" hidden>
+                        <p class="tools-menu__group-label">صور</p>
+                        <a role="menuitem" href="/ar/">ضاغط الصور</a>
+                        <a role="menuitem" href="/ar/tools/heic-converter/">محوّل HEIC</a>
+                        <a role="menuitem" href="/ar/tools/format-converter/">محوّل الصيغ</a>
+                        <a role="menuitem" href="/ar/tools/image-cropper/">مقص الصور</a>
+                        <a role="menuitem" href="/ar/tools/remove-background/">إزالة الخلفية</a>
+                        <a role="menuitem" href="/ar/tools/ai-upscaler/">تكبير بالذكاء الاصطناعي</a>
+                        <a role="menuitem" href="/ar/tools/collage-maker/">صانع الكولاج</a>
+                        <a role="menuitem" href="/ar/tools/svg-optimizer/">تحسين SVG</a>
+                        <p class="tools-menu__group-label">صور الهوية</p>
+                        <a role="menuitem" href="/ar/tools/photo-checker/">فاحص الصور</a>
+                        <a role="menuitem" href="/ar/tools/passport-photo/">صانع صور الهوية</a>
+                        <p class="tools-menu__group-label">PDF</p>
+                        <a role="menuitem" href="/ar/tools/images-to-pdf/">صور إلى PDF</a>
+                        <a role="menuitem" href="/ar/tools/pdf-merge/">دمج وتقسيم PDF</a>
+                        <p class="tools-menu__group-label">الخصوصية</p>
+                        <a role="menuitem" href="/ar/tools/document-redactor/">تعتيم المستندات</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="site-header__mobile">
+                <div class="tools-menu tools-menu--mobile" data-tools-menu>
+                    <button type="button" id="tools-menu-btn-mobile" class="site-header__menu-btn" aria-expanded="false" aria-controls="tools-menu-panel-mobile">الأدوات</button>
+                    <div id="tools-menu-panel-mobile" class="tools-menu__panel" role="menu" hidden>
+                        <p class="tools-menu__group-label">صور</p>
+                        <a role="menuitem" href="/ar/">ضاغط الصور</a>
+                        <a role="menuitem" href="/ar/tools/heic-converter/">محوّل HEIC</a>
+                        <a role="menuitem" href="/ar/tools/format-converter/">محوّل الصيغ</a>
+                        <a role="menuitem" href="/ar/tools/image-cropper/">مقص الصور</a>
+                        <a role="menuitem" href="/ar/tools/remove-background/">إزالة الخلفية</a>
+                        <a role="menuitem" href="/ar/tools/ai-upscaler/">تكبير بالذكاء الاصطناعي</a>
+                        <a role="menuitem" href="/ar/tools/collage-maker/">صانع الكولاج</a>
+                        <a role="menuitem" href="/ar/tools/svg-optimizer/">تحسين SVG</a>
+                        <p class="tools-menu__group-label">صور الهوية</p>
+                        <a role="menuitem" href="/ar/tools/photo-checker/">فاحص الصور</a>
+                        <a role="menuitem" href="/ar/tools/passport-photo/">صانع صور الهوية</a>
+                        <p class="tools-menu__group-label">PDF</p>
+                        <a role="menuitem" href="/ar/tools/images-to-pdf/">صور إلى PDF</a>
+                        <a role="menuitem" href="/ar/tools/pdf-merge/">دمج وتقسيم PDF</a>
+                        <p class="tools-menu__group-label">الخصوصية</p>
+                        <a role="menuitem" href="/ar/tools/document-redactor/">تعتيم المستندات</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="site-header__actions">
+                <a href="compress-image-for-mohre-portal" class="site-header__lang site-header__lang--full lang-to-en" hreflang="en" lang="en">English</a>
+                <a href="compress-image-for-mohre-portal" class="site-header__lang site-header__lang--short lang-to-en" hreflang="en" lang="en" aria-label="English">EN</a>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn btn-ghost" aria-label="التبديل إلى الوضع الداكن" aria-pressed="false" title="التبديل إلى الوضع الداكن">
+                    <svg class="theme-icon theme-icon-sun icon is-hidden" aria-hidden="true"><use href="/icons/sprite.svg#sun"></use></svg>
+                    <svg class="theme-icon theme-icon-moon icon" aria-hidden="true"><use href="/icons/sprite.svg#moon"></use></svg>
+                </button>
             </div>
         </div>
     </header>
-    <article class="guide-page max-width-wrap glass-panel">
+    <!--/nexus-guide-header-->
+    <article class="guide-page max-width-wrap">
         <nav class="guide-breadcrumb"><a href="../ar/">NexusCompress</a> · <a href="./">الأدلة</a> · MOHRE</nav>
         <h1>NexusCompress · ضغط صورة لبوابة MOHRE / العمل</h1>
         <p class="guide-lead">MOHRE تُستخدم لتصاريح العمل والعقود ومعالجة التأشيرات. مثل معظم بوابات الإمارات، تفرض حدوداً صارمة على حجم الملف.</p>
@@ -93,9 +157,31 @@
             <a href="uae-portal-compression-ar">دليل البوابات العام</a>
         </p>
     </article>
-    <footer class="site-footer">
-        <p>© <span id="footer-year"></span> NexusCompress · <a href="../ar/">الضاغط</a> · <a href="./">الأدلة</a></p>
+    <!--nexus-guide-footer-->
+    <footer class="site-footer site-compliance-footer max-width-wrap" id="site-compliance-footer">
+        <p>© <span id="footer-year"></span> NexusCompress</p>
+        <nav class="site-compliance-nav" aria-label="قانوني ودعم">
+            <a href="/guides/">الأدلة</a>
+            <a href="/ar/">الضاغط</a>
+            <a href="/about">حول</a>
+            <a href="/docs">التوثيق</a>
+            <a href="/privacy">الخصوصية</a>
+            <a href="/terms">الشروط</a>
+            <a href="/contact">اتصل بنا</a>
+        </nav>
     </footer>
-    <script src="../js/guide-footer.js?v=20260626.1936"></script>
+    <!--/nexus-guide-footer-->
+        <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-chrome.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-footer.js?v=20260626.1936" defer></script>
+    <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-chrome.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-footer.js?v=20260626.1936" defer></script>
+    <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-chrome.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-footer.js?v=20260626.1936" defer></script>
+    <script src="../js/site-header.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-chrome.js?v=20260626.1936" defer></script>
+    <script src="../js/guide-footer.js?v=20260626.1936" defer></script>
 </body>
 </html>

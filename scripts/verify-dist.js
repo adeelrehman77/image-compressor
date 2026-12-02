@@ -528,6 +528,29 @@ function assertToolPageFaqJsonLdMatchesVisible() {
 
 assertToolPageFaqJsonLdMatchesVisible();
 
+/** Phase 8a: guide pages must use photo-desk CSS and must not hardcode dark html. */
+{
+    const distGuides = path.join(distDir, 'guides');
+    if (!fs.existsSync(distGuides)) {
+        throw new Error('verify-dist: missing dist/guides');
+    }
+    const guideFiles = fs.readdirSync(distGuides).filter((n) => n.endsWith('.html'));
+    if (!guideFiles.length) throw new Error('verify-dist: no guide HTML in dist/guides');
+    for (const name of guideFiles) {
+        const html = fs.readFileSync(path.join(distGuides, name), 'utf8');
+        if (/styles\.css/i.test(html)) {
+            throw new Error(`verify-dist: dist/guides/${name} still loads styles.css`);
+        }
+        if (/<html[^>]*\sclass=["'][^"']*\bdark\b/i.test(html)) {
+            throw new Error(`verify-dist: dist/guides/${name} has hardcoded class="dark" on <html>`);
+        }
+        if (!/guide\.css/i.test(html)) {
+            throw new Error(`verify-dist: dist/guides/${name} missing guide.css`);
+        }
+    }
+    console.log(`verify-dist: guide chrome OK — ${guideFiles.length} guides (no styles.css / no html.dark)`);
+}
+
 /** Phase 7.1: public guides must not expose internal product notes or tolerance strings. */
 {
     const guidesDir = path.join(root, 'public', 'guides');
