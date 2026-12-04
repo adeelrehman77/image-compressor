@@ -166,8 +166,42 @@
         syncUrl(tool);
     }
 
+    function clearToolLoadError() {
+        document.getElementById('tool-load-error')?.remove();
+    }
+
+    function showToolLoadError() {
+        const appMain = document.querySelector('.app-main');
+        if (!appMain) return;
+        clearToolLoadError();
+        const t = (key, fallback) => window.__NEXUS_T?.(key) || fallback;
+        const wrap = document.createElement('div');
+        wrap.id = 'tool-load-error';
+        wrap.className = 'tool-page max-width-wrap empty-state-friendly';
+        wrap.setAttribute('role', 'alert');
+
+        const title = document.createElement('p');
+        title.className = 'empty-state-friendly__title';
+        title.textContent = t('toolLoadErrorTitle', 'Could not load this tool');
+
+        const hint = document.createElement('p');
+        hint.className = 'empty-state-friendly__hint';
+        hint.textContent = t('toolLoadErrorHint', 'Check your connection and reload the page.');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-primary';
+        btn.textContent = t('toolLoadErrorReload', 'Reload');
+        btn.addEventListener('click', () => location.reload());
+
+        wrap.append(title, hint, btn);
+        appMain.prepend(wrap);
+    }
+
     async function navigateToTool(tool, opts = {}) {
-        document.querySelector('.app-main')?.classList.add('tool-switching');
+        const appMain = document.querySelector('.app-main');
+        appMain?.classList.add('tool-switching');
+        clearToolLoadError();
         try {
             await activateTool(tool);
             window.scrollTo(0, 0);
@@ -176,9 +210,12 @@
                 window.__NEXUS_TOOL_SHELL?.focusToolTitle?.(tool);
             }
         } catch (err) {
-            window.NexusSentry?.captureException?.(err, { tool: 'router', action: 'navigate', target: tool });
+            showToolLoadError();
+            if (navigator.onLine !== false) {
+                window.NexusSentry?.captureException?.(err, { tool: 'router', action: 'navigate', target: tool });
+            }
         } finally {
-            document.querySelector('.app-main')?.classList.remove('tool-switching');
+            appMain?.classList.remove('tool-switching');
         }
     }
 

@@ -2,6 +2,7 @@ const puppeteer = require('puppeteer');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const vm = require('vm');
 const { writeTestImage } = require('./scripts/test-fixtures');
 const { isIgnoredExternal } = require('./scripts/test-ignore-external');
 const { analyzeBackground } = require('./public/js/tools/photo-bg-analyze.js');
@@ -915,6 +916,146 @@ createTestImage().then(() => {
                 );
                 process.exit(1);
             }
+
+            // Verify loadScript retry behaviour (first fails, second succeeds -> resolves; both fail -> rejects once).
+            const retryUrls = [];
+            let okAttempt = 0;
+            let failAttempt = 0;
+            await page.setRequestInterception(true);
+            page.on('request', (req) => {
+                const url = req.url();
+                if (url.includes('js/test-retry-ok.js')) {
+                    retryUrls.push(url);
+                    okAttempt += 1;
+                    if (okAttempt === 1) return req.abort('failed');
+                    return req.respond({
+                        status: 200,
+                        contentType: 'application/javascript',
+                        body: 'window.__nexusRetryOk = true;',
+                    });
+                }
+                if (url.includes('js/test-retry-fail.js')) {
+                    failAttempt += 1;
+                    return req.abort('failed');
+                }
+                return req.continue();
+            });
+
+            const retryResult = await page.evaluate(async () => {
+                await window.NexusTools.loadScript('js/test-retry-ok.js');
+                const okLoaded = window.__nexusRetryOk === true;
+                const okReady =
+                    document.querySelector('script[data-nexus-src="js/test-retry-ok.js"]')?.dataset
+                        .ready === '1';
+
+                let rejections = 0;
+                let rejectMsg = '';
+                try {
+                    await window.NexusTools.loadScript('js/test-retry-fail.js');
+                } catch (err) {
+                    rejections += 1;
+                    rejectMsg = err?.message || '';
+                }
+                const failEl = document.querySelector('script[data-nexus-src="js/test-retry-fail.js"]');
+                return { okLoaded, okReady, rejections, rejectMsg, failElExists: Boolean(failEl) };
+            });
+            await page.setRequestInterception(false);
+
+            if (!retryResult.okLoaded || !retryResult.okReady) {
+                throw new Error(`loadScript retry-ok failed: ${JSON.stringify(retryResult)}`);
+            }
+            if (!retryUrls.some((u) => /[?&]retry=1\b/.test(u))) {
+                throw new Error(`loadScript retry URL missing retry=1: ${JSON.stringify(retryUrls)}`);
+            }
+            if (
+                retryResult.rejections !== 1 ||
+                retryResult.rejectMsg !== 'Failed to load js/test-retry-fail.js' ||
+                retryResult.failElExists
+            ) {
+                throw new Error(`loadScript retry-fail unexpected: ${JSON.stringify(retryResult)}`);
+            }
+            console.log('loadScript retry tests passed.');
+
+            // Verify sentry-init.js bot regex (drops ALL events for bots) and denyUrls.
+            let sentryInitCfg = null;
+            let sentryClient = null;
+            const sentrySrc = fs.readFileSync(
+                path.join(__dirname, 'public', 'js', 'sentry-init.js'),
+                'utf8'
+            );
+            const sentrySandbox = {
+                location: { hostname: 'compress.funadventure.ae', pathname: '/', hash: '' },
+                navigator: { userAgent: 'Mozilla/5.0' },
+                document: {
+                    getElementById: () => null,
+                    querySelector: () => null,
+                    createElement: () => ({ dataset: {} }),
+                    head: {
+                        appendChild(s) {
+                            sentrySandbox.window.Sentry = {
+                                init(cfg) {
+                                    sentryInitCfg = cfg;
+                                    sentryClient = {};
+                                },
+                                getClient: () => sentryClient,
+                                setTag: () => {},
+                                withScope: (fn) => fn({ setExtra: () => {} }),
+                                captureException: () => {},
+                                captureMessage: () => {},
+                            };
+                            if (typeof s.onload === 'function') s.onload();
+                        },
+                    },
+                },
+                window: {
+                    addEventListener: () => {},
+                    requestIdleCallback: (fn) => fn(),
+                },
+                requestIdleCallback: (fn) => fn(),
+                setTimeout,
+                Error,
+            };
+            sentrySandbox.window.window = sentrySandbox.window;
+            vm.runInNewContext(sentrySrc, sentrySandbox);
+            await new Promise((r) => setTimeout(r, 20));
+            if (!sentryInitCfg || typeof sentryInitCfg.beforeSend !== 'function') {
+                throw new Error('Failed to capture Sentry.init config from sentry-init.js');
+            }
+            const botUAs = [
+                'Mozilla/5.0 HeadlessChrome/120.0.0.0 Safari/537.36',
+                'Mozilla/5.0 PhantomJS/2.1.1',
+                'Puppeteer',
+                'Playwright/1.40',
+                'Chrome-Lighthouse',
+                'Googlebot/2.1',
+            ];
+            for (const ua of botUAs) {
+                const dropped = sentryInitCfg.beforeSend({
+                    exception: { values: [{ value: 'TypeError: Cannot read properties of null' }] },
+                    request: { headers: { 'User-Agent': ua } },
+                });
+                if (dropped !== null) {
+                    throw new Error(`Expected beforeSend to drop bot event for UA: ${ua}`);
+                }
+            }
+            const humanEvent = {
+                exception: { values: [{ value: 'TypeError: real bug' }] },
+                request: { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' } },
+            };
+            if (sentryInitCfg.beforeSend(humanEvent) !== humanEvent) {
+                throw new Error('Expected beforeSend to keep non-bot event');
+            }
+            const adUrls = [
+                'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
+                'https://www.googletagservices.com/tag/js/gpt.js',
+                'https://securepubads.g.doubleclick.net/tag/js/gpt.js',
+            ];
+            for (const adUrl of adUrls) {
+                if (!sentryInitCfg.denyUrls.some((re) => re.test(adUrl))) {
+                    throw new Error(`Expected denyUrls to match ${adUrl}`);
+                }
+            }
+            console.log('Sentry bot filter & denyUrls tests passed.');
 
             console.log('Test completed successfully.');
             await browser.close();

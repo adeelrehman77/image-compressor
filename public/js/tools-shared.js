@@ -293,19 +293,27 @@ window.NexusTools = (function () {
 
         const url = assetUrl(src);
         scriptPromises[src] = new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = url;
-            s.dataset.nexusSrc = src;
-            s.onload = () => {
-                s.dataset.ready = '1';
-                resolve();
-            };
-            s.onerror = () => {
-                delete scriptPromises[src];
-                s.remove();
-                reject(new Error(`Failed to load ${src}`));
-            };
-            document.body.appendChild(s);
+            function attempt(targetUrl, isRetry) {
+                const s = document.createElement('script');
+                s.src = targetUrl;
+                s.dataset.nexusSrc = src;
+                s.onload = () => {
+                    s.dataset.ready = '1';
+                    resolve();
+                };
+                s.onerror = () => {
+                    s.remove();
+                    if (!isRetry) {
+                        const retryUrl = `${url}${url.includes('?') ? '&' : '?'}retry=1`;
+                        setTimeout(() => attempt(retryUrl, true), 1000);
+                        return;
+                    }
+                    delete scriptPromises[src];
+                    reject(new Error(`Failed to load ${src}`));
+                };
+                document.body.appendChild(s);
+            }
+            attempt(url, false);
         });
         return scriptPromises[src];
     }

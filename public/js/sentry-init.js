@@ -118,6 +118,10 @@
                 /beacon\.min\.js/i,
                 /static\.cloudflareinsights\.com/i,
                 /cdn-cgi\/rum/i,
+                /pagead2\.googlesyndication\.com/i,
+                /adsbygoogle/i,
+                /googletagservices\.com/i,
+                /doubleclick\.net/i,
             ],
             ignoreErrors: [
                 /t\.entries\.at is not a function/i,
@@ -168,13 +172,10 @@
                     (typeof navigator !== 'undefined' ? navigator.userAgent : '') ||
                     '';
                 const isBot =
-                    /Googlebot|Google-InspectionTool|bingbot|BingPreview|DuckDuckBot|Baiduspider|YandexBot|facebookexternalhit|Slackbot|Twitterbot|LinkedInBot|Applebot|SemrushBot|AhrefsBot|PetalBot|Bytespider/i.test(
+                    /Googlebot|Google-InspectionTool|bingbot|BingPreview|DuckDuckBot|Baiduspider|YandexBot|facebookexternalhit|Slackbot|Twitterbot|LinkedInBot|Applebot|SemrushBot|AhrefsBot|PetalBot|Bytespider|HeadlessChrome|PhantomJS|Puppeteer|Playwright|Lighthouse/i.test(
                         ua
                     );
-                if (
-                    isBot &&
-                    (/Failed to load /i.test(msg) || /Could not load PDF library/i.test(msg))
-                ) {
+                if (isBot) {
                     return null;
                 }
                 return event;
