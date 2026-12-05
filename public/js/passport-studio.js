@@ -237,6 +237,33 @@
         return !!window.NexusTools?.isBgModelCached?.();
     }
 
+    async function verifyBgModelCached() {
+        if (window.NexusTools?.verifyBgModelCached) {
+            return !!(await window.NexusTools.verifyBgModelCached());
+        }
+        return isBgModelCached();
+    }
+
+    let pendingFailedAction = null;
+
+    function syncExportPrintBusy(label) {
+        const busy = !!state.whiteBgBusy;
+        if (els.exportBtn) els.exportBtn.disabled = busy;
+        if (els.printBtn) els.printBtn.disabled = busy;
+        if (els.printSheetBtn) els.printSheetBtn.disabled = busy;
+        const reason = document.getElementById('passport-export-busy-reason');
+        if (reason) {
+            const text = busy ? label || reason.textContent || '' : '';
+            reason.textContent = text;
+            reason.classList.toggle('is-hidden', !busy || !text);
+        }
+    }
+
+    function showExportWhiteWarn(action) {
+        pendingFailedAction = action || null;
+        document.getElementById('passport-export-warn')?.classList.toggle('is-hidden', !action);
+    }
+
     function setBgProgress(visible, pct, label) {
         const wrap = document.getElementById('passport-bg-progress');
         const bar = document.getElementById('passport-bg-bar');
@@ -244,6 +271,7 @@
         wrap?.classList.toggle('is-hidden', !visible);
         if (bar && pct != null) bar.style.width = `${Math.round(pct)}%`;
         if (status && label) status.textContent = label;
+        syncExportPrintBusy(visible ? label : '');
     }
 
     function clearBitmap() {
@@ -268,8 +296,10 @@
         setWhiteBgError('');
         setBgResult(null);
         showBgConsent(false);
+        showExportWhiteWarn(null);
         setFrameMessage('');
         setBgProgress(false);
+        syncExportPrintBusy();
         clearPrecheck();
         updateHeadPct();
         updateDownloadButton(null, null);
@@ -1099,8 +1129,10 @@
             state.bitmap = state.sourceBitmap;
             state.whiteBgFailed = false;
             setWhiteBgError('');
+            showExportWhiteWarn(null);
             setBgProgress(false);
             state.whiteBgBusy = false;
+            syncExportPrintBusy();
             await autoFrameFromFace();
             if (gen !== state.whiteBgGen) return;
             renderPreview();
@@ -1109,13 +1141,14 @@
             return;
         }
 
-        // Never pull the ~42 MB model without the user's say-so.
-        if (!opts.consented && !isBgModelCached()) {
+        // Never pull the ~55 MB model without the user's say-so.
+        if (!opts.consented && !(await verifyBgModelCached())) {
             if (state.bitmap && state.bitmap !== state.sourceBitmap) {
                 state.bitmap.close?.();
             }
             state.bitmap = state.sourceBitmap;
             state.whiteBgBusy = false;
+            syncExportPrintBusy();
             setWhiteBgError('');
             setBgProgress(false);
             showBgConsent(true);
@@ -1127,6 +1160,7 @@
         }
 
         showBgConsent(false);
+        showExportWhiteWarn(null);
         state.whiteBgBusy = true;
         setWhiteBgError('');
         setBgProgress(true, 5, tf('passportBgMaking', { n: 5 }, 'Making the background white… 5%'));
@@ -1179,6 +1213,7 @@
             setBgResult('done');
             // Release the busy flag before scheduling so refreshVerdict is not skipped.
             state.whiteBgBusy = false;
+            syncExportPrintBusy();
             onFramingChanged();
         } catch (err) {
             if (gen !== state.whiteBgGen) return;
@@ -1205,12 +1240,16 @@
             }
             setBgProgress(false);
             state.whiteBgBusy = false;
+            syncExportPrintBusy();
             await autoFrameFromFace();
             if (gen !== state.whiteBgGen) return;
             renderPreview();
             onFramingChanged();
         } finally {
-            if (gen === state.whiteBgGen) state.whiteBgBusy = false;
+            if (gen === state.whiteBgGen) {
+                state.whiteBgBusy = false;
+                syncExportPrintBusy();
+            }
         }
     }
 
@@ -1259,7 +1298,7 @@
         );
         renderPreview();
 
-        if (state.whiteBackground && isBgModelCached()) {
+        if (state.whiteBackground && (await verifyBgModelCached())) {
             // Model already on this device: safe to run straight away.
             // Await when hand-off needs a ready export; otherwise run in background
             // so the editor stays responsive and QA navigations aren't blocked on ONNX.
@@ -1537,7 +1576,7 @@
             p.textContent = tf(
                 'passportBgConsent',
                 null,
-                'Making the background white needs a one-time download of an AI model (about 42 MB). It stays on this device afterwards.'
+                'Making the background white needs a one-time download of an AI model (about 55 MB). It stays on this device afterwards.'
             );
             const b = document.createElement('button');
             b.type = 'button';
@@ -1746,16 +1785,13 @@
             if (state.bitmap) renderPreview();
         });
 
-        els.exportBtn?.addEventListener('click', async () => {
+        async function doDigitalExport() {
+            if (state.whiteBgBusy) return;
             els.exportBtn.disabled = true;
             try {
-                // Wait briefly for in-flight white-background work (do not hang export)
-                for (let i = 0; i < 100 && state.whiteBgBusy; i += 1) {
-                    await new Promise((r) => setTimeout(r, 200));
-                }
                 // The verdict card already lists any problems, so "Download anyway" must not block.
                 const blob = await refreshCroppedPortrait({ allowOversize: true });
-                if (!blob) return;
+                if (!blob || state.whiteBgBusy) return;
                 const ext = blob.type === 'image/jpeg' ? 'jpg' : 'png';
                 downloadBlob(blob, `passport-digital-${state.presetId}.${ext}`, 'passport-studio');
                 setStatus(formatSavedStatus(blob, state.lastExportMeta));
@@ -1763,11 +1799,12 @@
                 setStatus(err.message || 'Export failed.');
                 window.NexusSentry?.captureException?.(err, { tool: 'passport-studio', action: 'export' });
             } finally {
-                els.exportBtn.disabled = false;
+                syncExportPrintBusy();
             }
-        });
+        }
 
-        els.printBtn?.addEventListener('click', async () => {
+        async function doPrintSheet() {
+            if (state.whiteBgBusy) return;
             els.printBtn.disabled = true;
             try {
                 await generatePrintSheet();
@@ -1778,11 +1815,12 @@
                     action: 'print-sheet',
                 });
             } finally {
-                els.printBtn.disabled = false;
+                syncExportPrintBusy();
             }
-        });
+        }
 
-        els.printSheetBtn?.addEventListener('click', async () => {
+        async function doPrintWindow() {
+            if (state.whiteBgBusy) return;
             els.printSheetBtn.disabled = true;
             try {
                 await printPhotoSheet();
@@ -1804,8 +1842,48 @@
                     });
                 }
             } finally {
-                els.printSheetBtn.disabled = false;
+                syncExportPrintBusy();
             }
+        }
+
+        els.exportBtn?.addEventListener('click', async () => {
+            if (state.whiteBgBusy) return;
+            if (state.whiteBackground && state.whiteBgFailed) {
+                showExportWhiteWarn('export');
+                return;
+            }
+            await doDigitalExport();
+        });
+
+        els.printBtn?.addEventListener('click', async () => {
+            if (state.whiteBgBusy) return;
+            if (state.whiteBackground && state.whiteBgFailed) {
+                showExportWhiteWarn('print-sheet');
+                return;
+            }
+            await doPrintSheet();
+        });
+
+        els.printSheetBtn?.addEventListener('click', async () => {
+            if (state.whiteBgBusy) return;
+            if (state.whiteBackground && state.whiteBgFailed) {
+                showExportWhiteWarn('print-window');
+                return;
+            }
+            await doPrintWindow();
+        });
+
+        document.getElementById('passport-export-warn-retry')?.addEventListener('click', () => {
+            showExportWhiteWarn(null);
+            applyWhiteBackground(true);
+        });
+
+        document.getElementById('passport-export-warn-anyway')?.addEventListener('click', async () => {
+            const action = pendingFailedAction;
+            showExportWhiteWarn(null);
+            if (action === 'print-sheet') await doPrintSheet();
+            else if (action === 'print-window') await doPrintWindow();
+            else await doDigitalExport();
         });
     }
 

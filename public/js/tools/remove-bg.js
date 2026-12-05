@@ -14,7 +14,7 @@
     let processing = false;
     let bgReplaceImage = null;
     let bgReplaceImageUrl = null;
-    /** Image waiting for the user's OK to download the ~42 MB model (or to retry after a load error). */
+    /** Image waiting for the user's OK to download the ~55 MB model (or to retry after a load error). */
     let pendingFile = null;
 
     function tf(key, vars, fallback) {
@@ -89,6 +89,13 @@
         return !!window.NexusTools?.isBgModelCached?.();
     }
 
+    async function verifyModelCached() {
+        if (window.NexusTools?.verifyBgModelCached) {
+            return !!(await window.NexusTools.verifyBgModelCached());
+        }
+        return isModelCached();
+    }
+
     function showConsent(show) {
         document.getElementById('rbg-model-consent')?.classList.toggle('is-hidden', !show);
         if (show) document.getElementById('rbg-consent-download-btn')?.focus();
@@ -103,14 +110,19 @@
         setModelStep(1);
         setModelUi('loading', { pct: 0 });
 
-        const ok = await window.NexusTools.ensureBgModel({
-            onProgress: (p) => {
-                if (p.phase === 'lib') setModelStep(1);
-                if (p.phase === 'assets') setModelStep(2);
-                if (p.phase === 'ready') setModelStep(3);
-                if (p.pct != null) setModelUi('loading', { pct: p.pct });
-            },
-        });
+        let ok = false;
+        try {
+            ok = await window.NexusTools.ensureBgModel({
+                onProgress: (p) => {
+                    if (p.phase === 'lib') setModelStep(1);
+                    if (p.phase === 'assets' || p.phase === 'download') setModelStep(2);
+                    if (p.phase === 'ready') setModelStep(3);
+                    if (p.pct != null) setModelUi('loading', { pct: p.pct });
+                },
+            });
+        } catch {
+            ok = false;
+        }
 
         if (ok) {
             setModelStep(3);
@@ -258,7 +270,7 @@
     /**
      * @param {File} file
      * @param {{ consented?: boolean }} [opts] — consented: the user pressed "Download and remove background"
-     * (or Retry), so the ~42 MB model may be fetched even if it is not cached yet.
+     * (or Retry), so the ~55 MB model may be fetched even if it is not cached yet.
      */
     async function processFile(file, opts = {}) {
         if (processing) return;
@@ -281,8 +293,8 @@
             return;
         }
 
-        // Never pull the ~42 MB model without the user's say-so.
-        if (!opts.consented && !isModelCached()) {
+        // Never pull the ~55 MB model without the user's say-so.
+        if (!opts.consented && !(await verifyModelCached())) {
             pendingFile = file;
             setModelUi('idle');
             document.getElementById('rbg-drop-zone')?.classList.add('is-hidden');

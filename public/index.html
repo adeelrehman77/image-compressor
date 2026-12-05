@@ -1089,7 +1089,7 @@
                             </label>
                             <p id="passport-bg-result" class="passport-bg-result is-hidden" role="status"></p>
                             <div id="passport-bg-consent" class="passport-bg-consent is-hidden">
-                                <p data-i18n="passportBgConsent">This needs a one-time download of about 42 MB. After that it works on this device without the internet.</p>
+                                <p data-i18n="passportBgConsent">This needs a one-time download of about 55 MB. After that it works on this device without the internet.</p>
                                 <button type="button" id="passport-bg-download-btn" class="btn-primary btn-block" data-i18n="passportBgDownloadBtn">Download and make it white</button>
                             </div>
                             <div id="passport-bg-progress" class="passport-bg-progress is-hidden" role="status" aria-live="polite">
@@ -1103,6 +1103,14 @@
 
                     <div id="passport-export-actions" class="tool-page__panel-block is-hidden" data-passport-requires-photo>
                         <button type="button" id="passport-export-digital" class="btn-primary btn-block">Download photo</button>
+                        <p id="passport-export-busy-reason" class="field-hint is-hidden" role="status" aria-live="polite"></p>
+                        <div id="passport-export-warn" class="passport-warnings is-hidden" role="alert">
+                            <p class="passport-export-warn__text" data-i18n="passportExportWhiteWarn">The background is not white yet because the white-background step failed.</p>
+                            <div class="passport-print-actions">
+                                <button type="button" id="passport-export-warn-retry" class="btn-secondary" data-i18n="passportBgTryAgain">Try again</button>
+                                <button type="button" id="passport-export-warn-anyway" class="btn-primary" data-i18n="passportExportAnyway">Download anyway</button>
+                            </div>
+                        </div>
                         <button type="button" id="passport-print-toggle" class="btn-secondary btn-block field-label-spaced-sm" data-i18n="passportPrintToggle">Print a photo sheet</button>
                         <div id="passport-print-panel" class="passport-print-panel is-hidden">
                             <div class="passport-print-grid" role="radiogroup" aria-label="Print layout">
@@ -2147,7 +2155,7 @@
                         </p>
                     </section>
                     <div id="rbg-model-consent" class="rbg-model-consent is-hidden" role="group" aria-labelledby="rbg-model-consent-text">
-                        <p id="rbg-model-consent-text" class="field-hint" data-i18n="rbgModelConsent">Removing backgrounds needs a one-time download of about 42 MB. After that it works on this device without the internet.</p>
+                        <p id="rbg-model-consent-text" class="field-hint" data-i18n="rbgModelConsent">Removing backgrounds needs a one-time download of about 55 MB. After that it works on this device without the internet.</p>
                         <button type="button" id="rbg-consent-download-btn" class="btn-primary btn-block" data-i18n="rbgConsentDownloadBtn">Download and remove background</button>
                         <p class="tool-secondary-actions">
                             <button type="button" id="rbg-consent-cancel-btn" class="btn-link" data-i18n="rbgConsentNotNow">Not now</button>
@@ -2253,7 +2261,7 @@
                     <h2 id="rbg-about-heading" class="tool-page__about-title" data-i18n="howItWorks">How it works</h2>
                     <ol class="tool-page__how-steps">
                         <li data-i18n="rbgHow1">Drop a photo — JPEG, PNG, WebP, or HEIC.</li>
-                        <li data-i18n="rbgHow2">The AI cuts out the subject on this device. First use downloads about 42 MB once.</li>
+                        <li data-i18n="rbgHow2">The AI cuts out the subject on this device. First use downloads about 55 MB once.</li>
                         <li data-i18n="rbgHow3">Pick a background, then download the PNG.</li>
                     </ol>
                 </section>

@@ -1,6 +1,7 @@
 const CACHE = 'nexus-v20260626.1936-f432f34';
 const FACE_MODEL_CACHE = 'nexus-face-models-v1';
 const UPSCALER_MODEL_CACHE = 'nexus-esrgan-model-v1';
+const BG_MODEL_CACHE = 'nexus-bg-model-v1';
 
 function isFaceApiCdnRequest(url) {
     return (
@@ -38,7 +39,9 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
     e.waitUntil(
         caches.keys().then((keys) =>
-            Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+            Promise.all(
+                keys.filter((k) => k !== CACHE && k !== BG_MODEL_CACHE).map((k) => caches.delete(k))
+            )
         )
     );
     self.clients.claim();
@@ -95,6 +98,22 @@ self.addEventListener('fetch', (e) => {
 
     // Never intercept other third-party (analytics, ads, Sentry CDN, etc.)
     if (url.origin !== self.location.origin) return;
+
+    if (url.pathname.startsWith('/vendor/bg-removal-data/')) {
+        e.respondWith(
+            caches.open(BG_MODEL_CACHE).then((cache) =>
+                cache.match(e.request).then(
+                    (cached) =>
+                        cached ||
+                        fetch(e.request).then((res) => {
+                            if (res.ok) cache.put(e.request, res.clone());
+                            return res;
+                        })
+                )
+            )
+        );
+        return;
+    }
 
     if (isDocumentRequest(e.request) || url.pathname.endsWith('version.json')) {
         e.respondWith(fetch(e.request));

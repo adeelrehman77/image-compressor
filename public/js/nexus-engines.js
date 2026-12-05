@@ -10,6 +10,7 @@
     const BG_DATA_REL = 'vendor/bg-removal-data/';
     const BG_WORKER_PATH = 'js/workers/bg-removal-worker.js';
     const BG_MODEL_CACHE_KEY = 'nexus-bg-model-cached';
+    const BG_MODEL_CACHE = 'nexus-bg-model-v1';
 
     function getBgWorkerUrl() {
         // Same ?v=<appVersion> cache-bust as compress/upscaler workers ( /js/* is immutable ).
@@ -121,28 +122,160 @@
     }
 
     /**
-     * Ensure the bg-removal model/assets are reachable. Does not load the ONNX
+     * Mirror @imgly/background-removal's ORT wasm selection (public/vendor/background-removal.mjs):
+     * - simd: WebAssembly.validate of the 128-bit SIMD probe module.
+     * - threads: SharedArrayBuffer via MessageChannel + wasm threads probe (requires crossOriginIsolated).
+     * Since compress.funadventure.ae does not send COOP/COEP headers, threads is false on both
+     * iOS Safari and Chrome, so both select `/onnxruntime-web/ort-wasm-simd.wasm` (~10.55 MB)
+     * when SIMD is supported (iOS Safari 16.4+, Chrome 91+), or `ort-wasm.wasm` (~9.72 MB) otherwise.
+     */
+    function detectOrtWasmKey() {
+        let hasSimd = false;
+        let hasThreads = false;
+        try {
+            hasSimd = WebAssembly.validate(
+                new Uint8Array([
+                    0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0,
+                    65, 0, 253, 15, 253, 98, 11,
+                ])
+            );
+        } catch {
+            hasSimd = false;
+        }
+        try {
+            if (typeof MessageChannel !== 'undefined' && typeof SharedArrayBuffer !== 'undefined') {
+                new MessageChannel().port1.postMessage(new SharedArrayBuffer(1));
+                hasThreads = WebAssembly.validate(
+                    new Uint8Array([
+                        0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 5, 4, 1, 3, 1, 1,
+                        10, 11, 1, 9, 0, 65, 0, 254, 16, 2, 0, 26, 11,
+                    ])
+                );
+            }
+        } catch {
+            hasThreads = false;
+        }
+        if (hasSimd && hasThreads) return '/onnxruntime-web/ort-wasm-simd-threaded.wasm';
+        if (hasSimd) return '/onnxruntime-web/ort-wasm-simd.wasm';
+        if (hasThreads) return '/onnxruntime-web/ort-wasm-threaded.wasm';
+        return '/onnxruntime-web/ort-wasm.wasm';
+    }
+
+    async function fetchChunkWithRetry(chunkUrl, expectedSize, cache) {
+        if (cache) {
+            try {
+                const cached = await cache.match(chunkUrl);
+                if (cached) {
+                    const buf = await cached.arrayBuffer();
+                    if (!expectedSize || buf.byteLength === expectedSize) {
+                        return buf.byteLength;
+                    }
+                }
+            } catch {
+                /* fall through to network */
+            }
+        }
+        const backoffs = [1000, 3000];
+        let lastErr = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            if (attempt > 0) {
+                await new Promise((r) => setTimeout(r, backoffs[attempt - 1]));
+            }
+            try {
+                const res = await fetch(chunkUrl);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const clone = res.clone();
+                const buf = await res.arrayBuffer();
+                if (expectedSize && buf.byteLength !== expectedSize) {
+                    throw new Error(`Chunk size mismatch: expected ${expectedSize}, got ${buf.byteLength}`);
+                }
+                if (cache) await cache.put(chunkUrl, clone).catch(() => {});
+                return buf.byteLength;
+            } catch (err) {
+                lastErr = err;
+            }
+        }
+        throw new Error(
+            `Failed to fetch background model chunk (${lastErr?.message || 'network error'})`
+        );
+    }
+
+    /**
+     * Ensure the bg-removal model/assets are reachable and pre-cached. Does not load the ONNX
      * library on the page (that runs only inside bg-removal-worker.js).
      */
     async function ensureBgModel(opts = {}) {
         if (bgReady) return true;
         if (bgLoading) return bgLoading;
-        if (!supportsWasm()) return false;
+        if (!supportsWasm()) {
+            throw new Error('WebAssembly is not supported in this browser.');
+        }
 
         bgLoading = (async () => {
             try {
-                opts.onProgress?.({ phase: 'lib', pct: 5 });
+                opts.onProgress?.({ phase: 'lib', pct: 2 });
                 // Fail fast if the dedicated worker cannot start (module workers / CSP).
                 getBgWorker();
-                opts.onProgress?.({ phase: 'assets', pct: 40 });
-                const res = await fetch(new URL('resources.json', getBgPublicPath()));
-                if (!res.ok) throw new Error(`Background removal assets unavailable (HTTP ${res.status})`);
+                const publicPath = getBgPublicPath();
+                const res = await fetch(new URL('resources.json', publicPath));
+                if (!res.ok) {
+                    throw new Error(`Failed to fetch background removal assets (HTTP ${res.status})`);
+                }
+                const resources = await res.json();
+                const wasmKey = detectOrtWasmKey();
+                const entries = [resources['/models/small'], resources[wasmKey]].filter(Boolean);
+                const chunks = [];
+                for (const entry of entries) {
+                    for (const c of entry.chunks || []) {
+                        chunks.push({
+                            url: new URL(c.hash, publicPath).toString(),
+                            size: c.offsets ? c.offsets[1] - c.offsets[0] : 0,
+                        });
+                    }
+                }
+                const totalBytes = chunks.reduce((sum, c) => sum + c.size, 0);
+                let loadedBytes = 0;
+                const cache =
+                    typeof caches !== 'undefined'
+                        ? await caches.open(BG_MODEL_CACHE).catch(() => null)
+                        : null;
+
+                opts.onProgress?.({ phase: 'download', current: 0, total: totalBytes, pct: 0 });
+                let cursor = 0;
+                async function workerLoop() {
+                    while (cursor < chunks.length) {
+                        const item = chunks[cursor++];
+                        const bytes = await fetchChunkWithRetry(item.url, item.size, cache);
+                        loadedBytes += bytes;
+                        const pct = totalBytes
+                            ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100))
+                            : 50;
+                        opts.onProgress?.({
+                            phase: 'download',
+                            current: loadedBytes,
+                            total: totalBytes,
+                            pct,
+                        });
+                    }
+                }
+                const concurrency = Math.min(2, chunks.length);
+                await Promise.all(Array.from({ length: concurrency }, workerLoop));
+
+                try {
+                    localStorage.setItem(BG_MODEL_CACHE_KEY, '1');
+                } catch {
+                    /* ignore */
+                }
                 bgReady = true;
                 opts.onProgress?.({ phase: 'ready', pct: 100 });
                 return true;
             } catch (err) {
                 console.error('[nexus-engines] bg model init failed:', err);
-                return false;
+                const msg = String(err?.message || err || '');
+                if (/network|fetch|Failed to fetch|Load failed|offline/i.test(msg)) {
+                    throw err instanceof Error ? err : new Error(msg);
+                }
+                throw new Error(`Failed to fetch background removal model: ${msg}`);
             } finally {
                 bgLoading = null;
             }
@@ -400,6 +533,35 @@
         }
     }
 
+    async function verifyBgModelCached() {
+        if (!isBgModelCached()) return false;
+        if (typeof caches === 'undefined') return false;
+        try {
+            const publicPath = getBgPublicPath();
+            const res = await fetch(new URL('resources.json', publicPath));
+            if (!res.ok) return false;
+            const resources = await res.json();
+            const smallChunks = resources?.['/models/small']?.chunks;
+            if (!Array.isArray(smallChunks) || smallChunks.length === 0) return false;
+            const firstUrl = new URL(smallChunks[0].hash, publicPath).toString();
+            const lastUrl = new URL(smallChunks[smallChunks.length - 1].hash, publicPath).toString();
+            const cache = await caches.open(BG_MODEL_CACHE);
+            const [firstHit, lastHit] = await Promise.all([
+                cache.match(firstUrl),
+                cache.match(lastUrl),
+            ]);
+            if (firstHit && lastHit) return true;
+        } catch {
+            /* fall through and clear stale flag */
+        }
+        try {
+            localStorage.removeItem(BG_MODEL_CACHE_KEY);
+        } catch {
+            /* ignore */
+        }
+        return false;
+    }
+
     NT.ensureBgModel = ensureBgModel;
     NT.removeBackground = removeBackground;
     NT.applyAlphaFeather = applyAlphaFeather;
@@ -408,5 +570,7 @@
     NT.detectFace = detectFace;
     NT.detectAllFaces = detectAllFaces;
     NT.isBgModelCached = isBgModelCached;
+    NT.verifyBgModelCached = verifyBgModelCached;
     NT._bgModelCacheKey = BG_MODEL_CACHE_KEY;
+    NT._detectOrtWasmKey = detectOrtWasmKey;
 })();

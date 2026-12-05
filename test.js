@@ -1057,6 +1057,248 @@ createTestImage().then(() => {
             }
             console.log('Sentry bot filter & denyUrls tests passed.');
 
+            // 1. SW BG_MODEL_CACHE survives a cache-version change.
+            {
+                const swSrc = fs.readFileSync(path.join(__dirname, 'public', 'sw.js'), 'utf8');
+                const cacheKeys = new Set(['nexus-vOLD', 'nexus-vNEW', 'nexus-bg-model-v1']);
+                const listeners = {};
+                const swSandbox = {
+                    self: {
+                        location: { origin: 'https://compress.funadventure.ae' },
+                        addEventListener: (type, fn) => {
+                            listeners[type] = fn;
+                        },
+                        clients: { claim: () => Promise.resolve() },
+                        skipWaiting: () => Promise.resolve(),
+                    },
+                    caches: {
+                        keys: async () => Array.from(cacheKeys),
+                        delete: async (k) => cacheKeys.delete(k),
+                        open: async () => ({ addAll: async () => {}, match: async () => null, put: async () => {} }),
+                    },
+                    URL,
+                    Promise,
+                };
+                swSandbox.self.CACHE = undefined;
+                const patchedSw = swSrc.replace(
+                    /const CACHE = '[^']+';/,
+                    "const CACHE = 'nexus-vNEW';"
+                );
+                vm.runInNewContext(patchedSw, swSandbox);
+                let activatePromise = null;
+                listeners.activate({
+                    waitUntil: (p) => {
+                        activatePromise = p;
+                    },
+                });
+                await activatePromise;
+                if (cacheKeys.has('nexus-vOLD')) {
+                    throw new Error('Expected SW activate to delete old versioned cache nexus-vOLD');
+                }
+                if (!cacheKeys.has('nexus-vNEW') || !cacheKeys.has('nexus-bg-model-v1')) {
+                    throw new Error(
+                        `Expected nexus-vNEW and nexus-bg-model-v1 to survive SW activate, got: ${JSON.stringify(Array.from(cacheKeys))}`
+                    );
+                }
+                console.log('SW BG_MODEL_CACHE survival test passed.');
+            }
+
+            // 2. Chunk pre-fetch retries a failed chunk and succeeds on 2nd attempt + verifyBgModelCached.
+            {
+                page.removeAllListeners('request');
+                let chunk1Attempts = 0;
+                const manifestJson = JSON.stringify({
+                    '/models/small': {
+                        chunks: [{ hash: 'test-chunk-1', offsets: [0, 4] }],
+                        size: 4,
+                    },
+                    '/onnxruntime-web/ort-wasm-simd.wasm': {
+                        chunks: [{ hash: 'test-wasm-1', offsets: [0, 4] }],
+                        size: 4,
+                    },
+                    '/onnxruntime-web/ort-wasm.wasm': {
+                        chunks: [{ hash: 'test-wasm-1', offsets: [0, 4] }],
+                        size: 4,
+                    },
+                });
+                await page.setRequestInterception(true);
+                page.on('request', (req) => {
+                    const url = req.url();
+                    if (url.endsWith('/vendor/bg-removal-data/resources.json')) {
+                        return req.respond({
+                            status: 200,
+                            contentType: 'application/json',
+                            body: manifestJson,
+                        });
+                    }
+                    if (url.endsWith('/vendor/bg-removal-data/test-chunk-1')) {
+                        chunk1Attempts += 1;
+                        if (chunk1Attempts === 1) return req.abort('failed');
+                        return req.respond({
+                            status: 200,
+                            contentType: 'application/octet-stream',
+                            body: 'abcd',
+                        });
+                    }
+                    if (url.endsWith('/vendor/bg-removal-data/test-wasm-1')) {
+                        return req.respond({
+                            status: 200,
+                            contentType: 'application/octet-stream',
+                            body: 'wxyz',
+                        });
+                    }
+                    return req.continue();
+                });
+
+                const chunkRetryRes = await page.evaluate(async () => {
+                    await window.NexusTools.loadScript('js/nexus-engines.js');
+                    await caches.delete('nexus-bg-model-v1');
+                    localStorage.removeItem('nexus-bg-model-cached');
+                    const events = [];
+                    const ok = await window.NexusTools.ensureBgModel({
+                        onProgress: (p) => events.push(p),
+                    });
+                    const flag = localStorage.getItem('nexus-bg-model-cached');
+                    const verifiedWhenPresent = await window.NexusTools.verifyBgModelCached();
+                    await caches.delete('nexus-bg-model-v1');
+                    const verifiedWhenMissing = await window.NexusTools.verifyBgModelCached();
+                    const flagAfterMissing = localStorage.getItem('nexus-bg-model-cached');
+                    return {
+                        ok,
+                        flag,
+                        verifiedWhenPresent,
+                        verifiedWhenMissing,
+                        flagAfterMissing,
+                        sawDownloadProgress: events.some((e) => e.phase === 'download' && e.pct > 0),
+                    };
+                });
+                await page.setRequestInterception(false);
+                page.removeAllListeners('request');
+
+                if (
+                    !chunkRetryRes.ok ||
+                    chunk1Attempts !== 2 ||
+                    chunkRetryRes.flag !== '1' ||
+                    !chunkRetryRes.verifiedWhenPresent ||
+                    chunkRetryRes.verifiedWhenMissing ||
+                    chunkRetryRes.flagAfterMissing !== null ||
+                    !chunkRetryRes.sawDownloadProgress
+                ) {
+                    throw new Error(
+                        `Chunk pre-fetch retry / verifyBgModelCached test failed: attempts=${chunk1Attempts}, res=${JSON.stringify(chunkRetryRes)}`
+                    );
+                }
+                console.log('Chunk pre-fetch retry & verifyBgModelCached tests passed.');
+            }
+
+            // 3 & 4. Passport Studio: export/print disabled while whiteBgBusy; failed white pass shows warning, not silent download.
+            {
+                await page.evaluate(async () => {
+                    await window.__NEXUS_NAVIGATE_TOOL('passport-studio');
+                });
+                const passportGuardRes = await page.evaluate(async () => {
+                    let rejectPending = null;
+                    let downloadCalls = 0;
+                    const origRemoveBg = window.NexusTools.removeBackground;
+                    const origDownloadBlob = window.NexusTools.downloadBlob;
+                    const origVerify = window.NexusTools.verifyBgModelCached;
+
+                    window.NexusTools.verifyBgModelCached = async () => true;
+                    window.NexusTools.downloadBlob = () => {
+                        downloadCalls += 1;
+                    };
+                    window.NexusTools.removeBackground = () =>
+                        new Promise((_, reject) => {
+                            rejectPending = reject;
+                        });
+
+                    const c = document.createElement('canvas');
+                    c.width = 120;
+                    c.height = 150;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#dde3ea';
+                    ctx.fillRect(0, 0, 120, 150);
+                    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+                    const file = new File([blob], 'portrait.jpg', { type: 'image/jpeg' });
+
+                    // Start loading photo with whiteBackground=true without awaiting completion yet.
+                    const loadPromise = window.NexusPassportStudio.loadPhoto(file, 'uae-emirates', {
+                        whiteBackground: true,
+                        runPrecheck: true,
+                    });
+
+                    // Wait until removeBackground is in-flight (whiteBgBusy === true).
+                    for (let i = 0; i < 50 && !rejectPending; i++) {
+                        await new Promise((r) => setTimeout(r, 20));
+                    }
+
+                    const exportBtn = document.getElementById('passport-export-digital');
+                    const printBtn = document.getElementById('passport-print-sheet');
+                    const printWinBtn = document.getElementById('passport-print-window');
+                    const busyReason = document.getElementById('passport-export-busy-reason');
+
+                    const busyState = {
+                        exportDisabled: exportBtn?.disabled,
+                        printDisabled: printBtn?.disabled,
+                        printWinDisabled: printWinBtn?.disabled,
+                        reasonVisible: busyReason && !busyReason.classList.contains('is-hidden'),
+                        reasonText: busyReason?.textContent || '',
+                    };
+
+                    // Fail the white-background pass.
+                    rejectPending(new Error('Failed to fetch'));
+                    await loadPromise;
+
+                    const afterFailExportDisabled = exportBtn?.disabled;
+                    const warnEl = document.getElementById('passport-export-warn');
+                    const warnHiddenBeforeClick = warnEl?.classList.contains('is-hidden');
+
+                    // Click export — must show warning and NOT download silently.
+                    exportBtn.click();
+                    await new Promise((r) => setTimeout(r, 20));
+
+                    const downloadsAfterWarn = downloadCalls;
+                    const warnVisibleAfterClick = warnEl && !warnEl.classList.contains('is-hidden');
+
+                    // Click "Download anyway" — must proceed with download.
+                    document.getElementById('passport-export-warn-anyway')?.click();
+                    for (let i = 0; i < 50 && downloadCalls === 0; i++) {
+                        await new Promise((r) => setTimeout(r, 20));
+                    }
+
+                    window.NexusTools.removeBackground = origRemoveBg;
+                    window.NexusTools.downloadBlob = origDownloadBlob;
+                    window.NexusTools.verifyBgModelCached = origVerify;
+
+                    return {
+                        busyState,
+                        afterFailExportDisabled,
+                        warnHiddenBeforeClick,
+                        downloadsAfterWarn,
+                        warnVisibleAfterClick,
+                        downloadsAfterAnyway: downloadCalls,
+                    };
+                });
+
+                if (
+                    !passportGuardRes.busyState.exportDisabled ||
+                    !passportGuardRes.busyState.printDisabled ||
+                    !passportGuardRes.busyState.printWinDisabled ||
+                    !passportGuardRes.busyState.reasonVisible ||
+                    !passportGuardRes.busyState.reasonText.trim() ||
+                    passportGuardRes.afterFailExportDisabled !== false ||
+                    passportGuardRes.warnHiddenBeforeClick !== true ||
+                    passportGuardRes.downloadsAfterWarn !== 0 ||
+                    !passportGuardRes.warnVisibleAfterClick ||
+                    passportGuardRes.downloadsAfterAnyway < 1
+                ) {
+                    throw new Error(
+                        `Passport whiteBgBusy/failed-export guard test failed: ${JSON.stringify(passportGuardRes)}`
+                    );
+                }
+                console.log('Passport whiteBgBusy & failed-export warning tests passed.');
+            }
+
             console.log('Test completed successfully.');
             await browser.close();
             server.close();
