@@ -1,5 +1,6 @@
 # Bubblewrap / Gradle build outputs
 /build/
+/app/bin/
 /app/build/
 /.gradle/
 /local.properties
