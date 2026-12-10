@@ -1299,6 +1299,78 @@ createTestImage().then(() => {
                 console.log('Passport whiteBgBusy & failed-export warning tests passed.');
             }
 
+            // 5. Stall watchdog unit test (fake timers) & second-tap/autofit guard.
+            {
+                const watchdogRes = await page.evaluate(() => {
+                    const createStallWatchdog = window.NexusTools._createStallWatchdog;
+                    if (typeof createStallWatchdog !== 'function') {
+                        return { ok: false, reason: 'missing _createStallWatchdog' };
+                    }
+                    let nextId = 1;
+                    const timers = new Map();
+                    const fakeSetTimer = (fn, ms) => {
+                        const id = nextId++;
+                        timers.set(id, { fn, ms });
+                        return id;
+                    };
+                    const fakeClearTimer = (id) => {
+                        timers.delete(id);
+                    };
+
+                    // Case A: reset() prevents timeout, then inactivity fires once.
+                    let timedOut = 0;
+                    const wd1 = createStallWatchdog({
+                        timeoutMs: 25000,
+                        onTimeout: () => {
+                            timedOut += 1;
+                        },
+                        setTimer: fakeSetTimer,
+                        clearTimer: fakeClearTimer,
+                    });
+                    wd1.reset();
+                    const firstId = Array.from(timers.keys())[0];
+                    wd1.reset(); // simulates progress arriving -> clears firstId, schedules second
+                    const clearedFirst = !timers.has(firstId);
+                    const activeAfterReset = timers.size;
+                    // Fire active timer -> should trigger onTimeout once
+                    const activeFn = Array.from(timers.values())[0]?.fn;
+                    timers.clear();
+                    activeFn?.();
+
+                    // Case B: stop() prevents timeout from firing.
+                    let stoppedTimedOut = 0;
+                    const wd2 = createStallWatchdog({
+                        timeoutMs: 25000,
+                        onTimeout: () => {
+                            stoppedTimedOut += 1;
+                        },
+                        setTimer: fakeSetTimer,
+                        clearTimer: fakeClearTimer,
+                    });
+                    wd2.reset();
+                    wd2.stop();
+                    const activeAfterStop = timers.size;
+
+                    return {
+                        ok:
+                            clearedFirst &&
+                            activeAfterReset === 1 &&
+                            timedOut === 1 &&
+                            activeAfterStop === 0 &&
+                            stoppedTimedOut === 0,
+                        clearedFirst,
+                        activeAfterReset,
+                        timedOut,
+                        activeAfterStop,
+                        stoppedTimedOut,
+                    };
+                });
+                if (!watchdogRes.ok) {
+                    throw new Error(`Stall watchdog unit test failed: ${JSON.stringify(watchdogRes)}`);
+                }
+                console.log('Stall watchdog unit test passed.');
+            }
+
             console.log('Test completed successfully.');
             await browser.close();
             server.close();

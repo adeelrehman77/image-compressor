@@ -175,6 +175,7 @@
         frameMessage: '',
         lastExportMeta: null,
         whiteBgGen: 0,
+        userAdjustedFraming: false,
         /** Face box (in state.bitmap pixels) from the last auto-fit; drives the head-size label. */
         faceBox: null,
         lastClamp: null,
@@ -289,6 +290,7 @@
         }
         state.croppedPortrait = null;
         state.whiteBgFailed = false;
+        state.userAdjustedFraming = false;
         state.faceBox = null;
         state.lastClamp = null;
         clearTimeout(state.verdictTimer);
@@ -1115,6 +1117,7 @@
      * (or "Try again"), so the AI model may be fetched even if it is not cached yet.
      */
     async function applyWhiteBackground(enabled, opts = {}) {
+        if (enabled && state.whiteBgBusy && state.whiteBackground) return;
         const gen = ++state.whiteBgGen;
         state.whiteBackground = !!enabled;
         syncWhiteBgUI();
@@ -1164,6 +1167,7 @@
         state.whiteBgBusy = true;
         setWhiteBgError('');
         setBgProgress(true, 5, tf('passportBgMaking', { n: 5 }, 'Making the background white… 5%'));
+        const bgStart = Date.now();
         try {
             const canvas = document.createElement('canvas');
             canvas.width = state.sourceBitmap.width;
@@ -1171,29 +1175,32 @@
             canvas.getContext('2d').drawImage(state.sourceBitmap, 0, 0);
             const srcBlob = await canvasToBlob(canvas, 'image/png', 1);
 
-            const cutout = await Promise.race([
-                window.NexusTools.removeBackground(srcBlob, {
-                    featherPx: 2,
-                    onProgress: (p) => {
-                        if (gen !== state.whiteBgGen) return;
-                        const pct =
-                            p.phase === 'download'
-                                ? 10 + (p.pct || 0) * 0.5
-                                : p.phase === 'compute'
-                                  ? 60 + (p.pct || 0) * 0.35
-                                  : p.pct || 20;
-                        const n = Math.min(99, Math.round(pct));
+            const cutout = await window.NexusTools.removeBackground(srcBlob, {
+                featherPx: 2,
+                onProgress: (p) => {
+                    if (gen !== state.whiteBgGen) return;
+                    if (p.phase === 'compute' && !p.pct) {
                         setBgProgress(
                             true,
-                            pct,
-                            tf('passportBgMaking', { n }, `Making the background white… ${n}%`)
+                            60,
+                            tf('passportBgProcessing', null, 'Removing background…')
                         );
-                    },
-                }),
-                new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('White background timed out')), 90000)
-                ),
-            ]);
+                        return;
+                    }
+                    const pct =
+                        p.phase === 'download'
+                            ? 10 + (p.pct || 0) * 0.5
+                            : p.phase === 'compute'
+                              ? 60 + (p.pct || 0) * 0.35
+                              : p.pct || 20;
+                    const n = Math.min(99, Math.round(pct));
+                    setBgProgress(
+                        true,
+                        pct,
+                        tf('passportBgMaking', { n }, `Making the background white… ${n}%`)
+                    );
+                },
+            });
             if (gen !== state.whiteBgGen || !state.whiteBackground) return;
             const composited = await window.NexusTools.compositeOnWhite(cutout);
             if (gen !== state.whiteBgGen || !state.whiteBackground) {
@@ -1207,8 +1214,10 @@
             state.whiteBgFailed = false;
             setWhiteBgError('');
             setBgProgress(false);
-            await autoFrameFromFace();
-            if (gen !== state.whiteBgGen) return;
+            if (!state.userAdjustedFraming) {
+                await autoFrameFromFace();
+                if (gen !== state.whiteBgGen) return;
+            }
             renderPreview();
             setBgResult('done');
             // Release the busy flag before scheduling so refreshVerdict is not skipped.
@@ -1218,7 +1227,12 @@
         } catch (err) {
             if (gen !== state.whiteBgGen) return;
             console.error('[passport-studio] white bg failed:', err);
-            window.NexusSentry?.captureException?.(err, { tool: 'passport-studio', action: 'white-background' });
+            window.NexusSentry?.captureException?.(err, {
+                tool: 'passport-studio',
+                action: 'white-background',
+                phase: err?.bgPhase || 'processing',
+                elapsedMs: err?.elapsedMs ?? Date.now() - bgStart,
+            });
             state.whiteBgFailed = true;
             // Keep switch ON so the user can retry; fall back to original pixels.
             if (state.bitmap && state.bitmap !== state.sourceBitmap) {
@@ -1227,7 +1241,7 @@
             state.bitmap = state.sourceBitmap;
             {
                 const raw = String(err?.message || err || '');
-                const isNetwork = /network|fetch|Failed to fetch|Load failed|offline/i.test(raw);
+                const isNetwork = /network|fetch|Failed to fetch|Load failed|offline|stalled/i.test(raw);
                 setWhiteBgError(
                     isNetwork
                         ? tf(
@@ -1241,8 +1255,10 @@
             setBgProgress(false);
             state.whiteBgBusy = false;
             syncExportPrintBusy();
-            await autoFrameFromFace();
-            if (gen !== state.whiteBgGen) return;
+            if (!state.userAdjustedFraming) {
+                await autoFrameFromFace();
+                if (gen !== state.whiteBgGen) return;
+            }
             renderPreview();
             onFramingChanged();
         } finally {
@@ -1298,22 +1314,27 @@
         );
         renderPreview();
 
-        if (state.whiteBackground && (await verifyBgModelCached())) {
-            // Model already on this device: safe to run straight away.
-            // Await when hand-off needs a ready export; otherwise run in background
-            // so the editor stays responsive and QA navigations aren't blocked on ONNX.
-            if (opts.runPrecheck) {
-                await applyWhiteBackground(true);
+        const cachedModel = await verifyBgModelCached();
+        if (cachedModel) {
+            // Model already on this device: preload silently and run white background if requested.
+            if (state.whiteBackground) {
+                if (opts.runPrecheck) {
+                    await applyWhiteBackground(true);
+                } else {
+                    applyWhiteBackground(true).catch((err) =>
+                        console.warn('[passport-studio] white bg:', err)
+                    );
+                    await autoFrameFromFace();
+                    renderPreview();
+                }
             } else {
-                applyWhiteBackground(true).catch((err) =>
-                    console.warn('[passport-studio] white bg:', err)
-                );
+                window.NexusTools?.ensureBgModel?.().catch(() => {});
                 await autoFrameFromFace();
                 renderPreview();
             }
         } else {
-            // White background requested but the model is not cached: ask first, never auto-download.
-            showBgConsent(state.whiteBackground);
+            // Model not cached: ask for consent as soon as a portrait photo is loaded, never auto-download.
+            showBgConsent(!!(preset && preset.portrait));
             await autoFrameFromFace();
             renderPreview();
         }
@@ -1446,11 +1467,15 @@
         state.dragging = false;
         state.dragStart = null;
         els.previewWrap?.classList.remove('is-dragging');
-        if (wasDragging) onFramingChanged();
+        if (wasDragging) {
+            state.userAdjustedFraming = true;
+            onFramingChanged();
+        }
     }
 
     /** Set zoom from the slider / ± buttons, clamp, redraw, re-check. */
     function setZoom(value) {
+        state.userAdjustedFraming = true;
         const min = parseFloat(els.zoom?.min) || 1;
         const max = parseFloat(els.zoom?.max) || 3;
         state.zoom = Math.min(max, Math.max(min, Number(value) || 1));
@@ -1462,6 +1487,7 @@
 
     async function autoFitAgain() {
         if (!state.bitmap) return;
+        state.userAdjustedFraming = true;
         if (els.autofitBtn) els.autofitBtn.disabled = true;
         try {
             await autoFrameFromFace();
@@ -1726,6 +1752,23 @@
                 });
             }
         }
+
+        if (window.__NEXUS_ACTIVE_TOOL === 'passport-studio') {
+            verifyBgModelCached()
+                .then((cached) => {
+                    if (cached) return window.NexusTools?.ensureBgModel?.();
+                })
+                .catch(() => {});
+        }
+        document.addEventListener('nexus:tool-change', (e) => {
+            if (e.detail?.tool === 'passport-studio') {
+                verifyBgModelCached()
+                    .then((cached) => {
+                        if (cached) return window.NexusTools?.ensureBgModel?.();
+                    })
+                    .catch(() => {});
+            }
+        });
 
         const whiteSwitch = document.getElementById('passport-white-bg');
         whiteSwitch?.addEventListener('change', (e) => {

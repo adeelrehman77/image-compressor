@@ -11,6 +11,43 @@
     const BG_WORKER_PATH = 'js/workers/bg-removal-worker.js';
     const BG_MODEL_CACHE_KEY = 'nexus-bg-model-cached';
     const BG_MODEL_CACHE = 'nexus-bg-model-v1';
+    const DOWNLOAD_STALL_TIMEOUT_MS = 25000;
+    const INFERENCE_TIMEOUT_MS = 120000;
+
+    function createStallWatchdog({
+        timeoutMs = DOWNLOAD_STALL_TIMEOUT_MS,
+        onTimeout,
+        setTimer = setTimeout,
+        clearTimer = clearTimeout,
+    }) {
+        let timerId = null;
+        let stopped = false;
+
+        function clear() {
+            if (timerId != null) {
+                clearTimer(timerId);
+                timerId = null;
+            }
+        }
+
+        function reset() {
+            if (stopped) return;
+            clear();
+            timerId = setTimer(() => {
+                if (stopped) return;
+                stopped = true;
+                timerId = null;
+                onTimeout?.();
+            }, timeoutMs);
+        }
+
+        function stop() {
+            stopped = true;
+            clear();
+        }
+
+        return { reset, stop };
+    }
 
     function getBgWorkerUrl() {
         // Same ?v=<appVersion> cache-bust as compress/upscaler workers ( /js/* is immutable ).
@@ -161,13 +198,41 @@
         return '/onnxruntime-web/ort-wasm.wasm';
     }
 
-    async function fetchChunkWithRetry(chunkUrl, expectedSize, cache) {
+    async function readResponseWithProgress(res, onBytes) {
+        if (res.body && typeof res.body.getReader === 'function') {
+            const reader = res.body.getReader();
+            const chunks = [];
+            let total = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.byteLength) {
+                    chunks.push(value);
+                    total += value.byteLength;
+                    onBytes(value.byteLength);
+                }
+            }
+            const out = new Uint8Array(total);
+            let offset = 0;
+            for (const c of chunks) {
+                out.set(c, offset);
+                offset += c.byteLength;
+            }
+            return out.buffer;
+        }
+        const buf = await res.arrayBuffer();
+        onBytes(buf.byteLength);
+        return buf;
+    }
+
+    async function fetchChunkWithRetry(chunkUrl, expectedSize, cache, onBytes) {
         if (cache) {
             try {
                 const cached = await cache.match(chunkUrl);
                 if (cached) {
                     const buf = await cached.arrayBuffer();
                     if (!expectedSize || buf.byteLength === expectedSize) {
+                        onBytes?.(buf.byteLength);
                         return buf.byteLength;
                     }
                 }
@@ -181,18 +246,42 @@
             if (attempt > 0) {
                 await new Promise((r) => setTimeout(r, backoffs[attempt - 1]));
             }
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            let stalled = false;
+            const watchdog = createStallWatchdog({
+                timeoutMs: DOWNLOAD_STALL_TIMEOUT_MS,
+                onTimeout: () => {
+                    stalled = true;
+                    controller?.abort();
+                },
+            });
+            let attemptBytes = 0;
+            watchdog.reset();
             try {
-                const res = await fetch(chunkUrl);
+                const res = await fetch(
+                    chunkUrl,
+                    controller ? { signal: controller.signal } : undefined
+                );
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const clone = res.clone();
-                const buf = await res.arrayBuffer();
+                const buf = await readResponseWithProgress(res, (delta) => {
+                    attemptBytes += delta;
+                    watchdog.reset();
+                    onBytes?.(delta);
+                });
+                watchdog.stop();
                 if (expectedSize && buf.byteLength !== expectedSize) {
                     throw new Error(`Chunk size mismatch: expected ${expectedSize}, got ${buf.byteLength}`);
                 }
                 if (cache) await cache.put(chunkUrl, clone).catch(() => {});
                 return buf.byteLength;
             } catch (err) {
-                lastErr = err;
+                watchdog.stop();
+                // Roll back partial bytes from a failed attempt so progress stays accurate.
+                if (attemptBytes > 0) onBytes?.(-attemptBytes);
+                lastErr = stalled
+                    ? new Error('Download stalled — no progress for 25 seconds')
+                    : err;
             }
         }
         throw new Error(
@@ -200,17 +289,35 @@
         );
     }
 
+    function isLowSpecDevice() {
+        try {
+            if (typeof navigator === 'undefined') return false;
+            if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true;
+            if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) return true;
+        } catch {
+            /* ignore */
+        }
+        return false;
+    }
+
     /**
      * Ensure the bg-removal model/assets are reachable and pre-cached. Does not load the ONNX
      * library on the page (that runs only inside bg-removal-worker.js).
      */
     async function ensureBgModel(opts = {}) {
-        if (bgReady) return true;
+        if (bgReady) {
+            opts.onProgress?.({ phase: 'ready', pct: 100 });
+            return true;
+        }
         if (bgLoading) return bgLoading;
         if (!supportsWasm()) {
-            throw new Error('WebAssembly is not supported in this browser.');
+            const err = new Error('WebAssembly is not supported in this browser.');
+            err.bgPhase = 'download';
+            err.elapsedMs = 0;
+            throw err;
         }
 
+        const downloadStart = Date.now();
         bgLoading = (async () => {
             try {
                 opts.onProgress?.({ phase: 'lib', pct: 2 });
@@ -245,20 +352,22 @@
                 async function workerLoop() {
                     while (cursor < chunks.length) {
                         const item = chunks[cursor++];
-                        const bytes = await fetchChunkWithRetry(item.url, item.size, cache);
-                        loadedBytes += bytes;
-                        const pct = totalBytes
-                            ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100))
-                            : 50;
-                        opts.onProgress?.({
-                            phase: 'download',
-                            current: loadedBytes,
-                            total: totalBytes,
-                            pct,
+                        await fetchChunkWithRetry(item.url, item.size, cache, (delta) => {
+                            loadedBytes = Math.max(0, loadedBytes + delta);
+                            const pct = totalBytes
+                                ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100))
+                                : 50;
+                            opts.onProgress?.({
+                                phase: 'download',
+                                current: loadedBytes,
+                                total: totalBytes,
+                                pct,
+                            });
                         });
                     }
                 }
-                const concurrency = Math.min(2, chunks.length);
+                const maxConcurrency = isLowSpecDevice() ? 1 : 2;
+                const concurrency = Math.min(maxConcurrency, chunks.length);
                 await Promise.all(Array.from({ length: concurrency }, workerLoop));
 
                 try {
@@ -272,10 +381,14 @@
             } catch (err) {
                 console.error('[nexus-engines] bg model init failed:', err);
                 const msg = String(err?.message || err || '');
-                if (/network|fetch|Failed to fetch|Load failed|offline/i.test(msg)) {
-                    throw err instanceof Error ? err : new Error(msg);
-                }
-                throw new Error(`Failed to fetch background removal model: ${msg}`);
+                const outErr = /network|fetch|Failed to fetch|Load failed|offline|stalled/i.test(msg)
+                    ? err instanceof Error
+                        ? err
+                        : new Error(msg)
+                    : new Error(`Failed to fetch background removal model: ${msg}`);
+                outErr.bgPhase = 'download';
+                outErr.elapsedMs = Date.now() - downloadStart;
+                throw outErr;
             } finally {
                 bgLoading = null;
             }
@@ -367,23 +480,54 @@
         const worker = getBgWorker();
         const id = ++bgReqId;
         const state = { sawDownload: false };
+        const inferenceTimeoutMs = opts.inferenceTimeoutMs || INFERENCE_TIMEOUT_MS;
+        const computeStart = Date.now();
+        opts.onProgress?.({ phase: 'compute', pct: 0 });
 
-        const rawBlob = await new Promise((resolve, reject) => {
-            bgPending.set(id, {
-                resolve,
-                reject,
-                onProgress: (info) => {
-                    if (info.phase === 'download') state.sawDownload = true;
-                    opts.onProgress?.(info);
-                },
+        let rawBlob;
+        try {
+            rawBlob = await new Promise((resolve, reject) => {
+                const timer = setTimeout(() => {
+                    bgPending.delete(id);
+                    const err = new Error('Background removal processing timed out');
+                    err.bgPhase = 'processing';
+                    err.elapsedMs = Date.now() - computeStart;
+                    reject(err);
+                }, inferenceTimeoutMs);
+
+                bgPending.set(id, {
+                    resolve: (blob) => {
+                        clearTimeout(timer);
+                        resolve(blob);
+                    },
+                    reject: (err) => {
+                        clearTimeout(timer);
+                        if (err && typeof err === 'object') {
+                            err.bgPhase = err.bgPhase || 'processing';
+                            err.elapsedMs = err.elapsedMs ?? Date.now() - computeStart;
+                        }
+                        reject(err);
+                    },
+                    onProgress: (info) => {
+                        if (info.phase === 'download') state.sawDownload = true;
+                        opts.onProgress?.(info);
+                    },
+                });
+                try {
+                    worker.postMessage({ type: 'run', id, image });
+                } catch (err) {
+                    clearTimeout(timer);
+                    bgPending.delete(id);
+                    reject(err);
+                }
             });
-            try {
-                worker.postMessage({ type: 'run', id, image });
-            } catch (err) {
-                bgPending.delete(id);
-                reject(err);
+        } catch (err) {
+            if (err && typeof err === 'object') {
+                err.bgPhase = err.bgPhase || 'processing';
+                err.elapsedMs = err.elapsedMs ?? Date.now() - computeStart;
             }
-        });
+            throw err;
+        }
 
         if (state.sawDownload) {
             try {
@@ -573,4 +717,5 @@
     NT.verifyBgModelCached = verifyBgModelCached;
     NT._bgModelCacheKey = BG_MODEL_CACHE_KEY;
     NT._detectOrtWasmKey = detectOrtWasmKey;
+    NT._createStallWatchdog = createStallWatchdog;
 })();
