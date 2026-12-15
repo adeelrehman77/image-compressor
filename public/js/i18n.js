@@ -696,6 +696,8 @@ window.__NEXUS_I18N = {
         rbgModelCached: 'Model cached, ready instantly',
         rbgModelReady: 'Library ready — first run downloads ~40 MB',
         rbgModelError: 'Could not load AI model. Check your connection and try again.',
+        rbgModelSavedError:
+            'Could not load AI model. Saved {saved} of {total} on this device. Try again to continue.',
         rbgModelRetry: 'Retry',
         rbgDropAria: 'Drop an image to remove background',
         rbgDropTitle: 'Drop an image to remove the background',
@@ -971,6 +973,8 @@ window.__NEXUS_I18N = {
         passportWhiteBg: 'White background',
         passportWhiteBgError:
             "Couldn't make the background white. Check your connection and try again.",
+        passportWhiteBgSavedError:
+            "Couldn't make the background white. Saved {saved} of {total} on this device. Try again to continue.",
         passportBgLoading: 'Preparing white background…',
         passportBgDownloading: 'Downloading AI model…',
         passportBgRemoving: 'Making background white…',
@@ -1938,6 +1942,8 @@ window.__NEXUS_I18N = {
         rbgModelCached: 'النموذج مخزّن، جاهز فوراً',
         rbgModelReady: 'المكتبة جاهزة — التشغيل الأول يحمّل حوالي 40 م.ب',
         rbgModelError: 'تعذّر تحميل نموذج الذكاء الاصطناعي. تحقق من الاتصال وحاول مجدداً.',
+        rbgModelSavedError:
+            'تعذّر تحميل نموذج الذكاء الاصطناعي. تم حفظ {saved} من {total} على هذا الجهاز. حاول مرة أخرى للمتابعة.',
         rbgModelRetry: 'إعادة المحاولة',
         rbgDropAria: 'أسقط صورة لإزالة الخلفية',
         rbgDropTitle: 'أسقط صورة لإزالة الخلفية',
@@ -2213,6 +2219,8 @@ window.__NEXUS_I18N = {
         passportWarningUae: '',
         passportWhiteBg: 'خلفية بيضاء',
         passportWhiteBgError: 'تعذّر جعل الخلفية بيضاء. تحقق من اتصالك وحاول مرة أخرى.',
+        passportWhiteBgSavedError:
+            'تعذّر جعل الخلفية بيضاء. تم حفظ {saved} من {total} على هذا الجهاز. حاول مرة أخرى للمتابعة.',
         passportBgLoading: 'جارٍ تجهيز الخلفية البيضاء…',
         passportBgDownloading: 'جارٍ تنزيل نموذج الذكاء الاصطناعي…',
         passportBgRemoving: 'جارٍ جعل الخلفية بيضاء…',

@@ -61,7 +61,17 @@
                 }
                 window.Sentry.withScope((scope) => {
                     if (context && typeof context === 'object') {
-                        Object.entries(context).forEach(([key, value]) => {
+                        const { level, fingerprint, ...extras } = context;
+                        if (level && typeof scope.setLevel === 'function') {
+                            scope.setLevel(level);
+                        }
+                        if (
+                            Array.isArray(fingerprint) &&
+                            typeof scope.setFingerprint === 'function'
+                        ) {
+                            scope.setFingerprint(fingerprint);
+                        }
+                        Object.entries(extras).forEach(([key, value]) => {
                             scope.setExtra(key, value);
                         });
                     }

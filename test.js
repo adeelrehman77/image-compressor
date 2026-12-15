@@ -1371,6 +1371,292 @@ createTestImage().then(() => {
                 console.log('Stall watchdog unit test passed.');
             }
 
+            // 6. Split first-byte vs stall timeout, adaptive concurrency (< 1 MB/s -> 1),
+            //    Sentry warning + fingerprint, and retry skipping chunks already in BG_MODEL_CACHE.
+            {
+                // 6a. Verify sentry-init.js forwards level and fingerprint to Sentry scope.
+                const sentrySrc = fs.readFileSync(
+                    path.join(__dirname, 'public', 'js', 'sentry-init.js'),
+                    'utf8'
+                );
+                let capturedLevel = null;
+                let capturedFingerprint = null;
+                const capturedExtras = {};
+                const scopeSandbox = {
+                    location: { hostname: 'compress.funadventure.ae', pathname: '/', hash: '' },
+                    navigator: { userAgent: 'Mozilla/5.0' },
+                    document: {
+                        getElementById: () => null,
+                        querySelector: () => null,
+                        createElement: () => ({ dataset: {} }),
+                        head: {
+                            appendChild(s) {
+                                scopeSandbox.window.Sentry = {
+                                    init() {},
+                                    getClient: () => ({}),
+                                    setTag: () => {},
+                                    withScope: (fn) =>
+                                        fn({
+                                            setLevel: (lvl) => {
+                                                capturedLevel = lvl;
+                                            },
+                                            setFingerprint: (fp) => {
+                                                capturedFingerprint = fp;
+                                            },
+                                            setExtra: (k, v) => {
+                                                capturedExtras[k] = v;
+                                            },
+                                        }),
+                                    captureException: () => {},
+                                    captureMessage: () => {},
+                                };
+                                if (typeof s.onload === 'function') s.onload();
+                            },
+                        },
+                    },
+                    window: {
+                        addEventListener: () => {},
+                        requestIdleCallback: (fn) => fn(),
+                    },
+                    requestIdleCallback: (fn) => fn(),
+                    setTimeout,
+                    Error,
+                };
+                scopeSandbox.window.window = scopeSandbox.window;
+                vm.runInNewContext(sentrySrc, scopeSandbox);
+                await new Promise((r) => setTimeout(r, 20));
+                scopeSandbox.window.NexusSentry.captureException(new Error('Download stalled'), {
+                    level: 'warning',
+                    fingerprint: ['bg-model-download', 'stall'],
+                    phase: 'download',
+                    bytesDone: 1024,
+                });
+                if (
+                    capturedLevel !== 'warning' ||
+                    JSON.stringify(capturedFingerprint) !==
+                        JSON.stringify(['bg-model-download', 'stall']) ||
+                    capturedExtras.phase !== 'download' ||
+                    capturedExtras.bytesDone !== 1024
+                ) {
+                    throw new Error(
+                        `NexusSentry level/fingerprint test failed: level=${capturedLevel}, fp=${JSON.stringify(capturedFingerprint)}, extras=${JSON.stringify(capturedExtras)}`
+                    );
+                }
+                console.log('Sentry level & fingerprint forwarding test passed.');
+
+                // 6b. Slow first byte (> stallTimeout, < firstByteTimeout) succeeds;
+                //     low throughput (< 1 MB/s) drops concurrency to 1;
+                //     failed download attaches warning + fingerprint; retry skips cached chunks.
+                page.removeAllListeners('request');
+                const manifestJson = JSON.stringify({
+                    '/models/small': {
+                        chunks: [
+                            { hash: 'adapt-a', offsets: [0, 4] },
+                            { hash: 'adapt-b', offsets: [4, 8] },
+                            { hash: 'adapt-c', offsets: [8, 12] },
+                        ],
+                        size: 12,
+                    },
+                    '/onnxruntime-web/ort-wasm-simd.wasm': {
+                        chunks: [{ hash: 'adapt-w', offsets: [0, 4] }],
+                        size: 4,
+                    },
+                    '/onnxruntime-web/ort-wasm.wasm': {
+                        chunks: [{ hash: 'adapt-w', offsets: [0, 4] }],
+                        size: 4,
+                    },
+                });
+                let inFlight = 0;
+                let aCompleted = false;
+                let maxConcurrentAfterA = 0;
+                const reqCounts = { 'adapt-a': 0, 'adapt-b': 0, 'adapt-c': 0, 'adapt-w': 0 };
+                let failAdaptC = false;
+
+                await page.setRequestInterception(true);
+                page.on('request', async (req) => {
+                    const url = req.url();
+                    if (url.endsWith('/vendor/bg-removal-data/resources.json')) {
+                        return req.respond({
+                            status: 200,
+                            contentType: 'application/json',
+                            body: manifestJson,
+                        });
+                    }
+                    const match = url.match(/\/vendor\/bg-removal-data\/(adapt-[abcw])$/);
+                    if (!match) return req.continue();
+                    const key = match[1];
+                    reqCounts[key] += 1;
+
+                    if (key === 'adapt-c' && failAdaptC) {
+                        return req.abort('failed');
+                    }
+
+                    inFlight += 1;
+                    if (aCompleted && inFlight > maxConcurrentAfterA) {
+                        maxConcurrentAfterA = inFlight;
+                    }
+                    // Slow first byte (250ms > stallTimeoutMs 120ms, < firstByteTimeoutMs 600ms)
+                    // and < 1 MB/s throughput (4 bytes in 250ms = 16 B/s).
+                    await new Promise((r) => setTimeout(r, key === 'adapt-a' ? 250 : 60));
+                    inFlight -= 1;
+                    if (key === 'adapt-a') aCompleted = true;
+                    return req.respond({
+                        status: 200,
+                        contentType: 'application/octet-stream',
+                        body: 'abcd',
+                    });
+                });
+
+                // Test slow first byte + adaptive concurrency drop to 1.
+                const adaptRes = await page.evaluate(async () => {
+                    await caches.delete('nexus-bg-model-v1');
+                    localStorage.removeItem('nexus-bg-model-cached');
+                    // Reset internal bgReady by reloading nexus-engines or testing fresh via ensureBgModel?
+                    // Note: in previous test ensureBgModel set bgReady = true, so load a fresh iframe/page or test directly.
+                    return true;
+                });
+
+                // Use a fresh page so nexus-engines.js starts with bgReady = false.
+                const page2 = await browser.newPage();
+                page2.on('request', async (req) => {
+                    const url = req.url();
+                    if (url.endsWith('/vendor/bg-removal-data/resources.json')) {
+                        return req.respond({
+                            status: 200,
+                            contentType: 'application/json',
+                            body: manifestJson,
+                        });
+                    }
+                    const match = url.match(/\/vendor\/bg-removal-data\/(adapt-[abcw])$/);
+                    if (!match) return req.continue();
+                    const key = match[1];
+                    reqCounts[key] += 1;
+                    if (key === 'adapt-c' && failAdaptC) {
+                        return req.abort('failed');
+                    }
+                    inFlight += 1;
+                    if (aCompleted && inFlight > maxConcurrentAfterA) {
+                        maxConcurrentAfterA = inFlight;
+                    }
+                    await new Promise((r) => setTimeout(r, key === 'adapt-a' ? 250 : 60));
+                    inFlight -= 1;
+                    if (key === 'adapt-a') aCompleted = true;
+                    return req.respond({
+                        status: 200,
+                        contentType: 'application/octet-stream',
+                        body: 'abcd',
+                    });
+                });
+                await page2.setRequestInterception(true);
+                await page2.goto(`http://localhost:${PORT}/tools/passport-photo/`, {
+                    waitUntil: 'networkidle2',
+                });
+
+                // Part 1: slow first byte + adaptive concurrency drop.
+                const part1 = await page2.evaluate(async () => {
+                    await window.NexusTools.loadScript('js/nexus-engines.js');
+                    await caches.delete('nexus-bg-model-v1');
+                    localStorage.removeItem('nexus-bg-model-cached');
+                    const ok = await window.NexusTools.ensureBgModel({
+                        firstByteTimeoutMs: 600,
+                        stallTimeoutMs: 120,
+                    });
+                    return { ok };
+                });
+                if (!part1.ok || maxConcurrentAfterA !== 1) {
+                    throw new Error(
+                        `Adaptive concurrency / slow first-byte test failed: ok=${part1.ok}, maxConcurrentAfterA=${maxConcurrentAfterA}`
+                    );
+                }
+                console.log('Slow first-byte & adaptive concurrency (<1 MB/s -> 1) tests passed.');
+
+                // Part 2: fail on adapt-c -> Sentry warning + fingerprint; retry skips cached adapt-a/b.
+                await page2.evaluate(async () => {
+                    await caches.delete('nexus-bg-model-v1');
+                    localStorage.removeItem('nexus-bg-model-cached');
+                });
+                await page2.close();
+                const page3 = await browser.newPage();
+                reqCounts['adapt-a'] = 0;
+                reqCounts['adapt-b'] = 0;
+                reqCounts['adapt-c'] = 0;
+                reqCounts['adapt-w'] = 0;
+                failAdaptC = true;
+                await page3.setRequestInterception(true);
+                page3.on('request', async (req) => {
+                    const url = req.url();
+                    if (url.endsWith('/vendor/bg-removal-data/resources.json')) {
+                        return req.respond({
+                            status: 200,
+                            contentType: 'application/json',
+                            body: manifestJson,
+                        });
+                    }
+                    const match = url.match(/\/vendor\/bg-removal-data\/(adapt-[abcw])$/);
+                    if (!match) return req.continue();
+                    const key = match[1];
+                    reqCounts[key] += 1;
+                    if (key === 'adapt-c' && failAdaptC) {
+                        return req.abort('failed');
+                    }
+                    return req.respond({
+                        status: 200,
+                        contentType: 'application/octet-stream',
+                        body: 'abcd',
+                    });
+                });
+                await page3.goto(`http://localhost:${PORT}/tools/passport-photo/`, {
+                    waitUntil: 'networkidle2',
+                });
+                const failRes = await page3.evaluate(async () => {
+                    await window.NexusTools.loadScript('js/nexus-engines.js');
+                    await caches.delete('nexus-bg-model-v1');
+                    localStorage.removeItem('nexus-bg-model-cached');
+                    try {
+                        // Use short totalDownloadTimeoutMs so 6-attempt backoff finishes quickly in test.
+                        await window.NexusTools.ensureBgModel({ totalDownloadTimeoutMs: 1500 });
+                        return { threw: false };
+                    } catch (err) {
+                        return {
+                            threw: true,
+                            sentryContext: err.sentryContext || null,
+                            bytesDone: err.bytesDone,
+                        };
+                    }
+                });
+                if (
+                    !failRes.threw ||
+                    failRes.sentryContext?.level !== 'warning' ||
+                    failRes.sentryContext?.fingerprint?.[0] !== 'bg-model-download'
+                ) {
+                    throw new Error(
+                        `Expected warning + bg-model-download fingerprint on failure: ${JSON.stringify(failRes)}`
+                    );
+                }
+
+                // Now allow adapt-c to succeed and retry — adapt-a and adapt-b must be skipped (served from BG_MODEL_CACHE).
+                failAdaptC = false;
+                const aBeforeRetry = reqCounts['adapt-a'];
+                const bBeforeRetry = reqCounts['adapt-b'];
+                const retryOk = await page3.evaluate(async () => {
+                    return window.NexusTools.ensureBgModel();
+                });
+                await page3.close();
+                await page.setRequestInterception(false);
+                page.removeAllListeners('request');
+
+                if (
+                    !retryOk ||
+                    reqCounts['adapt-a'] !== aBeforeRetry ||
+                    reqCounts['adapt-b'] !== bBeforeRetry
+                ) {
+                    throw new Error(
+                        `Retry did not skip cached chunks: retryOk=${retryOk}, counts=${JSON.stringify(reqCounts)}, before=${aBeforeRetry}/${bBeforeRetry}`
+                    );
+                }
+                console.log('Sentry warning/fingerprint & cache-skipping retry tests passed.');
+            }
+
             console.log('Test completed successfully.');
             await browser.close();
             server.close();

@@ -111,6 +111,7 @@
         setModelUi('loading', { pct: 0 });
 
         let ok = false;
+        let lastErr = null;
         try {
             ok = await window.NexusTools.ensureBgModel({
                 onProgress: (p) => {
@@ -120,8 +121,16 @@
                     if (p.pct != null) setModelUi('loading', { pct: p.pct });
                 },
             });
-        } catch {
+        } catch (err) {
             ok = false;
+            lastErr = err;
+            if (err?.sentryContext) {
+                window.NexusSentry?.captureException?.(err, {
+                    tool: 'remove-bg',
+                    action: 'model-download',
+                    ...err.sentryContext,
+                });
+            }
         }
 
         if (ok) {
@@ -130,10 +139,51 @@
             return true;
         }
         setModelUi('error');
-        toast(
-            tf('rbgModelError', null, 'Could not load AI model. Check your connection and try again.'),
-            'error'
-        );
+        const dlState = window.NexusTools?.getBgModelDownloadState?.() || {};
+        const bytesDone = lastErr?.bytesDone ?? dlState.bytesDone ?? 0;
+        const bytesTotal = lastErr?.bytesTotal ?? dlState.bytesTotal ?? 0;
+        const errP = document.querySelector('#rbg-model-error p');
+        if (
+            bytesDone > 0 &&
+            bytesTotal > 0 &&
+            window.NexusTools?.formatBytes &&
+            window.NexusTools?.renderText
+        ) {
+            const saved = window.NexusTools.formatBytes(bytesDone);
+            const total = window.NexusTools.formatBytes(bytesTotal);
+            if (errP) {
+                window.NexusTools.renderText(
+                    errP,
+                    'rbgModelSavedError',
+                    { saved, total, ltr: { saved: true, total: true } },
+                    `Could not load AI model. Saved ${saved} of ${total} on this device. Try again to continue.`
+                );
+            }
+            toast(
+                tf(
+                    'rbgModelSavedError',
+                    { saved, total },
+                    `Could not load AI model. Saved ${saved} of ${total} on this device. Try again to continue.`
+                ),
+                'error'
+            );
+        } else {
+            if (errP) {
+                errP.textContent = tf(
+                    'rbgModelError',
+                    null,
+                    'Could not load AI model. Check your connection and try again.'
+                );
+            }
+            toast(
+                tf(
+                    'rbgModelError',
+                    null,
+                    'Could not load AI model. Check your connection and try again.'
+                ),
+                'error'
+            );
+        }
         return false;
     }
 

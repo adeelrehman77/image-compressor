@@ -11,8 +11,12 @@
     const BG_WORKER_PATH = 'js/workers/bg-removal-worker.js';
     const BG_MODEL_CACHE_KEY = 'nexus-bg-model-cached';
     const BG_MODEL_CACHE = 'nexus-bg-model-v1';
+    const FIRST_BYTE_TIMEOUT_MS = 45000;
     const DOWNLOAD_STALL_TIMEOUT_MS = 25000;
+    const TOTAL_DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000;
     const INFERENCE_TIMEOUT_MS = 120000;
+
+    let lastBgProgress = { bytesDone: 0, bytesTotal: 0 };
 
     function createStallWatchdog({
         timeoutMs = DOWNLOAD_STALL_TIMEOUT_MS,
@@ -225,7 +229,7 @@
         return buf;
     }
 
-    async function fetchChunkWithRetry(chunkUrl, expectedSize, cache, onBytes) {
+    async function fetchChunkWithRetry(chunkUrl, expectedSize, cache, onBytes, opts = {}) {
         if (cache) {
             try {
                 const cached = await cache.match(chunkUrl);
@@ -233,60 +237,143 @@
                     const buf = await cached.arrayBuffer();
                     if (!expectedSize || buf.byteLength === expectedSize) {
                         onBytes?.(buf.byteLength);
-                        return buf.byteLength;
+                        return { bytes: buf.byteLength, fromCache: true, durationMs: 0 };
                     }
                 }
             } catch {
                 /* fall through to network */
             }
         }
-        const backoffs = [1000, 3000];
+        // Range resume is intentionally skipped: Cloudflare static assets on compress.funadventure.ae
+        // ignore Range headers and return HTTP 200 with the full body.
+        const firstByteMs = opts.firstByteTimeoutMs || FIRST_BYTE_TIMEOUT_MS;
+        const stallMs = opts.stallTimeoutMs || DOWNLOAD_STALL_TIMEOUT_MS;
+        const deadline = opts.deadline || Date.now() + TOTAL_DOWNLOAD_TIMEOUT_MS;
+        const backoffs = [1000, 3000, 5000, 8000, 13000];
+        let noProgressAttempts = 0;
+        let backoffIdx = 0;
+        let chunkSavedBytes = 0;
         let lastErr = null;
-        for (let attempt = 0; attempt < 3; attempt++) {
-            if (attempt > 0) {
-                await new Promise((r) => setTimeout(r, backoffs[attempt - 1]));
+        let lastReason = 'network';
+        let lastStatus = 0;
+        let lastIsNetwork = true;
+
+        while (noProgressAttempts < 6) {
+            if (Date.now() >= deadline) {
+                lastErr = new Error('Background model download exceeded 15 minute limit');
+                lastReason = 'total-timeout';
+                lastIsNetwork = true;
+                break;
+            }
+            if (backoffIdx > 0) {
+                const waitMs = Math.min(
+                    backoffs[Math.min(backoffIdx - 1, backoffs.length - 1)],
+                    Math.max(0, deadline - Date.now())
+                );
+                if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
             }
             const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            let stalled = false;
-            const watchdog = createStallWatchdog({
-                timeoutMs: DOWNLOAD_STALL_TIMEOUT_MS,
+            let timedOutReason = '';
+            const firstByteWatchdog = createStallWatchdog({
+                timeoutMs: firstByteMs,
                 onTimeout: () => {
-                    stalled = true;
+                    timedOutReason = 'first-byte-timeout';
+                    controller?.abort();
+                },
+            });
+            const stallWatchdog = createStallWatchdog({
+                timeoutMs: stallMs,
+                onTimeout: () => {
+                    timedOutReason = 'stall';
+                    opts.onStall?.();
                     controller?.abort();
                 },
             });
             let attemptBytes = 0;
-            watchdog.reset();
+            const attemptStart = Date.now();
+            firstByteWatchdog.reset();
             try {
                 const res = await fetch(
                     chunkUrl,
                     controller ? { signal: controller.signal } : undefined
                 );
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                firstByteWatchdog.stop();
+                lastStatus = res.status || 0;
+                if (!res.ok) {
+                    const httpErr = new Error(`HTTP ${res.status}`);
+                    httpErr.bgReason = `http-${res.status}`;
+                    httpErr.isNetworkError = false;
+                    throw httpErr;
+                }
                 const clone = res.clone();
+                stallWatchdog.reset();
                 const buf = await readResponseWithProgress(res, (delta) => {
                     attemptBytes += delta;
-                    watchdog.reset();
-                    onBytes?.(delta);
+                    stallWatchdog.reset();
+                    if (attemptBytes > chunkSavedBytes) {
+                        const netDelta = attemptBytes - chunkSavedBytes;
+                        chunkSavedBytes = attemptBytes;
+                        onBytes?.(netDelta);
+                    }
                 });
-                watchdog.stop();
+                stallWatchdog.stop();
                 if (expectedSize && buf.byteLength !== expectedSize) {
-                    throw new Error(`Chunk size mismatch: expected ${expectedSize}, got ${buf.byteLength}`);
+                    const sizeErr = new Error(
+                        `Chunk size mismatch: expected ${expectedSize}, got ${buf.byteLength}`
+                    );
+                    sizeErr.bgReason = 'size-mismatch';
+                    sizeErr.isNetworkError = false;
+                    throw sizeErr;
                 }
                 if (cache) await cache.put(chunkUrl, clone).catch(() => {});
-                return buf.byteLength;
+                return {
+                    bytes: buf.byteLength,
+                    fromCache: false,
+                    durationMs: Math.max(1, Date.now() - attemptStart),
+                };
             } catch (err) {
-                watchdog.stop();
-                // Roll back partial bytes from a failed attempt so progress stays accurate.
-                if (attemptBytes > 0) onBytes?.(-attemptBytes);
-                lastErr = stalled
-                    ? new Error('Download stalled — no progress for 25 seconds')
-                    : err;
+                firstByteWatchdog.stop();
+                stallWatchdog.stop();
+                if (timedOutReason === 'first-byte-timeout') {
+                    lastErr = new Error(
+                        `Download timed out waiting for response headers (${Math.round(firstByteMs / 1000)}s)`
+                    );
+                    lastReason = 'first-byte-timeout';
+                    lastIsNetwork = true;
+                } else if (timedOutReason === 'stall') {
+                    lastErr = new Error(
+                        `Download stalled — no progress for ${Math.round(stallMs / 1000)} seconds`
+                    );
+                    lastReason = 'stall';
+                    lastIsNetwork = true;
+                } else if (err && err.isNetworkError === false) {
+                    lastErr = err;
+                    lastReason = err.bgReason || 'http-error';
+                    lastIsNetwork = false;
+                } else {
+                    lastErr = err;
+                    lastReason = err?.name === 'AbortError' ? 'aborted' : 'network';
+                    lastIsNetwork = true;
+                }
+
+                if (attemptBytes > 0) {
+                    // Progress resets the no-progress attempt counter.
+                    noProgressAttempts = 0;
+                    backoffIdx = 1;
+                } else {
+                    noProgressAttempts += 1;
+                    backoffIdx += 1;
+                }
             }
         }
-        throw new Error(
+
+        const outErr = new Error(
             `Failed to fetch background model chunk (${lastErr?.message || 'network error'})`
         );
+        outErr.bgReason = lastReason;
+        outErr.isNetworkError = lastIsNetwork;
+        outErr.lastStatus = lastStatus;
+        throw outErr;
     }
 
     function isLowSpecDevice() {
@@ -318,6 +405,14 @@
         }
 
         const downloadStart = Date.now();
+        const deadline = downloadStart + (opts.totalDownloadTimeoutMs || TOTAL_DOWNLOAD_TIMEOUT_MS);
+        let maxConcurrency = isLowSpecDevice() ? 1 : 2;
+        let totalBytes = 0;
+        let loadedBytes = 0;
+        let chunksDone = 0;
+        let chunksTotal = 0;
+        let measuredFirstNetworkChunk = false;
+
         bgLoading = (async () => {
             try {
                 opts.onProgress?.({ phase: 'lib', pct: 2 });
@@ -326,7 +421,13 @@
                 const publicPath = getBgPublicPath();
                 const res = await fetch(new URL('resources.json', publicPath));
                 if (!res.ok) {
-                    throw new Error(`Failed to fetch background removal assets (HTTP ${res.status})`);
+                    const mErr = new Error(
+                        `Failed to fetch background removal assets (HTTP ${res.status})`
+                    );
+                    mErr.bgReason = 'missing-resources';
+                    mErr.isNetworkError = false;
+                    mErr.lastStatus = res.status;
+                    throw mErr;
                 }
                 const resources = await res.json();
                 const wasmKey = detectOrtWasmKey();
@@ -340,8 +441,9 @@
                         });
                     }
                 }
-                const totalBytes = chunks.reduce((sum, c) => sum + c.size, 0);
-                let loadedBytes = 0;
+                chunksTotal = chunks.length;
+                totalBytes = chunks.reduce((sum, c) => sum + c.size, 0);
+                lastBgProgress = { bytesDone: 0, bytesTotal: totalBytes };
                 const cache =
                     typeof caches !== 'undefined'
                         ? await caches.open(BG_MODEL_CACHE).catch(() => null)
@@ -349,26 +451,50 @@
 
                 opts.onProgress?.({ phase: 'download', current: 0, total: totalBytes, pct: 0 });
                 let cursor = 0;
-                async function workerLoop() {
+                async function workerLoop(workerId) {
                     while (cursor < chunks.length) {
+                        if (workerId >= maxConcurrency) return;
                         const item = chunks[cursor++];
-                        await fetchChunkWithRetry(item.url, item.size, cache, (delta) => {
-                            loadedBytes = Math.max(0, loadedBytes + delta);
-                            const pct = totalBytes
-                                ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100))
-                                : 50;
-                            opts.onProgress?.({
-                                phase: 'download',
-                                current: loadedBytes,
-                                total: totalBytes,
-                                pct,
-                            });
-                        });
+                        const result = await fetchChunkWithRetry(
+                            item.url,
+                            item.size,
+                            cache,
+                            (delta) => {
+                                loadedBytes = Math.max(0, loadedBytes + delta);
+                                lastBgProgress = { bytesDone: loadedBytes, bytesTotal: totalBytes };
+                                const pct = totalBytes
+                                    ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100))
+                                    : 50;
+                                opts.onProgress?.({
+                                    phase: 'download',
+                                    current: loadedBytes,
+                                    total: totalBytes,
+                                    pct,
+                                });
+                            },
+                            {
+                                firstByteTimeoutMs: opts.firstByteTimeoutMs,
+                                stallTimeoutMs: opts.stallTimeoutMs,
+                                deadline,
+                                onStall: () => {
+                                    maxConcurrency = 1;
+                                },
+                            }
+                        );
+                        chunksDone += 1;
+                        if (!result.fromCache && !measuredFirstNetworkChunk) {
+                            measuredFirstNetworkChunk = true;
+                            const bps = result.bytes / (result.durationMs / 1000);
+                            if (bps < 1024 * 1024) {
+                                maxConcurrency = 1;
+                            }
+                        }
                     }
                 }
-                const maxConcurrency = isLowSpecDevice() ? 1 : 2;
-                const concurrency = Math.min(maxConcurrency, chunks.length);
-                await Promise.all(Array.from({ length: concurrency }, workerLoop));
+                const initialWorkers = Math.min(maxConcurrency, chunks.length);
+                await Promise.all(
+                    Array.from({ length: initialWorkers }, (_, idx) => workerLoop(idx))
+                );
 
                 try {
                     localStorage.setItem(BG_MODEL_CACHE_KEY, '1');
@@ -381,13 +507,34 @@
             } catch (err) {
                 console.error('[nexus-engines] bg model init failed:', err);
                 const msg = String(err?.message || err || '');
-                const outErr = /network|fetch|Failed to fetch|Load failed|offline|stalled/i.test(msg)
+                const isNetwork =
+                    err && typeof err.isNetworkError === 'boolean'
+                        ? err.isNetworkError
+                        : /network|fetch|Failed to fetch|Load failed|offline|stalled|timed out|abort/i.test(
+                              msg
+                          );
+                const reason = err?.bgReason || (isNetwork ? 'network' : 'unexpected');
+                const outErr = isNetwork
                     ? err instanceof Error
                         ? err
                         : new Error(msg)
                     : new Error(`Failed to fetch background removal model: ${msg}`);
                 outErr.bgPhase = 'download';
                 outErr.elapsedMs = Date.now() - downloadStart;
+                outErr.bytesDone = loadedBytes;
+                outErr.bytesTotal = totalBytes;
+                outErr.sentryContext = {
+                    level: isNetwork ? 'warning' : 'error',
+                    fingerprint: ['bg-model-download', reason],
+                    phase: 'download',
+                    bytesDone: loadedBytes,
+                    bytesTotal: totalBytes,
+                    chunksDone,
+                    chunksTotal,
+                    elapsedMs: outErr.elapsedMs,
+                    concurrency: maxConcurrency,
+                    lastStatus: err?.lastStatus || 0,
+                };
                 throw outErr;
             } finally {
                 bgLoading = null;
@@ -715,6 +862,7 @@
     NT.detectAllFaces = detectAllFaces;
     NT.isBgModelCached = isBgModelCached;
     NT.verifyBgModelCached = verifyBgModelCached;
+    NT.getBgModelDownloadState = () => ({ ...lastBgProgress });
     NT._bgModelCacheKey = BG_MODEL_CACHE_KEY;
     NT._detectOrtWasmKey = detectOrtWasmKey;
     NT._createStallWatchdog = createStallWatchdog;

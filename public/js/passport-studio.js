@@ -1227,12 +1227,15 @@
         } catch (err) {
             if (gen !== state.whiteBgGen) return;
             console.error('[passport-studio] white bg failed:', err);
-            window.NexusSentry?.captureException?.(err, {
-                tool: 'passport-studio',
-                action: 'white-background',
-                phase: err?.bgPhase || 'processing',
-                elapsedMs: err?.elapsedMs ?? Date.now() - bgStart,
-            });
+            const sentryCtx = err?.sentryContext
+                ? { tool: 'passport-studio', action: 'white-background', ...err.sentryContext }
+                : {
+                      tool: 'passport-studio',
+                      action: 'white-background',
+                      phase: err?.bgPhase || 'processing',
+                      elapsedMs: err?.elapsedMs ?? Date.now() - bgStart,
+                  };
+            window.NexusSentry?.captureException?.(err, sentryCtx);
             state.whiteBgFailed = true;
             // Keep switch ON so the user can retry; fall back to original pixels.
             if (state.bitmap && state.bitmap !== state.sourceBitmap) {
@@ -1241,16 +1244,49 @@
             state.bitmap = state.sourceBitmap;
             {
                 const raw = String(err?.message || err || '');
-                const isNetwork = /network|fetch|Failed to fetch|Load failed|offline|stalled/i.test(raw);
-                setWhiteBgError(
-                    isNetwork
-                        ? tf(
-                              'passportWhiteBgError',
-                              null,
-                              "Couldn't make the background white. Check your connection and try again."
-                          )
-                        : tf('passportBgFail', null, "Couldn't make the background white.")
-                );
+                const isNetwork =
+                    /network|fetch|Failed to fetch|Load failed|offline|stalled|timed out|abort/i.test(
+                        raw
+                    );
+                const dlState = window.NexusTools?.getBgModelDownloadState?.() || {};
+                const bytesDone = err?.bytesDone ?? dlState.bytesDone ?? 0;
+                const bytesTotal = err?.bytesTotal ?? dlState.bytesTotal ?? 0;
+                if (
+                    isNetwork &&
+                    bytesDone > 0 &&
+                    bytesTotal > 0 &&
+                    window.NexusTools?.renderText &&
+                    window.NexusTools?.formatBytes
+                ) {
+                    const saved = window.NexusTools.formatBytes(bytesDone);
+                    const total = window.NexusTools.formatBytes(bytesTotal);
+                    setWhiteBgError(
+                        tf(
+                            'passportWhiteBgSavedError',
+                            { saved, total },
+                            `Couldn't make the background white. Saved ${saved} of ${total} on this device. Try again to continue.`
+                        )
+                    );
+                    const errEl = document.getElementById('passport-white-bg-error');
+                    if (errEl) {
+                        window.NexusTools.renderText(
+                            errEl,
+                            'passportWhiteBgSavedError',
+                            { saved, total, ltr: { saved: true, total: true } },
+                            `Couldn't make the background white. Saved ${saved} of ${total} on this device. Try again to continue.`
+                        );
+                    }
+                } else {
+                    setWhiteBgError(
+                        isNetwork
+                            ? tf(
+                                  'passportWhiteBgError',
+                                  null,
+                                  "Couldn't make the background white. Check your connection and try again."
+                              )
+                            : tf('passportBgFail', null, "Couldn't make the background white.")
+                    );
+                }
             }
             setBgProgress(false);
             state.whiteBgBusy = false;
