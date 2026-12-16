@@ -292,6 +292,9 @@
     }
 
     function resetAll() {
+        if (processing) {
+            window.NexusTools?.cancelBackgroundRemoval?.();
+        }
         processing = false;
         pendingFile = null;
         releaseUrl(sourceUrl);
@@ -395,6 +398,7 @@
             // Raw cutout (no feather) — feather applied on preview/download like before.
             const rawBlob = await window.NexusTools.removeBackground(file, {
                 featherPx: 0,
+                maxInputSide: 4096,
                 onProgress: (p) => {
                     if (p.phase === 'download') {
                         const pct = 15 + (p.pct || 0) * 0.7;
@@ -413,6 +417,7 @@
             showResults();
             toast(tf('rbgDone', null, 'Background removed!'), 'success');
         } catch (err) {
+            if (err?.bgCancelled) return;
             console.error(err);
             toast(
                 tf('rbgProcessFailed', null, 'Background removal failed. Try a smaller image.'),

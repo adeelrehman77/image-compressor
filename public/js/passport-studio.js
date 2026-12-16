@@ -205,13 +205,23 @@
         }
     }
 
-    function setWhiteBgError(msg) {
+    // Largest output across all presets (digital + print) is india-passport-seva at 630x810 px.
+    // A typical portrait crop uses ~45% of source height (zoom up to ~2.2x), so:
+    // - Normal devices: 810 * 2.22 ≈ 1800 px long side (1800x1350 on 4:3, plenty for 630x810).
+    // - Low-spec devices: 1280 px long side (still > 810 px minimum for any preset export).
+    const PASSPORT_MAX_INPUT_SIDE = 1800;
+    const PASSPORT_LOW_SPEC_MAX_INPUT_SIDE = 1280;
+
+    function setWhiteBgError(msg, opts = {}) {
         const el = document.getElementById('passport-white-bg-error');
         if (el) {
             el.textContent = msg || '';
             el.classList.toggle('is-hidden', !msg);
         }
         document.getElementById('passport-bg-retry-btn')?.classList.toggle('is-hidden', !msg);
+        document
+            .getElementById('passport-bg-continue-btn')
+            ?.classList.toggle('is-hidden', !(msg && opts.showContinue));
     }
 
     /** Success / "kept as is" line under the white background switch. */
@@ -277,6 +287,9 @@
 
     function clearBitmap() {
         state.whiteBgGen += 1;
+        if (state.whiteBgBusy) {
+            window.NexusTools?.cancelBackgroundRemoval?.();
+        }
         state.whiteBgBusy = false;
         state.sourceBitmap?.close?.();
         if (state.bitmap && state.bitmap !== state.sourceBitmap) {
@@ -1125,6 +1138,9 @@
         if (!state.sourceBitmap) return;
 
         if (!enabled) {
+            if (state.whiteBgBusy) {
+                window.NexusTools?.cancelBackgroundRemoval?.();
+            }
             showBgConsent(false);
             if (state.bitmap && state.bitmap !== state.sourceBitmap) {
                 state.bitmap.close?.();
@@ -1169,21 +1185,29 @@
         setBgProgress(true, 5, tf('passportBgMaking', { n: 5 }, 'Making the background white… 5%'));
         const bgStart = Date.now();
         try {
-            const canvas = document.createElement('canvas');
-            canvas.width = state.sourceBitmap.width;
-            canvas.height = state.sourceBitmap.height;
-            canvas.getContext('2d').drawImage(state.sourceBitmap, 0, 0);
-            const srcBlob = await canvasToBlob(canvas, 'image/png', 1);
+            const lowSpec = !!window.NexusTools?.isLowSpecDevice?.();
+            const maxInputSide = lowSpec
+                ? PASSPORT_LOW_SPEC_MAX_INPUT_SIDE
+                : PASSPORT_MAX_INPUT_SIDE;
+            const inputBitmap = await createImageBitmap(state.sourceBitmap);
 
-            const cutout = await window.NexusTools.removeBackground(srcBlob, {
+            const cutout = await window.NexusTools.removeBackground(inputBitmap, {
                 featherPx: 2,
+                maxInputSide,
+                opaque: true,
                 onProgress: (p) => {
                     if (gen !== state.whiteBgGen) return;
                     if (p.phase === 'compute' && !p.pct) {
                         setBgProgress(
                             true,
                             60,
-                            tf('passportBgProcessing', null, 'Removing background…')
+                            lowSpec
+                                ? tf(
+                                      'passportBgProcessingSlow',
+                                      null,
+                                      'Removing background… This can take up to 3 minutes on this phone'
+                                  )
+                                : tf('passportBgProcessing', null, 'Removing background…')
                         );
                         return;
                     }
@@ -1225,7 +1249,7 @@
             syncExportPrintBusy();
             onFramingChanged();
         } catch (err) {
-            if (gen !== state.whiteBgGen) return;
+            if (gen !== state.whiteBgGen || err?.bgCancelled) return;
             console.error('[passport-studio] white bg failed:', err);
             const sentryCtx = err?.sentryContext
                 ? { tool: 'passport-studio', action: 'white-background', ...err.sentryContext }
@@ -1244,14 +1268,25 @@
             state.bitmap = state.sourceBitmap;
             {
                 const raw = String(err?.message || err || '');
+                const isTimedOut = !!(err?.bgTimedOut || /processing timed out/i.test(raw));
                 const isNetwork =
+                    !isTimedOut &&
                     /network|fetch|Failed to fetch|Load failed|offline|stalled|timed out|abort/i.test(
                         raw
                     );
                 const dlState = window.NexusTools?.getBgModelDownloadState?.() || {};
                 const bytesDone = err?.bytesDone ?? dlState.bytesDone ?? 0;
                 const bytesTotal = err?.bytesTotal ?? dlState.bytesTotal ?? 0;
-                if (
+                if (isTimedOut) {
+                    setWhiteBgError(
+                        tf(
+                            'passportBgTimeoutError',
+                            null,
+                            'This device is too slow for the automatic white background.'
+                        ),
+                        { showContinue: true }
+                    );
+                } else if (
                     isNetwork &&
                     bytesDone > 0 &&
                     bytesTotal > 0 &&
@@ -1816,6 +1851,9 @@
         });
         document.getElementById('passport-bg-retry-btn')?.addEventListener('click', () => {
             applyWhiteBackground(true, { consented: true }).catch(() => {});
+        });
+        document.getElementById('passport-bg-continue-btn')?.addEventListener('click', () => {
+            applyWhiteBackground(false).catch(() => {});
         });
 
         // Print / save sheet: inline panel under the verdict card.

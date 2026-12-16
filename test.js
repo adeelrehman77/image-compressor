@@ -1657,6 +1657,240 @@ createTestImage().then(() => {
                 console.log('Sentry warning/fingerprint & cache-skipping retry tests passed.');
             }
 
+            // 7. Inference timeout terminates worker, next call creates new worker;
+            //    concurrent job cancels first; 4000x3000 passport white-bg downscales to <=1800 JPEG
+            //    and produces exact preset digital export (630x810) & print sheet (1800x1200).
+            {
+                const page4 = await browser.newPage();
+                await page4.goto(`http://localhost:${PORT}/tools/passport-photo/`, {
+                    waitUntil: 'networkidle2',
+                });
+
+                const inferRes = await page4.evaluate(async () => {
+                    await window.NexusTools.loadScript('js/nexus-engines.js');
+                    await window.NexusTools.loadScript('js/passport-studio.js');
+
+                    // Make a tiny valid 16x16 PNG blob for fake worker replies.
+                    const tc = document.createElement('canvas');
+                    tc.width = 16;
+                    tc.height = 16;
+                    tc.getContext('2d').fillRect(0, 0, 16, 16);
+                    const tinyPng = await new Promise((r) => tc.toBlob(r, 'image/png'));
+
+                    // Spy on Worker and NexusSentry.captureException.
+                    const OrigWorker = window.Worker;
+                    const workers = [];
+                    const sentryCalls = [];
+                    const origCapture = window.NexusSentry?.captureException;
+                    window.NexusSentry = window.NexusSentry || {};
+                    window.NexusSentry.captureException = (err, ctx) => {
+                        sentryCalls.push({ msg: err?.message || '', ctx });
+                    };
+
+                    let workerMode = 'hang'; // 'hang' | 'succeed'
+                    const postedImages = [];
+                    window.Worker = function FakeWorker() {
+                        const w = {
+                            terminated: false,
+                            posted: 0,
+                            onmessage: null,
+                            onerror: null,
+                            terminate() {
+                                w.terminated = true;
+                            },
+                            postMessage(msg) {
+                                w.posted += 1;
+                                if (msg.image) {
+                                    createImageBitmap(msg.image).then((b) => {
+                                        postedImages.push({
+                                            type: msg.image.type,
+                                            w: b.width,
+                                            h: b.height,
+                                        });
+                                        b.close();
+                                    });
+                                }
+                                if (workerMode === 'succeed') {
+                                    setTimeout(() => {
+                                        if (!w.terminated && w.onmessage) {
+                                            w.onmessage({
+                                                data: { type: 'done', id: msg.id, blob: tinyPng },
+                                            });
+                                        }
+                                    }, 20);
+                                }
+                            },
+                        };
+                        workers.push(w);
+                        return w;
+                    };
+
+                    // Seed cache so ensureBgModel() succeeds immediately without network.
+                    const origEnsure = window.NexusTools.ensureBgModel;
+                    window.NexusTools.ensureBgModel = async () => true;
+                    window.NexusTools.verifyBgModelCached = async () => true;
+
+                    // (a) Timeout terminates worker #0, attaches warning + bg-processing-timeout fingerprint.
+                    let timeoutErr = null;
+                    workerMode = 'hang';
+                    try {
+                        await window.NexusTools.removeBackground(tinyPng, {
+                            inferenceTimeoutMs: 80,
+                            featherPx: 0,
+                        });
+                    } catch (e) {
+                        timeoutErr = e;
+                    }
+                    const worker0Terminated = workers[0]?.terminated === true;
+
+                    // (b) Next call creates worker #1 and succeeds.
+                    workerMode = 'succeed';
+                    const okOut = await window.NexusTools.removeBackground(tinyPng, {
+                        inferenceTimeoutMs: 2000,
+                        featherPx: 0,
+                    });
+                    const worker1CreatedAndOk = workers.length === 2 && okOut && okOut.size > 0;
+
+                    // (c) Starting a second job while one is in flight cancels the first.
+                    workerMode = 'hang';
+                    const p1 = window.NexusTools.removeBackground(tinyPng, {
+                        inferenceTimeoutMs: 5000,
+                        featherPx: 0,
+                    }).catch((e) => e);
+                    for (let i = 0; i < 30 && (workers[1]?.posted || 0) < 2; i++) {
+                        await new Promise((r) => setTimeout(r, 10));
+                    }
+                    workerMode = 'succeed';
+                    const p2Out = await window.NexusTools.removeBackground(tinyPng, {
+                        inferenceTimeoutMs: 2000,
+                        featherPx: 0,
+                    });
+                    const p1Err = await p1;
+                    const cancelledOk =
+                        p1Err instanceof Error &&
+                        p1Err.bgCancelled === true &&
+                        /cancelled/i.test(p1Err.message) &&
+                        workers[1]?.terminated === true &&
+                        workers.length === 3 &&
+                        p2Out &&
+                        p2Out.size > 0;
+
+                    // (d) 4000x3000 passport white-bg downscales input to <=1800 JPEG and exports exact preset sizes.
+                    const bigC = document.createElement('canvas');
+                    bigC.width = 4000;
+                    bigC.height = 3000;
+                    const bigCtx = bigC.getContext('2d');
+                    bigCtx.fillStyle = '#dde3ea';
+                    bigCtx.fillRect(0, 0, 4000, 3000);
+                    const bigBlob = await new Promise((r) => bigC.toBlob(r, 'image/jpeg', 0.9));
+                    const bigFile = new File([bigBlob], 'big-portrait.jpg', {
+                        type: 'image/jpeg',
+                    });
+
+                    postedImages.length = 0;
+                    workerMode = 'succeed';
+                    await window.NexusPassportStudio.loadPhoto(bigFile, 'india-passport-seva', {
+                        whiteBackground: true,
+                        runPrecheck: true,
+                    });
+                    await new Promise((r) => setTimeout(r, 30));
+                    const passportWorkerInput = postedImages[0] || null;
+
+                    const digitalBlob = await window.NexusPassportStudio.renderDigitalExport({
+                        allowOversize: true,
+                    });
+                    const digitalBmp = await createImageBitmap(digitalBlob);
+                    const digitalDims = { w: digitalBmp.width, h: digitalBmp.height };
+                    digitalBmp.close();
+
+                    let sheetBlob = null;
+                    const origDl = window.NexusTools.downloadBlob;
+                    window.NexusTools.downloadBlob = (b) => {
+                        sheetBlob = b;
+                    };
+                    await window.NexusPassportStudio.generatePrintSheet();
+                    window.NexusTools.downloadBlob = origDl;
+                    const sheetBmp = await createImageBitmap(sheetBlob);
+                    const sheetDims = { w: sheetBmp.width, h: sheetBmp.height };
+                    sheetBmp.close();
+
+                    // (e) Processing timeout in passport-studio reports level=warning + bg-processing-timeout.
+                    workerMode = 'hang';
+                    window.NexusTools.removeBackground = async () => {
+                        const e = new Error('Background removal processing timed out');
+                        e.bgPhase = 'processing';
+                        e.bgTimedOut = true;
+                        e.elapsedMs = 120001;
+                        e.sentryContext = {
+                            level: 'warning',
+                            fingerprint: ['bg-processing-timeout'],
+                            phase: 'processing',
+                            elapsedMs: 120001,
+                            inputWidth: 4000,
+                            inputHeight: 3000,
+                            lowSpec: false,
+                            deviceMemory: null,
+                            hardwareConcurrency: 4,
+                        };
+                        throw e;
+                    };
+                    sentryCalls.length = 0;
+                    document.getElementById('passport-bg-retry-btn')?.click();
+                    for (let i = 0; i < 40 && sentryCalls.length === 0; i++) {
+                        await new Promise((r) => setTimeout(r, 20));
+                    }
+                    const continueVisible = !document
+                        .getElementById('passport-bg-continue-btn')
+                        ?.classList.contains('is-hidden');
+
+                    window.Worker = OrigWorker;
+                    window.NexusTools.ensureBgModel = origEnsure;
+                    if (origCapture) window.NexusSentry.captureException = origCapture;
+
+                    return {
+                        worker0Terminated,
+                        timeoutLevel: timeoutErr?.sentryContext?.level,
+                        timeoutFp: timeoutErr?.sentryContext?.fingerprint,
+                        worker1CreatedAndOk,
+                        cancelledOk,
+                        passportWorkerInput,
+                        digitalDims,
+                        sheetDims,
+                        passportSentry: sentryCalls[0]?.ctx || null,
+                        continueVisible,
+                    };
+                });
+                await page4.close();
+
+                if (
+                    !inferRes.worker0Terminated ||
+                    inferRes.timeoutLevel !== 'warning' ||
+                    JSON.stringify(inferRes.timeoutFp) !==
+                        JSON.stringify(['bg-processing-timeout']) ||
+                    !inferRes.worker1CreatedAndOk ||
+                    !inferRes.cancelledOk ||
+                    !inferRes.passportWorkerInput ||
+                    inferRes.passportWorkerInput.type !== 'image/jpeg' ||
+                    Math.max(inferRes.passportWorkerInput.w, inferRes.passportWorkerInput.h) >
+                        1800 ||
+                    inferRes.digitalDims.w !== 630 ||
+                    inferRes.digitalDims.h !== 810 ||
+                    inferRes.sheetDims.w !== 1800 ||
+                    inferRes.sheetDims.h !== 1200 ||
+                    inferRes.passportSentry?.level !== 'warning' ||
+                    JSON.stringify(inferRes.passportSentry?.fingerprint) !==
+                        JSON.stringify(['bg-processing-timeout']) ||
+                    !inferRes.continueVisible
+                ) {
+                    throw new Error(
+                        `Inference timeout / cancellation / downscale test failed: ${JSON.stringify(inferRes)}`
+                    );
+                }
+                console.log(
+                    'Worker termination, cancellation, 4000x3000 downscale & timeout UX tests passed.'
+                );
+            }
+
             console.log('Test completed successfully.');
             await browser.close();
             server.close();

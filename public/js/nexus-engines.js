@@ -15,6 +15,7 @@
     const DOWNLOAD_STALL_TIMEOUT_MS = 25000;
     const TOTAL_DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000;
     const INFERENCE_TIMEOUT_MS = 120000;
+    const LOW_SPEC_INFERENCE_TIMEOUT_MS = 180000;
 
     let lastBgProgress = { bytesDone: 0, bytesTotal: 0 };
 
@@ -587,47 +588,105 @@
         return canvasToBlob(canvas, 'image/png');
     }
 
+    function cancelBackgroundRemoval(reason) {
+        if (bgWorker) {
+            try {
+                bgWorker.terminate();
+            } catch {
+                /* ignore */
+            }
+            bgWorker = null;
+        }
+        bgWorkerFailed = null;
+        if (bgPending.size > 0) {
+            const msg = reason || 'Background removal cancelled';
+            for (const [, pending] of bgPending) {
+                const err = new Error(msg);
+                err.name = 'AbortError';
+                err.bgCancelled = true;
+                err.bgPhase = 'processing';
+                try {
+                    pending.reject(err);
+                } catch {
+                    /* ignore */
+                }
+            }
+            bgPending.clear();
+        }
+    }
+
     /**
      * @param {Blob|File|ImageBitmap} input
-     * @param {{ onProgress?: Function, featherPx?: number }} [opts]
+     * @param {{ onProgress?: Function, featherPx?: number, maxInputSide?: number, opaque?: boolean, inferenceTimeoutMs?: number }} [opts]
      * @returns {Promise<Blob>} PNG with alpha
      */
     async function removeBackground(input, opts = {}) {
+        // Never run two removal jobs at once: cancel any in-flight job first.
+        if (bgPending.size > 0) {
+            cancelBackgroundRemoval('Background removal cancelled');
+        }
+
         const ok = await ensureBgModel(opts);
         if (!ok) {
             throw bgWorkerFailed || new Error('Background removal model unavailable');
         }
 
-        // imgly's ONNX path is reliable with Blob in the worker. ImageBitmap is
-        // transferred into a PNG Blob first (avoids a library crash on transferred bitmaps).
-        let image;
-        if (typeof Blob !== 'undefined' && input instanceof Blob) {
-            image = input;
-        } else if (typeof ImageBitmap !== 'undefined' && input instanceof ImageBitmap) {
-            const c = document.createElement('canvas');
-            c.width = input.width;
-            c.height = input.height;
-            c.getContext('2d').drawImage(input, 0, 0);
-            image = await canvasToBlob(c, 'image/png');
-            try {
-                input.close();
-            } catch {
-                /* ignore */
-            }
+        const lowSpec = isLowSpecDevice();
+        const maxSide = opts.maxInputSide || 4096;
+        let bmp;
+        if (typeof ImageBitmap !== 'undefined' && input instanceof ImageBitmap) {
+            bmp = input;
         } else {
-            const bmp = await createImageBitmap(input);
+            bmp = await createImageBitmap(input);
+        }
+        const inputWidth = bmp.width;
+        const inputHeight = bmp.height;
+        const longSide = Math.max(inputWidth, inputHeight);
+        const scale = maxSide && longSide > maxSide ? maxSide / longSide : 1;
+        const targetW = Math.max(1, Math.round(inputWidth * scale));
+        const targetH = Math.max(1, Math.round(inputHeight * scale));
+        const useJpeg =
+            opts.opaque === true ||
+            (typeof Blob !== 'undefined' &&
+                input instanceof Blob &&
+                /^image\/jpe?g$/i.test(input.type || ''));
+
+        let image;
+        if (
+            scale === 1 &&
+            typeof Blob !== 'undefined' &&
+            input instanceof Blob &&
+            (useJpeg || /^image\/(png|webp)$/i.test(input.type || ''))
+        ) {
+            image = input;
+        } else {
             const c = document.createElement('canvas');
-            c.width = bmp.width;
-            c.height = bmp.height;
-            c.getContext('2d').drawImage(bmp, 0, 0);
+            c.width = targetW;
+            c.height = targetH;
+            const ctx = c.getContext('2d');
+            if (ctx) {
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(bmp, 0, 0, targetW, targetH);
+            }
+            image = await canvasToBlob(
+                c,
+                useJpeg ? 'image/jpeg' : 'image/png',
+                useJpeg ? 0.92 : undefined
+            );
+        }
+        try {
             bmp.close();
-            image = await canvasToBlob(c, 'image/png');
+        } catch {
+            /* ignore */
         }
 
         const worker = getBgWorker();
         const id = ++bgReqId;
         const state = { sawDownload: false };
-        const inferenceTimeoutMs = opts.inferenceTimeoutMs || INFERENCE_TIMEOUT_MS;
+        const inferenceTimeoutMs =
+            opts.inferenceTimeoutMs ||
+            (lowSpec ? LOW_SPEC_INFERENCE_TIMEOUT_MS : INFERENCE_TIMEOUT_MS);
         const computeStart = Date.now();
         opts.onProgress?.({ phase: 'compute', pct: 0 });
 
@@ -635,10 +694,28 @@
         try {
             rawBlob = await new Promise((resolve, reject) => {
                 const timer = setTimeout(() => {
-                    bgPending.delete(id);
+                    const elapsedMs = Date.now() - computeStart;
                     const err = new Error('Background removal processing timed out');
                     err.bgPhase = 'processing';
-                    err.elapsedMs = Date.now() - computeStart;
+                    err.bgTimedOut = true;
+                    err.elapsedMs = elapsedMs;
+                    err.sentryContext = {
+                        level: 'warning',
+                        fingerprint: ['bg-processing-timeout'],
+                        phase: 'processing',
+                        elapsedMs,
+                        inputWidth,
+                        inputHeight,
+                        lowSpec,
+                        deviceMemory:
+                            typeof navigator !== 'undefined' ? (navigator.deviceMemory ?? null) : null,
+                        hardwareConcurrency:
+                            typeof navigator !== 'undefined'
+                                ? (navigator.hardwareConcurrency ?? null)
+                                : null,
+                    };
+                    bgPending.delete(id);
+                    cancelBackgroundRemoval('Background removal cancelled');
                     reject(err);
                 }, inferenceTimeoutMs);
 
@@ -855,6 +932,8 @@
 
     NT.ensureBgModel = ensureBgModel;
     NT.removeBackground = removeBackground;
+    NT.cancelBackgroundRemoval = cancelBackgroundRemoval;
+    NT.isLowSpecDevice = isLowSpecDevice;
     NT.applyAlphaFeather = applyAlphaFeather;
     NT.compositeOnWhite = compositeOnWhite;
     NT.ensureFaceModels = ensureFaceModels;
