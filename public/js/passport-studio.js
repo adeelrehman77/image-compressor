@@ -1192,7 +1192,7 @@
             const inputBitmap = await createImageBitmap(state.sourceBitmap);
 
             const cutout = await window.NexusTools.removeBackground(inputBitmap, {
-                featherPx: 2,
+                featherPx: 0,
                 maxInputSide,
                 opaque: true,
                 onProgress: (p) => {
@@ -1226,7 +1226,11 @@
                 },
             });
             if (gen !== state.whiteBgGen || !state.whiteBackground) return;
-            const composited = await window.NexusTools.compositeOnWhite(cutout);
+            const composited = await window.NexusTools.compositeOnWhiteFullRes(
+                state.sourceBitmap,
+                cutout,
+                2
+            );
             if (gen !== state.whiteBgGen || !state.whiteBackground) {
                 composited.close?.();
                 return;
@@ -2033,5 +2037,16 @@
         getActivePresetId,
         loadPhoto,
         openPrintPanel: () => setPrintPanelOpen(true),
+        getBitmapSize: () =>
+            state.bitmap ? { w: state.bitmap.width, h: state.bitmap.height } : null,
+        getExportCropRect: () => {
+            const preset = getPreset();
+            if (!preset || !state.bitmap) return null;
+            const c = applyClampToState(preset.export.w, preset.export.h);
+            if (!c) return null;
+            const cropW = state.bitmap.width * (preset.export.w / c.drawW);
+            const cropH = state.bitmap.height * (preset.export.h / c.drawH);
+            return { w: cropW, h: cropH, destW: preset.export.w, destH: preset.export.h };
+        },
     };
 })();

@@ -930,12 +930,95 @@
         return false;
     }
 
+    /**
+     * Composite a downscaled transparent cutout onto pure #FFFFFF using the original
+     * full-resolution sourceBitmap pixels, applying edge feathering once at full resolution.
+     * @param {ImageBitmap} sourceBitmap
+     * @param {Blob} cutoutBlob
+     * @param {number} [featherPx=2]
+     * @returns {Promise<ImageBitmap>}
+     */
+    async function compositeOnWhiteFullRes(sourceBitmap, cutoutBlob, featherPx = 2) {
+        if (!sourceBitmap || !cutoutBlob) {
+            return compositeOnWhite(cutoutBlob);
+        }
+        const sourceW = sourceBitmap.width;
+        const sourceH = sourceBitmap.height;
+        const cutoutBmp = await createImageBitmap(cutoutBlob);
+        const cutoutW = cutoutBmp.width || sourceW;
+
+        let maskCanvas = document.createElement('canvas');
+        maskCanvas.width = sourceW;
+        maskCanvas.height = sourceH;
+        let blurCanvas = null;
+        let fgCanvas = null;
+        let outCanvas = null;
+
+        try {
+            const mctx = maskCanvas.getContext('2d');
+            mctx.imageSmoothingEnabled = true;
+            mctx.imageSmoothingQuality = 'high';
+            mctx.drawImage(cutoutBmp, 0, 0, sourceW, sourceH);
+            cutoutBmp.close();
+
+            const scaledFeather =
+                featherPx && featherPx > 0 ? featherPx * (sourceW / cutoutW) : 0;
+            let activeMask = maskCanvas;
+            if (scaledFeather > 0) {
+                blurCanvas = document.createElement('canvas');
+                blurCanvas.width = sourceW;
+                blurCanvas.height = sourceH;
+                const bctx = blurCanvas.getContext('2d');
+                bctx.filter = `blur(${scaledFeather}px)`;
+                bctx.drawImage(maskCanvas, 0, 0);
+                maskCanvas.width = 0;
+                maskCanvas.height = 0;
+                activeMask = blurCanvas;
+            }
+
+            fgCanvas = document.createElement('canvas');
+            fgCanvas.width = sourceW;
+            fgCanvas.height = sourceH;
+            const fctx = fgCanvas.getContext('2d');
+            fctx.drawImage(sourceBitmap, 0, 0, sourceW, sourceH);
+            fctx.globalCompositeOperation = 'destination-in';
+            fctx.drawImage(activeMask, 0, 0, sourceW, sourceH);
+            activeMask.width = 0;
+            activeMask.height = 0;
+
+            outCanvas = document.createElement('canvas');
+            outCanvas.width = sourceW;
+            outCanvas.height = sourceH;
+            const octx = outCanvas.getContext('2d');
+            octx.fillStyle = '#FFFFFF';
+            octx.fillRect(0, 0, sourceW, sourceH);
+            octx.drawImage(fgCanvas, 0, 0);
+            fgCanvas.width = 0;
+            fgCanvas.height = 0;
+
+            return await createImageBitmap(outCanvas);
+        } finally {
+            try {
+                cutoutBmp.close();
+            } catch {
+                /* ignore */
+            }
+            [maskCanvas, blurCanvas, fgCanvas, outCanvas].forEach((c) => {
+                if (c) {
+                    c.width = 0;
+                    c.height = 0;
+                }
+            });
+        }
+    }
+
     NT.ensureBgModel = ensureBgModel;
     NT.removeBackground = removeBackground;
     NT.cancelBackgroundRemoval = cancelBackgroundRemoval;
     NT.isLowSpecDevice = isLowSpecDevice;
     NT.applyAlphaFeather = applyAlphaFeather;
     NT.compositeOnWhite = compositeOnWhite;
+    NT.compositeOnWhiteFullRes = compositeOnWhiteFullRes;
     NT.ensureFaceModels = ensureFaceModels;
     NT.detectFace = detectFace;
     NT.detectAllFaces = detectAllFaces;

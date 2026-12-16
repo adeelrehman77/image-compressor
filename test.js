@@ -1711,10 +1711,31 @@ createTestImage().then(() => {
                                     });
                                 }
                                 if (workerMode === 'succeed') {
-                                    setTimeout(() => {
+                                    setTimeout(async () => {
                                         if (!w.terminated && w.onmessage) {
+                                            // Return a downscaled transparent cutout matching msg.image dimensions
+                                            // with an opaque centered subject (25%..75%) and transparent background.
+                                            let replyBlob = tinyPng;
+                                            if (msg.image) {
+                                                const ib = await createImageBitmap(msg.image);
+                                                const mc = document.createElement('canvas');
+                                                mc.width = ib.width;
+                                                mc.height = ib.height;
+                                                const mctx = mc.getContext('2d');
+                                                mctx.fillStyle = '#000000';
+                                                mctx.fillRect(
+                                                    Math.round(ib.width * 0.25),
+                                                    Math.round(ib.height * 0.25),
+                                                    Math.round(ib.width * 0.5),
+                                                    Math.round(ib.height * 0.5)
+                                                );
+                                                ib.close();
+                                                replyBlob = await new Promise((r) =>
+                                                    mc.toBlob(r, 'image/png')
+                                                );
+                                            }
                                             w.onmessage({
-                                                data: { type: 'done', id: msg.id, blob: tinyPng },
+                                                data: { type: 'done', id: msg.id, blob: replyBlob },
                                             });
                                         }
                                     }, 20);
@@ -1775,14 +1796,18 @@ createTestImage().then(() => {
                         p2Out &&
                         p2Out.size > 0;
 
-                    // (d) 4000x3000 passport white-bg downscales input to <=1800 JPEG and exports exact preset sizes.
+                    // (d) 4000x3000 landscape & 3000x4000 portrait passport white-bg:
+                    //     worker receives <=1800 JPEG, state.bitmap stays full-res, crop >= 810,
+                    //     background is pure white (255,255,255) and subject keeps source colour.
                     const bigC = document.createElement('canvas');
                     bigC.width = 4000;
                     bigC.height = 3000;
                     const bigCtx = bigC.getContext('2d');
-                    bigCtx.fillStyle = '#dde3ea';
+                    bigCtx.fillStyle = '#334455';
                     bigCtx.fillRect(0, 0, 4000, 3000);
-                    const bigBlob = await new Promise((r) => bigC.toBlob(r, 'image/jpeg', 0.9));
+                    bigCtx.fillStyle = '#2a6fdb';
+                    bigCtx.fillRect(1000, 750, 2000, 1500);
+                    const bigBlob = await new Promise((r) => bigC.toBlob(r, 'image/jpeg', 0.95));
                     const bigFile = new File([bigBlob], 'big-portrait.jpg', {
                         type: 'image/jpeg',
                     });
@@ -1795,12 +1820,28 @@ createTestImage().then(() => {
                     });
                     await new Promise((r) => setTimeout(r, 30));
                     const passportWorkerInput = postedImages[0] || null;
+                    const landscapeBitmapSize = window.NexusPassportStudio.getBitmapSize();
+                    const landscapeCropRect = window.NexusPassportStudio.getExportCropRect();
 
                     const digitalBlob = await window.NexusPassportStudio.renderDigitalExport({
                         allowOversize: true,
                     });
                     const digitalBmp = await createImageBitmap(digitalBlob);
                     const digitalDims = { w: digitalBmp.width, h: digitalBmp.height };
+                    const sampleC = document.createElement('canvas');
+                    sampleC.width = digitalBmp.width;
+                    sampleC.height = digitalBmp.height;
+                    const sampleCtx = sampleC.getContext('2d');
+                    sampleCtx.drawImage(digitalBmp, 0, 0);
+                    const bgPx = Array.from(sampleCtx.getImageData(5, 5, 1, 1).data);
+                    const subjPx = Array.from(
+                        sampleCtx.getImageData(
+                            Math.floor(digitalBmp.width / 2),
+                            Math.floor(digitalBmp.height / 2),
+                            1,
+                            1
+                        ).data
+                    );
                     digitalBmp.close();
 
                     let sheetBlob = null;
@@ -1813,6 +1854,28 @@ createTestImage().then(() => {
                     const sheetBmp = await createImageBitmap(sheetBlob);
                     const sheetDims = { w: sheetBmp.width, h: sheetBmp.height };
                     sheetBmp.close();
+
+                    // Portrait 3000x4000 source
+                    const portC = document.createElement('canvas');
+                    portC.width = 3000;
+                    portC.height = 4000;
+                    const portCtx = portC.getContext('2d');
+                    portCtx.fillStyle = '#334455';
+                    portCtx.fillRect(0, 0, 3000, 4000);
+                    portCtx.fillStyle = '#2a6fdb';
+                    portCtx.fillRect(750, 1000, 1500, 2000);
+                    const portBlob = await new Promise((r) => portC.toBlob(r, 'image/jpeg', 0.95));
+                    const portFile = new File([portBlob], 'port-3000x4000.jpg', {
+                        type: 'image/jpeg',
+                    });
+                    postedImages.length = 0;
+                    await window.NexusPassportStudio.loadPhoto(portFile, 'india-passport-seva', {
+                        whiteBackground: true,
+                        runPrecheck: true,
+                    });
+                    await new Promise((r) => setTimeout(r, 30));
+                    const portraitWorkerInput = postedImages[0] || null;
+                    const portraitBitmapSize = window.NexusPassportStudio.getBitmapSize();
 
                     // (e) Processing timeout in passport-studio reports level=warning + bg-processing-timeout.
                     workerMode = 'hang';
@@ -1854,6 +1917,12 @@ createTestImage().then(() => {
                         worker1CreatedAndOk,
                         cancelledOk,
                         passportWorkerInput,
+                        landscapeBitmapSize,
+                        landscapeCropRect,
+                        bgPx,
+                        subjPx,
+                        portraitWorkerInput,
+                        portraitBitmapSize,
                         digitalDims,
                         sheetDims,
                         passportSentry: sentryCalls[0]?.ctx || null,
@@ -1861,6 +1930,13 @@ createTestImage().then(() => {
                     };
                 });
                 await page4.close();
+
+                const isPureWhite = (px) => px && px[0] >= 253 && px[1] >= 253 && px[2] >= 253;
+                const isSubjectBlue = (px) =>
+                    px &&
+                    Math.abs(px[0] - 42) <= 15 &&
+                    Math.abs(px[1] - 111) <= 15 &&
+                    Math.abs(px[2] - 219) <= 15;
 
                 if (
                     !inferRes.worker0Terminated ||
@@ -1873,6 +1949,18 @@ createTestImage().then(() => {
                     inferRes.passportWorkerInput.type !== 'image/jpeg' ||
                     Math.max(inferRes.passportWorkerInput.w, inferRes.passportWorkerInput.h) >
                         1800 ||
+                    inferRes.landscapeBitmapSize?.w !== 4000 ||
+                    inferRes.landscapeBitmapSize?.h !== 3000 ||
+                    !inferRes.landscapeCropRect ||
+                    inferRes.landscapeCropRect.h < 810 ||
+                    !isPureWhite(inferRes.bgPx) ||
+                    !isSubjectBlue(inferRes.subjPx) ||
+                    !inferRes.portraitWorkerInput ||
+                    inferRes.portraitWorkerInput.type !== 'image/jpeg' ||
+                    Math.max(inferRes.portraitWorkerInput.w, inferRes.portraitWorkerInput.h) >
+                        1800 ||
+                    inferRes.portraitBitmapSize?.w !== 3000 ||
+                    inferRes.portraitBitmapSize?.h !== 4000 ||
                     inferRes.digitalDims.w !== 630 ||
                     inferRes.digitalDims.h !== 810 ||
                     inferRes.sheetDims.w !== 1800 ||
@@ -1887,7 +1975,8 @@ createTestImage().then(() => {
                     );
                 }
                 console.log(
-                    'Worker termination, cancellation, 4000x3000 downscale & timeout UX tests passed.'
+                    'Worker termination, cancellation, full-res composite & timeout UX tests passed.',
+                    { landscapeCropH: Math.round(inferRes.landscapeCropRect.h) }
                 );
             }
 
